@@ -172,10 +172,11 @@ def _patched_render_setup(enabled: bool):
         "set_ray_tracing_denoiser": sapien_render.set_ray_tracing_denoiser,
     }
 
-    def _set_camera_shader_dir_fast(shader_dir: str) -> None:
+    def _set_camera_shader_dir_to_default(shader_dir: str) -> None:
+        """Force the default shader; the argument is part of the patched signature."""
         originals["set_camera_shader_dir"]("default")
 
-    sapien_render.set_camera_shader_dir = _set_camera_shader_dir_fast
+    sapien_render.set_camera_shader_dir = _set_camera_shader_dir_to_default
     sapien_render.set_ray_tracing_samples_per_pixel = lambda spp: None
     sapien_render.set_ray_tracing_path_depth = lambda depth: None
     sapien_render.set_ray_tracing_denoiser = lambda name: None
