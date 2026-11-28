@@ -38,6 +38,7 @@ import numpy as np
 
 from vla_eval import columns
 from vla_eval.benchmarks.base import VectorStepBenchmark
+from vla_eval.benchmarks.video import head_wrists_frame
 from vla_eval.recording import EpisodeRecorder
 from vla_eval.runners.base import EnvUnusableError, EpisodeSkipped
 from vla_eval.specs import EE_POSE_DUAL_WXYZ, IMAGE_RGB, LANGUAGE, STATE_EE_POSE_DUAL_WXYZ, STATE_JOINT, DimSpec
@@ -571,10 +572,10 @@ class RoboDojoBenchmark(VectorStepBenchmark):
 
     def _extract_frame(self, raw_obs: Any) -> np.ndarray | None:
         vision = (raw_obs.get("vision") or {}) if isinstance(raw_obs, dict) else {}
-        for camera in vision.values():
-            if isinstance(camera, dict) and "color" in camera:
-                return self._to_rgb(camera["color"])
-        return None
+        frames = [vision.get(name) for name in ("cam_head", "cam_left_wrist", "cam_right_wrist")]
+        return head_wrists_frame(
+            *(self._to_rgb(c["color"]) if isinstance(c, dict) and "color" in c else None for c in frames)
+        )
 
     def make_obs(self, raw_obs: Any, task: Task) -> dict[str, Any]:
         vision = raw_obs.get("vision") or {}
