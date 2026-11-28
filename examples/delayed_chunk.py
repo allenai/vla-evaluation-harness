@@ -1,13 +1,47 @@
+# /// script
+# requires-python = ">=3.12,<3.13"
+# dependencies = [
+#     "vla-eval",
+#     "lerobot[pi,groot,xvla,molmoact2,fastwam,vla_jepa,lingbot_va,smolvla]",
+#     "torch>=2.7,<2.12",
+#     "numpy>=1.24",
+#     "sentencepiece",
+#     "protobuf",
+# ]
+#
+# [tool.uv.sources]
+# vla-eval = { path = "..", editable = true }
+# lerobot = { git = "https://github.com/huggingface/lerobot.git", rev = "v0.6.0" }
+#
+# [tool.uv]
+# exclude-newer = "2026-11-02T00:20:00Z"
+#
+# [tool.ty.rules]
+# unresolved-import = "ignore"
+# ///
 """DelayedChunkServer: step-counted inference delay for any chunked ``PredictModelServer``, on a sync sim clock.
 
 The naive schedule of ``KinetixRTCServer`` (``method="naive"``, ``latency="steps"``), for models that only implement
 ``predict``: inference every ``execute_steps`` (s) steps from that step's observation; its chunk lands
 ``delay_steps`` (d) steps later, served from index d; until then the previous chunk keeps playing.  The initial
 chunk lands with no delay (official ``eval_flow.py``).  d = 0 is plain sync with ``chunk_size = s``.
+
+Run it with ``vla-eval serve -c <yaml>``; the yaml names this script and the wrapped server by ``class_path``::
+
+    script: examples/delayed_chunk.py
+    args:
+      delay_steps: 5
+      execute_steps: 10
+      inner:
+        class_path: vla_eval.model_servers.lerobot.LeRobotModelServer
+        init_args: {policy_type: smolvla, checkpoint: lerobot/smolvla_libero, chunk_size: 1}
+
+The header above carries the LeRobot server's dependencies; to wrap another server, use that server's.
 """
 
 from __future__ import annotations
 
+import importlib
 import logging
 from dataclasses import dataclass, field
 from typing import Any
@@ -39,11 +73,23 @@ class _RowState:
     recorder: StepRecorder | None
 
 
+def _build(inner: Any) -> PredictModelServer:
+    """``inner`` itself, or the server a ``{"class_path", "init_args"}`` dict names (``run_server`` passes the
+    parsed dict; it does not instantiate nested classes)."""
+    if isinstance(inner, dict):
+        module, _, name = inner["class_path"].rpartition(".")
+        inner = getattr(importlib.import_module(module), name)(**inner.get("init_args", {}))
+    if not isinstance(inner, PredictModelServer):
+        raise TypeError(f"DelayedChunkServer wraps a PredictModelServer, got {type(inner).__name__}")
+    return inner
+
+
 class DelayedChunkServer(DaemonModelServer):
     """Wraps ``inner`` and answers each sync observation with the action the schedule gives its step.
 
     Args:
-        inner: The model; its ``predict`` (or ``predict_batch``) must return the full ``[T, D]`` chunk.
+        inner: The model; its ``predict`` (or ``predict_batch``) must return the full ``[T, D]`` chunk.  From
+            ``run_server`` it arrives as the parsed ``{"class_path": ..., "init_args": {...}}`` and is built here.
         delay_steps: d, ``0 <= d <= s``.
         execute_steps: s, ``s >= 1``.  The first chunk must have ``T >= s + d``, else the episode fails.
     """
@@ -53,6 +99,7 @@ class DelayedChunkServer(DaemonModelServer):
             raise ValueError(
                 f"need 0 <= delay_steps <= execute_steps, execute_steps >= 1; got {delay_steps=}, {execute_steps=}"
             )
+        inner = _build(inner)
         super().__init__(backlog=64, max_rows=inner.max_rows)
         self.inner = inner
         self.delay, self.horizon = delay_steps, execute_steps
@@ -170,3 +217,9 @@ class DelayedChunkServer(DaemonModelServer):
                 await _run_in_thread(rec.close)
             except Exception:
                 logger.exception("server step rows were not saved")
+
+
+if __name__ == "__main__":
+    from vla_eval.model_servers.serve import run_server
+
+    run_server(DelayedChunkServer)
