@@ -24,7 +24,10 @@
 The naive schedule of ``KinetixRTCServer`` (``method="naive"``, ``latency="steps"``), for models that only implement
 ``predict``: inference every ``execute_steps`` (s) steps from that step's observation; its chunk lands
 ``delay_steps`` (d) steps later, served from index d; until then the previous chunk keeps playing.  The initial
-chunk lands with no delay (official ``eval_flow.py``).  d = 0 is plain sync with ``chunk_size = s``.
+chunk lands with no delay (official ``eval_flow.py``) and is also boundary 0's inference: step 0 infers once.
+``KinetixRTCServer`` runs a second inference at boundary 0, conditioned on the initial chunk for its guided methods;
+under the naive schedule that is a second sample of observation 0, which a sampling policy switches to at step d.
+d = 0 is plain sync with ``chunk_size = s``.
 
 Run it with ``vla-eval serve -c <yaml>``; the yaml names this script and the wrapped server by ``class_path``::
 
@@ -63,7 +66,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass(eq=False)
 class _Inference:
-    t: int  # the step whose observation it was inferred from; -1: the initial chunk
+    t: int  # the step whose observation it was inferred from
     done: anyio.Event = field(default_factory=anyio.Event)
     chunk: np.ndarray = field(default_factory=lambda: np.zeros((0, 0), np.float32))
 
@@ -176,8 +179,9 @@ class DelayedChunkServer(DaemonModelServer):
 
             row: dict[str, Any] = {"step": j}
 
-            if j == 0:  # official: the initial chunk, no delay
-                plan = _Inference(-1)
+            if j == 0:  # official: the initial chunk, no delay; it is also boundary 0's inference
+                plan = _Inference(0)
+                row["obs_step"] = 0
                 await infer(plan, req)
 
             # An inference started at j - d becomes effective at step j.
@@ -185,7 +189,7 @@ class DelayedChunkServer(DaemonModelServer):
                 await inf.done.wait()
                 land(inf)
 
-            if j % s == 0:  # a boundary: infer from this observation
+            if j > 0 and j % s == 0:  # a later boundary: infer from this observation
                 inf = _Inference(j)
                 row["obs_step"] = j
 
@@ -198,10 +202,10 @@ class DelayedChunkServer(DaemonModelServer):
 
             assert plan is not None
 
-            # The initial chunk starts at step 0.
-            # A chunk inferred at step t first becomes effective at t + d,
+            # Step 0's chunk plays from step 0.
+            # A later chunk inferred at step t first becomes effective at t + d,
             # so its first used index is d.
-            idx = j - max(plan.t, 0)
+            idx = j - plan.t
             row.update(chunk_src=plan.t, chunk_idx=idx)
 
             if st.recorder is not None:
