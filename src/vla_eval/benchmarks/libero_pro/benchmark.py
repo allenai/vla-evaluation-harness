@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from vla_eval.benchmarks.libero.benchmark import MAX_STEP_MAPPING, LIBEROBenchmark
-from vla_eval.types import Task
+from vla_eval.types import Observation, Task
 
 # Canonical perturbation names and accepted aliases.
 _PERTURBATION_ALIASES: dict[str, str] = {
@@ -93,6 +93,7 @@ class LIBEROProBenchmark(LIBEROBenchmark):
         if instruction not in ("bddl", "filename"):
             raise ValueError(f"instruction must be 'bddl' or 'filename', got {instruction!r}")
         self.instruction = instruction
+        self._bddl_instructions: dict[int, str] = {}
         self._perturbation = self._resolve_perturbation(perturbation)
 
         # Build the full suite name for LIBERO-Pro (e.g. "libero_spatial_swap")
@@ -134,18 +135,24 @@ class LIBEROProBenchmark(LIBEROBenchmark):
                 return base
         return suite
 
-    def get_tasks(self) -> list[Task]:
-        tasks = super().get_tasks()
-        if self.instruction == "bddl":
+    def reset(self, task: Task) -> Any:
+        obs = super().reset(task)
+        if self.instruction == "bddl" and task["task_id"] not in self._bddl_instructions:
             from libero.libero import get_libero_path
             from libero.libero.envs.bddl_utils import robosuite_parse_problem
 
-            root = Path(get_libero_path("bddl_files"))
-            for task in tasks:
-                obj = task["task_obj"]
-                parsed = robosuite_parse_problem(str(root / obj.problem_folder / obj.bddl_file))
-                task["name"] = " ".join(parsed["language_instruction"])
-        return tasks
+            obj = task["task_obj"]
+            parsed = robosuite_parse_problem(
+                str(Path(get_libero_path("bddl_files")) / obj.problem_folder / obj.bddl_file)
+            )
+            self._bddl_instructions[task["task_id"]] = " ".join(parsed["language_instruction"])
+        return obs
+
+    def make_obs(self, raw_obs: Any, task: Task) -> Observation:
+        obs = super().make_obs(raw_obs, task)
+        if self.instruction == "bddl":  # task["name"] stays the file-name key for selection and reports
+            obs["task_description"] = self._bddl_instructions[task["task_id"]]
+        return obs
 
     def get_metadata(self) -> dict[str, Any]:
         """Return metadata using the *base* suite's max_steps."""
