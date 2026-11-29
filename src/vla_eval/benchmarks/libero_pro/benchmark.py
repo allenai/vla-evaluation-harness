@@ -10,7 +10,8 @@ original LIBERO tasks, enabling robustness evaluation along five axes:
     - **lan** (language): Task instructions are paraphrased while preserving
       semantics.
     - **task**: The task goal is redesigned (different success condition).
-    - **env** (environment): The surrounding environment is replaced.
+
+Upstream's fifth axis, environment, is generated at run time by its own evaluator and is not supported.
 
 Each perturbation suite is named ``{base_suite}_{perturbation}``, e.g.
 ``libero_spatial_swap``.  The observation and action spaces are identical to
@@ -32,8 +33,6 @@ _PERTURBATION_ALIASES: dict[str, str] = {
     "lan": "lan",
     "language": "lan",
     "task": "task",
-    "env": "env",
-    "environment": "env",
 }
 
 
@@ -56,16 +55,14 @@ class LIBEROProBenchmark(LIBEROBenchmark):
 
     2. **Base + perturbation** — pass a base suite (``libero_spatial``) plus
        a perturbation type (``swap``).  The class concatenates them into
-       ``libero_spatial_swap``.  Note: perturbation suites require
-       pre-generated BDDL & init-state files (see ``perturbation.py``).
+       ``libero_spatial_swap``; the image ships these suites from upstream's HF dataset.
 
     Args:
         suite: LIBERO-Pro suite name.  Either a full name (e.g.
             ``"libero_spatial_with_mug"``) or a base suite when combined
             with *perturbation*.
         perturbation: Perturbation type — one of ``"swap"`` / ``"position"``,
-            ``"object"``, ``"lan"`` / ``"language"``, ``"task"``,
-            ``"env"`` / ``"environment"``, or ``None`` / ``"none"`` to use
+            ``"object"``, ``"lan"`` / ``"language"``, ``"task"``, or ``None`` / ``"none"`` to use
             *suite* as-is.
         seed: Random seed for environment initialization.
         num_steps_wait: Dummy action steps at episode start (default 10).

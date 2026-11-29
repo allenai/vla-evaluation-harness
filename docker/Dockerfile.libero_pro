@@ -29,6 +29,17 @@ RUN mkdir -p /app/libero-pro \
     && uv pip install --no-cache-dir --config-setting editable_mode=compat -e . \
     && rm -rf /app/libero-pro/.git ~/.cache/uv
 
+# ── Perturbation suites ({suite}_{lan,object,swap,task}) ship as a HF dataset, not in the repo ──
+ARG LIBERO_PRO_DATA_REV=c86fc3b8293185a6f373677018ff3e37f8391602
+RUN cd /tmp && uvx --from "huggingface_hub[cli]==0.36.0" hf download zhouxueyang/LIBERO-Pro --repo-type dataset \
+        --revision "${LIBERO_PRO_DATA_REV}" --local-dir lp \
+        --include "bddl_files/libero_*_lan/*" "bddl_files/libero_*_object/*" "bddl_files/libero_*_swap/*" "bddl_files/libero_*_task/*" \
+                  "init_files/libero_*_lan/*" "init_files/libero_*_object/*" "init_files/libero_*_swap/*" "init_files/libero_*_task/*" \
+    && test "$(ls -d lp/bddl_files/libero_*_* | wc -l)" -eq 16 && test "$(ls -d lp/init_files/libero_*_* | wc -l)" -eq 16 \
+    && cp -r lp/bddl_files/* /app/libero-pro/libero/libero/bddl_files/ \
+    && cp -r lp/init_files/* /app/libero-pro/libero/libero/init_files/ \
+    && rm -rf lp ~/.cache/uv ~/.cache/huggingface
+
 # ── Pre-create LIBERO config (suppress interactive prompt) ─────────
 RUN mkdir -p /root/.libero && printf '\
 benchmark_root: /app/libero-pro/libero/libero\n\

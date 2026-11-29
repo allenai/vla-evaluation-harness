@@ -13,4 +13,5 @@ Extended LIBERO evaluation with harder task configurations (MuJoCo/robosuite).
 
 | File | Description | Tasks | Episodes/task |
 |------|-------------|:-----:|:-------------:|
-| `eval.yaml` | LIBERO-Pro evaluation | 10 | 50 |
+| `eval.yaml` | `libero_spatial_with_mug` (distractor mug) | 10 | 50 |
+| `perturbations.yaml` | Paper protocol: 4 suites × object, position (`swap`), language, task perturbations | 160 | 50 |
