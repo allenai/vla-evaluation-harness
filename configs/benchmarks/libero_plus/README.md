@@ -4,10 +4,10 @@ smoke_config: spatial.yaml
 
 # LIBERO-Plus
 
-LIBERO+ extended task set with additional challenges (MuJoCo/robosuite).
-[Paper](https://arxiv.org/abs/2310.07899) | [GitHub](https://github.com/Lifelong-Robot-Learning/LIBERO)
+LIBERO robustness across 7 perturbation dimensions: layout, camera, initial state, language, light, texture, sensor noise (MuJoCo/robosuite).
+[Paper](https://arxiv.org/abs/2510.13626) | [GitHub](https://github.com/sylvestf/LIBERO-plus)
 
-**Docker image:** `ghcr.io/allenai/vla-evaluation-harness/libero:latest`
+**Docker image:** `ghcr.io/allenai/vla-evaluation-harness/libero-plus:latest`
 
 ## Configs
 

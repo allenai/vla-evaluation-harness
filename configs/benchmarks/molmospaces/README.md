@@ -4,8 +4,8 @@ smoke_config: pick_and_place.yaml
 
 # MolmoSpaces-Bench
 
-Spatial reasoning manipulation benchmark (AI2-THOR/ProcTHOR).
-[Paper](https://arxiv.org/abs/2603.16861) | [GitHub](https://github.com/allenai/MolmoBot)
+Manipulation across diverse scenes and objects; pick-and-place in ProcTHOR-Objaverse houses (MuJoCo).
+[Paper](https://arxiv.org/abs/2602.11337) | [GitHub](https://github.com/allenai/molmospaces)
 
 **Docker image:** `ghcr.io/allenai/vla-evaluation-harness/molmospaces:latest`
 

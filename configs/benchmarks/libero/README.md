@@ -5,7 +5,7 @@ smoke_config: smoke_test.yaml
 # LIBERO
 
 Tabletop manipulation benchmark (MuJoCo/robosuite). 4 standard suites + extensions.
-[Paper](https://arxiv.org/abs/2310.07899) | [GitHub](https://github.com/Lifelong-Robot-Learning/LIBERO)
+[Paper](https://arxiv.org/abs/2306.03310) | [GitHub](https://github.com/Lifelong-Robot-Learning/LIBERO)
 
 **Docker image:** `ghcr.io/allenai/vla-evaluation-harness/libero:latest`
 

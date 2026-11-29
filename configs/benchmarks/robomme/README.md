@@ -4,7 +4,7 @@ smoke_config: eval.yaml
 
 # RoboMME
 
-Multi-modal evaluation for robotic manipulation (ManiSkill3 fork / SAPIEN).
+Memory for manipulation policies: counting, object permanence, reference and imitation (ManiSkill3 fork / SAPIEN).
 [Paper](https://arxiv.org/abs/2603.04639) | [GitHub](https://github.com/RoboMME/robomme_policy_learning)
 
 **Docker image:** `ghcr.io/allenai/vla-evaluation-harness/robomme:latest`
