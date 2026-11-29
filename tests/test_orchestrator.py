@@ -13,7 +13,6 @@ import numpy as np
 import pytest
 import websockets.exceptions
 
-from vla_eval.config import EvalConfig
 from vla_eval.orchestrator import Orchestrator, _merge_observation_params, _shard_work_items
 
 from tests.conftest import BrokenTracker, RecordingTracker, StubBenchmark
@@ -1039,5 +1038,6 @@ async def test_orchestrator_rejects_entries_sharing_a_name(tmp_path):
     config = {"server": {"url": "ws://unused"}, "output_dir": str(tmp_path), "benchmarks": [entry, dict(entry)]}
     with pytest.raises(ValueError, match="StubBenchmark"):
         await Orchestrator(config, no_save=True).run()
-    config["benchmarks"][1]["subname"] = "b"
-    assert len({EvalConfig.from_dict(b).resolved_name() for b in config["benchmarks"]}) == 2
+    config["benchmarks"] = [{**entry, "name": "suite/a"}, {**entry, "name": "suite_a"}]  # same storage key
+    with pytest.raises(ValueError, match="suite_a"):
+        await Orchestrator(config, no_save=True).run()

@@ -220,7 +220,9 @@ class Orchestrator:
     async def run(self) -> list[dict[str, Any]]:
         """Run all benchmarks defined in config."""
         # An entry's name keys its recording rows and its shard work queue; a shared name merges both.
-        names = [EvalConfig.from_dict(b).resolved_name() for b in self.config.get("benchmarks", [])]
+        names = [
+            _SAFE_NAME_RE.sub("_", EvalConfig.from_dict(b).resolved_name()) for b in self.config.get("benchmarks", [])
+        ]
         if dupes := sorted({n for n in names if names.count(n) > 1}):
             raise ValueError(f"benchmark entries share a name {dupes}; give each a distinct `subname`")
         if not self.no_save:
