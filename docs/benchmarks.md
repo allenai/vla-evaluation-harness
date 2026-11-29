@@ -81,7 +81,7 @@ not aligned, so this shows no detectable difference, not agreement.
 
 ### LIBERO-Plus
 
-[Configs](../configs/benchmarks/libero_plus/): 4 suites × 10 tasks × 50 episodes. Not reproduced yet.
+[Configs](../configs/benchmarks/libero_plus/): 10,030 perturbed variants of the 4 suites, 1 episode each. Not reproduced yet.
 
 ### RoboCasa
 

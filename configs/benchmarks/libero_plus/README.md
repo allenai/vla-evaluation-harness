@@ -11,7 +11,9 @@ LIBERO robustness across 7 perturbation dimensions: layout, camera, initial stat
 
 ## Configs
 
-| File | Description | Tasks | Episodes/task |
+Each perturbed variant is a task, run once (upstream: `num_trials_per_task: 1`).
+
+| File | Description | Variants | Episodes/variant |
 |------|-------------|:-----:|:-------------:|
-| `spatial.yaml` | LIBERO+ Spatial suite | 10 | 50 |
-| `all.yaml` | LIBERO+ all suites | 40 | 50 |
+| `spatial.yaml` | LIBERO+ Spatial suite | 2,293 | 1 |
+| `all.yaml` | LIBERO+ all suites | 10,030 | 1 |
