@@ -199,31 +199,36 @@ Sharding and batching multiply together (DB-CogACT 7B, LIBERO Spatial, 1× H100-
 
 All benchmark environments are packaged as standalone Docker images, based on `base` unless noted.
 
-| Image | Size | Benchmark | Python | Base |
-|-------|------|-----------|--------|------|
-| [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) | 3.3 GB | — | — | `nvidia/cuda:12.1.1-runtime-ubuntu22.04` |
-| [`simpler`](https://ghcr.io/allenai/vla-evaluation-harness/simpler) | 4.9 GB | SimplerEnv | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`duobench`](https://ghcr.io/allenai/vla-evaluation-harness/duobench) | 5.6 GB | DuoBench | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`libero`](https://ghcr.io/allenai/vla-evaluation-harness/libero) | 6.0 GB | LIBERO | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`libero-pro`](https://ghcr.io/allenai/vla-evaluation-harness/libero-pro) | 6.2 GB | LIBERO-Pro | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`robocerebra`](https://ghcr.io/allenai/vla-evaluation-harness/robocerebra) | 6.4 GB | RoboCerebra | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`calvin`](https://ghcr.io/allenai/vla-evaluation-harness/calvin) | 9.6 GB | CALVIN | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`maniskill2`](https://ghcr.io/allenai/vla-evaluation-harness/maniskill2) | 9.8 GB | ManiSkill2 | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`kinetix`](https://ghcr.io/allenai/vla-evaluation-harness/kinetix) | 10.0 GB | Kinetix | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`mikasa-robo`](https://ghcr.io/allenai/vla-evaluation-harness/mikasa-robo) | 10.1 GB | MIKASA-Robo | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`libero-mem`](https://ghcr.io/allenai/vla-evaluation-harness/libero-mem) | 11.3 GB | LIBERO-Mem | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`libero-plus`](https://ghcr.io/allenai/vla-evaluation-harness/libero-plus) | 14.8 GB | LIBERO-Plus | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`robomme`](https://ghcr.io/allenai/vla-evaluation-harness/robomme) | 17.0 GB | RoboMME | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`vlabench`](https://ghcr.io/allenai/vla-evaluation-harness/vlabench) | 17.7 GB | VLABench | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`robocasa`](https://ghcr.io/allenai/vla-evaluation-harness/robocasa) | 21.4 GB | RoboCasa | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| `behavior1k` 🔒 | ~28 GB | BEHAVIOR-1K (2026 challenge protocol) | 3.11 | [`stanfordvl/behavior:3.9.4`](https://hub.docker.com/r/stanfordvl/behavior) |
-| [`robotwin`](https://ghcr.io/allenai/vla-evaluation-harness/robotwin) | 28.6 GB | RoboTwin 2.0 | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`molmospaces`](https://ghcr.io/allenai/vla-evaluation-harness/molmospaces) | 31.4 GB | MolmoSpaces-Bench | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`robocasa365`](https://ghcr.io/allenai/vla-evaluation-harness/robocasa365) | 35.6 GB | RoboCasa365 | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| `robodojo` 🔒 | 36.3 GB | RoboDojo | 3.11 | [upstream Isaac Sim 5.1](https://github.com/RoboDojo-Benchmark/RoboDojo) |
-| [`ladder-simpler`](https://ghcr.io/allenai/vla-evaluation-harness/ladder-simpler) | ~8.5 GB | LADDER (SimplerEnv-Long) | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`ladder-robot-arena`](https://ghcr.io/allenai/vla-evaluation-harness/ladder-robot-arena) | ~11.0 GB | LADDER (RobotArena-Long) | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| `ladder-robolab` 🔒 | ~32.0 GB | LADDER (RoboLab-Long) | 3.12 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+**Tier**, what each release maintains:
+- **1**: published every release; upstream tracked, protocol fixes and reproductions first.
+- **2**: published every release after a smoke test.
+- **C**: community; Dockerfile only, build with `docker/build.sh <name>`.
+
+| Image | Tier | Size | Benchmark | Python | Base |
+|-------|------|------|-----------|--------|------|
+| [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) | — | 3.3 GB | — | — | `nvidia/cuda:12.1.1-runtime-ubuntu22.04` |
+| [`libero`](https://ghcr.io/allenai/vla-evaluation-harness/libero) | 1 | 5.9 GB | LIBERO | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| [`libero-pro`](https://ghcr.io/allenai/vla-evaluation-harness/libero-pro) | 1 | 6.2 GB | LIBERO-Pro | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| [`libero-plus`](https://ghcr.io/allenai/vla-evaluation-harness/libero-plus) | 1 | 14.8 GB | LIBERO-Plus | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| [`robocasa`](https://ghcr.io/allenai/vla-evaluation-harness/robocasa) | 1 | 18.9 GB | RoboCasa | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| [`robotwin`](https://ghcr.io/allenai/vla-evaluation-harness/robotwin) | 1 | 28.7 GB | RoboTwin 2.0 | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| [`robocasa365`](https://ghcr.io/allenai/vla-evaluation-harness/robocasa365) | 1 | 35.6 GB | RoboCasa365 | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| `robodojo` 🔒 | 1 | 36.3 GB | RoboDojo | 3.11 | [upstream Isaac Sim 5.1](https://github.com/RoboDojo-Benchmark/RoboDojo) |
+| [`simpler`](https://ghcr.io/allenai/vla-evaluation-harness/simpler) | 2 | 5.4 GB | SimplerEnv (also `simpler-groot`, `simpler-xvla`) | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| [`calvin`](https://ghcr.io/allenai/vla-evaluation-harness/calvin) | 2 | 5.5 GB | CALVIN | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| [`robomme`](https://ghcr.io/allenai/vla-evaluation-harness/robomme) | 2 | 17.0 GB | RoboMME | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| [`vlabench`](https://ghcr.io/allenai/vla-evaluation-harness/vlabench) | 2 | 17.8 GB | VLABench | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| [`molmospaces`](https://ghcr.io/allenai/vla-evaluation-harness/molmospaces) | 2 | 29.3 GB | MolmoSpaces-Bench | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| `duobench` | C | 5.4 GB | DuoBench | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| `robocerebra` | C | 6.3 GB | RoboCerebra | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| `maniskill2` | C | 10.1 GB | ManiSkill2 | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| `kinetix` | C | 10.1 GB | Kinetix | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| `ladder-simpler` | C | 10.6 GB | LADDER (SimplerEnv-Long) | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| `libero-mem` | C | 10.8 GB | LIBERO-Mem | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| `mikasa-robo` | C | 10.9 GB | MIKASA-Robo | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| `ladder-robot-arena` | C | 13.6 GB | LADDER (RobotArena-Long) | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+| `behavior1k` 🔒 | C | ~28 GB | BEHAVIOR-1K (2026 challenge protocol) | 3.11 | [`stanfordvl/behavior:3.9.4`](https://hub.docker.com/r/stanfordvl/behavior) |
+| `ladder-robolab` 🔒 | C | ~32.0 GB | LADDER (RoboLab-Long) | 3.12 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
 
 <sub>🔒 = build-locally only; the Dockerfile gates the build behind a licence opt-in (`docker/build.sh <name> --accept-license <name>`) and the image isn't published to ghcr.io.</sub>
 

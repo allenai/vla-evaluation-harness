@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build Docker images locally.
 # Usage:
-#   docker/build.sh                                 # build all (gated images skipped without opt-in)
+#   docker/build.sh                                 # build all (community and gated images skipped)
 #   docker/build.sh libero                          # build a single benchmark image
 #   docker/build.sh --tag 0.1.0                     # build all with a specific tag
 #   docker/build.sh behavior1k --accept-license behavior1k
@@ -29,6 +29,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 BENCHMARKS=(simpler libero libero_pro libero_plus libero_mem robocerebra maniskill2 calvin mikasa_robo vlabench robotwin robocasa robocasa365 kinetix robomme molmospaces behavior1k duobench robodojo ladder_simpler ladder_robot_arena ladder_robolab)
+
+# Community-supported images: kept buildable by name, skipped when building all (see README "Docker Images").
+COMMUNITY=(duobench robocerebra maniskill2 kinetix libero_mem mikasa_robo ladder_simpler ladder_robot_arena ladder_robolab behavior1k)
 
 # Derived images that extend a benchmark image instead of base
 DERIVED_BENCHMARKS=(simpler_groot simpler_xvla)
@@ -129,7 +132,7 @@ if [[ -n "$TARGET" ]]; then
 else
   build_image base
   for b in "${BENCHMARKS[@]}"; do
-    build_image "$b"
+    [[ " ${COMMUNITY[*]} " == *" $b "* ]] || build_image "$b"
   done
   for b in "${DERIVED_BENCHMARKS[@]}"; do
     build_image "$b"

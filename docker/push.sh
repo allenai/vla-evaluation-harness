@@ -40,6 +40,8 @@ fi
 IMAGES=(base simpler simpler_groot simpler_xvla libero libero_pro libero_plus libero_mem robocerebra maniskill2 calvin mikasa_robo vlabench robotwin robocasa robocasa365 kinetix robomme molmospaces behavior1k duobench robodojo ladder_simpler ladder_robot_arena ladder_robolab)
 # Images excluded from registry pushes — build locally only.
 NO_REDIST=(behavior1k robodojo ladder_robolab)
+# Community-supported images: pushed only when named explicitly (see README "Docker Images").
+COMMUNITY=(duobench robocerebra maniskill2 kinetix libero_mem mikasa_robo ladder_simpler ladder_robot_arena ladder_robolab behavior1k)
 
 is_no_redist() {
   local n="$1"
@@ -87,7 +89,7 @@ if [[ -n "$TARGET" ]]; then
   push_image "$TARGET"
 else
   for img in "${IMAGES[@]}"; do
-    push_image "$img"
+    [[ " ${COMMUNITY[*]} " == *" $img "* ]] || push_image "$img"
   done
 fi
 
