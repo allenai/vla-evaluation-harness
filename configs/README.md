@@ -1,6 +1,6 @@
 # Evaluation Configs
 
-Quick reference for running evaluations. For reproduction scores, see [docs/reproductions/](../docs/reproductions/).
+Quick reference for running evaluations. For reproduction scores, see [docs/benchmarks.md](../docs/benchmarks.md).
 
 ## Quick Start
 
@@ -18,7 +18,7 @@ See [docs/benchmarks.md](../docs/benchmarks.md) for every benchmark, its support
 
 ## Model Servers
 
-Model names link to their server config directory. For reproduction scores, see [docs/reproductions/](../docs/reproductions/).
+Model names link to their server config directory. For reproduction scores, see [docs/benchmarks.md](../docs/benchmarks.md).
 
 | Model | | Paper | Codebase | Supported Benchmarks | Reproduction |
 |-------|:--:|:-----:|----------|---------------------|:------------:|
@@ -27,7 +27,7 @@ Model names link to their server config directory. For reproduction scores, see 
 | [GR00T N1.6](model_servers/groot/) | ![✓](https://img.shields.io/badge/✓-8B5CF6) | [2503.14734](https://arxiv.org/abs/2503.14734) | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | [LIBERO](model_servers/groot/libero.yaml), [SimplerEnv](model_servers/groot/simpler_widowx.yaml) | [report](../docs/reproductions/groot.md) |
 | [OFT](model_servers/oft/) | ![✓](https://img.shields.io/badge/✓-8B5CF6) | [2502.19645](https://arxiv.org/abs/2502.19645) | [moojink/openvla-oft](https://github.com/moojink/openvla-oft) | [LIBERO](model_servers/oft/libero_spatial.yaml) | [report](../docs/reproductions/oft.md) |
 | [X-VLA](model_servers/xvla/) | ![✓](https://img.shields.io/badge/✓-8B5CF6) | [2510.10274](https://arxiv.org/abs/2510.10274) | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | [LIBERO](model_servers/xvla/libero.yaml), [CALVIN](model_servers/xvla/calvin.yaml), [SimplerEnv](model_servers/xvla/simpler_widowx.yaml), [RoboTwin](model_servers/xvla/robotwin.yaml) | [report](../docs/reproductions/xvla.md) |
-| [CogACT](model_servers/cogact/) | ![◇](https://img.shields.io/badge/◇-blue) | [2411.19650](https://arxiv.org/abs/2411.19650) | [microsoft/CogACT](https://github.com/microsoft/CogACT) | [SimplerEnv](model_servers/cogact/cogact.yaml) | [report](../docs/reproductions/cogact.md) |
+| [CogACT](model_servers/cogact/) | ![◇](https://img.shields.io/badge/◇-blue) | [2411.19650](https://arxiv.org/abs/2411.19650) | [microsoft/CogACT](https://github.com/microsoft/CogACT) | [SimplerEnv](model_servers/cogact/cogact.yaml) | — |
 | [VLANeXt](model_servers/vlanext/) | ![✓](https://img.shields.io/badge/✓-8B5CF6) | [2602.18532](https://arxiv.org/abs/2602.18532) | [DravenALG/VLANeXt](https://github.com/DravenALG/VLANeXt) | [LIBERO](model_servers/vlanext/libero_spatial.yaml) | [PR #34](https://github.com/allenai/vla-evaluation-harness/pull/34) |
 | [DB-CogACT](model_servers/db_cogact/) | ![✓](https://img.shields.io/badge/✓-8B5CF6) | [2510.23511](https://arxiv.org/abs/2510.23511) | [Dexmal/dexbotic](https://github.com/Dexmal/dexbotic) | [LIBERO](model_servers/db_cogact/libero.yaml), [CALVIN](model_servers/db_cogact/calvin.yaml), [SimplerEnv](model_servers/db_cogact/simpler.yaml), [RoboTwin](model_servers/db_cogact/robotwin2.yaml), [ManiSkill2](model_servers/db_cogact/maniskill2.yaml) | [report](../docs/reproductions/dexbotic.md) |
 | [starVLA](model_servers/starvla/) | ![✓](https://img.shields.io/badge/✓-8B5CF6) | [2604.05014](https://arxiv.org/abs/2604.05014) | [starVLA/starVLA](https://github.com/starVLA/starVLA) | [LIBERO](model_servers/starvla/libero_qwen3_oft.yaml), [SimplerEnv](model_servers/starvla/groot_simpler.yaml) | [report](../docs/reproductions/starvla.md) |

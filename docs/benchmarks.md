@@ -1,7 +1,8 @@
 # Benchmarks
 
-Every benchmark runs in its own Docker image, `ghcr.io/allenai/vla-evaluation-harness/<image>`.
-Names link to the configs; each config README has the run details.
+Every benchmark integrated in vla-eval, its support tier, and how far our scores reproduce published ones.
+Each benchmark runs in its own Docker image, `ghcr.io/allenai/vla-evaluation-harness/<image>`; config READMEs
+have the run details.
 
 Tiers set what each release maintains:
 
@@ -10,41 +11,170 @@ Tiers set what each release maintains:
 - **Community**: Dockerfile only; build with `docker/build.sh <name>`. Published images stop at 0.10.0.
 
 🔒 Licence-gated (NVIDIA Isaac Sim EULA): build locally with `--accept-license <name>`; never published.
-Reproduced: status of our best reproduction in [docs/reproductions](reproductions/) (✅ within CI, 🟡 ≤5 pp off,
-🔧 in progress).
+
+**Reproduction status:** ✅ within the 95% CI · 🟡 outside the CI but ≤5 pp · 🔧 in progress, or >5 pp with a known
+cause. CI is binomial at p = 0.95 (±1.9 pp at 500 episodes). Ours / reported; the reported score links to its
+checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions/](reproductions/README.md).
+
+## Overview
+
+| Tier | Benchmark | Evaluates | Simulator | Paper | Image | Reproduced |
+|---|---|---|---|---|---|:--:|
+| 1 | [LIBERO](#libero) | Language-conditioned tabletop manipulation, 4 suites | MuJoCo | [2306.03310](https://arxiv.org/abs/2306.03310) | `libero` | ✅ |
+| 1 | [LIBERO-Pro](#libero-pro) | LIBERO under perturbations, separating skill from memorization | MuJoCo | [2510.03827](https://arxiv.org/abs/2510.03827) | `libero-pro` | |
+| 1 | [LIBERO-Plus](#libero-plus) | LIBERO robustness across 7 perturbation dimensions | MuJoCo | [2510.13626](https://arxiv.org/abs/2510.13626) | `libero-plus` | |
+| 1 | [RoboCasa](#robocasa) | Kitchen manipulation, 24 atomic tasks | MuJoCo | [2406.02523](https://arxiv.org/abs/2406.02523) | `robocasa` | |
+| 1 | [RoboCasa365](#robocasa365) | Household mobile manipulation, 50-task multi-task protocol | MuJoCo | [2603.04356](https://arxiv.org/abs/2603.04356) | `robocasa365` | |
+| 1 | [RoboTwin 2.0](#robotwin-20) | Dual-arm manipulation, 50 tasks, Easy and Hard | SAPIEN 3 | [2506.18088](https://arxiv.org/abs/2506.18088) | `robotwin` | 🟡 |
+| 1 | [RoboDojo](#robodojo) | Bimanual dual ARX-X5, 42 tasks across 5 capability dimensions | Isaac Lab | [2607.04434](https://arxiv.org/abs/2607.04434) | `robodojo` 🔒 | 🔧 |
+| 2 | [SimplerEnv](#simplerenv) | Real-to-sim evaluation, WidowX (Bridge) and Google Robot | SAPIEN 2 | [2405.05941](https://arxiv.org/abs/2405.05941) | `simpler` | ✅ |
+| 2 | [CALVIN](#calvin) | Long-horizon chains of 5 language-conditioned subtasks | PyBullet | [2112.03227](https://arxiv.org/abs/2112.03227) | `calvin` | ✅ |
+| 2 | [RoboMME](#robomme) | Memory: counting, permanence, reference, imitation | SAPIEN 3 | [2603.04639](https://arxiv.org/abs/2603.04639) | `robomme` | ✅ |
+| 2 | [VLABench](#vlabench) | Language-conditioned manipulation with long-horizon reasoning | MuJoCo (dm_control) | [2412.18194](https://arxiv.org/abs/2412.18194) | `vlabench` | |
+| 2 | [MolmoSpaces-Bench](#molmospaces-bench) | Manipulation across diverse scenes and objects | MuJoCo | [2602.11337](https://arxiv.org/abs/2602.11337) | `molmospaces` | ✅ |
+| C | [LIBERO-Mem](../configs/benchmarks/libero_mem/) | LIBERO tasks that need episodic memory | MuJoCo | [GitHub](https://github.com/libero-mem/libero-mem) | `libero-mem` | |
+| C | [RoboCerebra](../configs/benchmarks/robocerebra/) | Long-horizon manipulation that needs planning | MuJoCo | [2506.06677](https://arxiv.org/abs/2506.06677) | `robocerebra` | |
+| C | [MIKASA-Robo](../configs/benchmarks/mikasa/) | Memory-dependent tabletop manipulation | SAPIEN 3 | [2502.10550](https://arxiv.org/abs/2502.10550) | `mikasa-robo` | |
+| C | [ManiSkill2](../configs/benchmarks/maniskill2/) | Generalizable manipulation skills | SAPIEN 2 | [2302.04659](https://arxiv.org/abs/2302.04659) | `maniskill2` | |
+| C | [DuoBench](../configs/benchmarks/duobench/) | Bimanual coordination on a Franka FR3 Duo, 11 tasks | MuJoCo | [2606.11901](https://arxiv.org/abs/2606.11901) | `duobench` | |
+| C | [Kinetix](#kinetix) | 2D physics control, the 12 levels of the RTC paper | JAX | [2410.23208](https://arxiv.org/abs/2410.23208) | `kinetix` | ✅ |
+| C | [LADDER](../configs/benchmarks/ladder/) | Long horizon at fixed scenes, 1 to 10 subgoals, 3 suites | SAPIEN 3, Genesis, Isaac Lab | [2610.18053](https://arxiv.org/abs/2610.18053) | `ladder-simpler`, `ladder-robot-arena`, `ladder-robolab` 🔒 | |
+| C | [BEHAVIOR-1K](../configs/benchmarks/behavior1k/) | Household activities, BEHAVIOR Challenge 2026 protocol | OmniGibson (Isaac Sim) | [2403.09227](https://arxiv.org/abs/2403.09227) | `behavior1k` 🔒 | |
+| C | [OCBench](../configs/benchmarks/ocbench/) | 28 MuJoCo Warp tasks stepped as one vector of worlds | MuJoCo Warp | [2610.07056](https://arxiv.org/abs/2610.07056) | none (`pip install ocbench`) | |
 
 ## 1-tier
 
-| Benchmark | Evaluates | Simulator | Shipped configs | Paper | Image | Reproduced |
-|---|---|---|---|---|---|:--:|
-| [LIBERO](../configs/benchmarks/libero/) | Language-conditioned tabletop manipulation, 4 suites (Spatial, Object, Goal, Long) | MuJoCo | 40 tasks × 50 | [2306.03310](https://arxiv.org/abs/2306.03310) | `libero` | ✅ |
-| [LIBERO-Pro](../configs/benchmarks/libero_pro/) | LIBERO under perturbed objects, initial states, instructions and environments, to separate skill from memorization | MuJoCo | 10 × 50 | [2510.03827](https://arxiv.org/abs/2510.03827) | `libero-pro` | |
-| [LIBERO-Plus](../configs/benchmarks/libero_plus/) | LIBERO robustness across 7 perturbation dimensions (layout, camera, initial state, language, light, texture, noise) | MuJoCo | 40 × 50 | [2510.13626](https://arxiv.org/abs/2510.13626) | `libero-plus` | |
-| [RoboCasa](../configs/benchmarks/robocasa/) | Kitchen manipulation, 24 atomic tasks (RoboCasa `v0.2`) | MuJoCo | 24 × 50 | [2406.02523](https://arxiv.org/abs/2406.02523) | `robocasa` | |
-| [RoboCasa365](../configs/benchmarks/robocasa365/) | Household mobile manipulation, the official 50-task multi-task protocol | MuJoCo | 50 × 50 | [2603.04356](https://arxiv.org/abs/2603.04356) | `robocasa365` | |
-| [RoboTwin 2.0](../configs/benchmarks/robotwin/) | Dual-arm manipulation, 50 tasks, Easy (clean) and Hard (randomized) | SAPIEN 3 | 50 × 100 | [2506.18088](https://arxiv.org/abs/2506.18088) | `robotwin` | 🟡 |
-| [RoboDojo](../configs/benchmarks/robodojo/) | Bimanual dual ARX-X5, 42 tasks across 5 capability dimensions | Isaac Lab | 42 tasks | [2607.04434](https://arxiv.org/abs/2607.04434) | `robodojo` 🔒 | 🔧 |
+### LIBERO
+
+[Configs](../configs/benchmarks/libero/): 4 suites × 10 tasks × 50 episodes. Scores are 4-suite averages unless a
+suite is named; single-suite scores are not comparable with them.
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| OpenVLA | [openvla/openvla](https://github.com/openvla/openvla) | **76.2%** / [76.5%](https://huggingface.co/openvla/openvla-7b) | ✅ | [openvla.md](reproductions/openvla.md) |
+| π₀.₅ | [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi) | **97.7%** / [96.9%](https://huggingface.co/collections/physical-intelligence/openpi-6752e26cfc04d5f5013709ef) | ✅ | [openpi.md](reproductions/openpi.md) |
+| OpenVLA-OFT | [moojink/openvla-oft](https://github.com/moojink/openvla-oft) | **96.7%** / [97.1%](https://huggingface.co/moojink/openvla-7b-oft-finetuned-libero-spatial-object-goal-10) | ✅ | [oft.md](reproductions/oft.md) |
+| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | **97.4%** / [98.1%](https://huggingface.co/2toINF/X-VLA-Libero) | ✅ | [xvla.md](reproductions/xvla.md) |
+| DB-CogACT | [Dexmal/dexbotic](https://github.com/Dexmal/dexbotic) | **94.7%** / [94.9%](https://huggingface.co/Dexmal/libero-db-cogact) | ✅ | [dexbotic.md](reproductions/dexbotic.md) |
+| VLANeXt | [DravenALG/VLANeXt](https://github.com/DravenALG/VLANeXt) | **96.9%** / [97.4%](https://huggingface.co/DravenALG/VLANeXt) ¹ | ✅ | [PR #34](https://github.com/allenai/vla-evaluation-harness/pull/34) |
+| GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | **94.9%** / [97.0%](https://huggingface.co/0xAnkitSingh/GR00T-N1.6-LIBERO) ² | 🟡 | [groot.md](reproductions/groot.md) |
+| starVLA Qwen3-OFT | [starVLA/starVLA](https://github.com/starVLA/starVLA) | Spatial **96.8%** / [97.8%](https://huggingface.co/StarVLA/Qwen3-VL-OFT-LIBERO-4in1) ³ | ✅ | [starvla.md](reproductions/starvla.md) |
+| π₀.₅ (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Object **100%** / [99.0%](https://huggingface.co/lerobot/pi05_libero_finetuned) ⁴ | ✅ | [lerobot.md](reproductions/lerobot.md) |
+| GR00T N1.7 (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Object **99.0%** / [81%](https://huggingface.co/nvidia/gr00t17-lerobot-libero_object-640) ⁴ | ✅ | [lerobot.md](reproductions/lerobot.md) |
+| MolmoAct2 (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Goal **97.0%** / [98.0%](https://huggingface.co/allenai/MolmoAct2-LIBERO) ⁴ | ✅ | [lerobot.md](reproductions/lerobot.md) |
+| VLA-JEPA (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Long **96.0%** / [93.0%](https://huggingface.co/lerobot/VLA-JEPA-LIBERO) ⁴ | ✅ | [lerobot.md](reproductions/lerobot.md) |
+| SmolVLA (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Spatial **85.4%** / – ⁵ | | [lerobot.md](reproductions/lerobot.md) |
+
+¹ Paper per suite: Spatial 99.0, Object 99.2, Goal 96.6, Long 94.8; ours 98.2, 98.8, 97.0, 93.6 (upstream rev since
+removed; the server now pins `d911e6b`).
+² Community checkpoint, not official NVIDIA.
+³ Spatial only (reported 97.8%); our 4-suite average is 96.6%.
+⁴ Single suite, 10 tasks × 10 episodes.
+⁵ `lerobot/smolvla_libero`, Spatial, 10 tasks × 50 episodes; no official score for this checkpoint (the paper's 90 is
+another model). The community report [lerobot#4614](https://github.com/huggingface/lerobot/issues/4614) has 82.7% at a
+280-step cap; ours at that cap is 85.8% (95% CI of the gap [−3.1, 10.5]). MuJoCo version and checkpoint revision are
+not aligned, so this shows no detectable difference, not agreement.
+
+### LIBERO-Pro
+
+[Configs](../configs/benchmarks/libero_pro/): 10 tasks × 50 episodes. Not reproduced yet.
+
+### LIBERO-Plus
+
+[Configs](../configs/benchmarks/libero_plus/): 4 suites × 10 tasks × 50 episodes. Not reproduced yet.
+
+### RoboCasa
+
+[Configs](../configs/benchmarks/robocasa/): RoboCasa `v0.2`, 24 atomic tasks × 50 episodes. Not reproduced yet.
+
+### RoboCasa365
+
+[Configs](../configs/benchmarks/robocasa365/): official multi-task protocol, 50 tasks × 50 episodes. Not reproduced yet.
+
+### RoboTwin 2.0
+
+[Configs](../configs/benchmarks/robotwin/): 50 tasks, Easy (`demo_clean`) and Hard (`demo_randomized`).
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | Easy **66.7%** / [70.0%](https://huggingface.co/2toINF/X-VLA-RoboTwin2) ¹ | 🟡 | [xvla.md](reproductions/xvla.md) |
+
+¹ Measured at RoboTwin `c3ddfa8`, before the `ea8b211` pin; to be re-run. Easy only, 50 tasks × up to 20 episodes
+(915) at the official client's 300-action cap; 78.2% with RoboTwin's per-task step limits. Hard not evaluated.
+
+### RoboDojo
+
+[Configs](../configs/benchmarks/robodojo/): 42 tasks across 5 capability dimensions.
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| π₀.₅ | [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) | Score **6.4**, SR **5.6%** / [5.78, 4.56%](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo) ¹ | 🔧 | [robodojo.md](reproductions/robodojo.md) |
+
+¹ Memory dimension only (1 of 5), 15 of 50 episodes, seed 0 of 3; 2 of 6 tasks blocked by an upstream layout bug
+(counted as 0).
 
 ## 2-tier
 
-| Benchmark | Evaluates | Simulator | Shipped configs | Paper | Image | Reproduced |
-|---|---|---|---|---|---|:--:|
-| [SimplerEnv](../configs/benchmarks/simpler/) | Real-to-sim evaluation that tracks real-robot results, WidowX (Bridge) and Google Robot | SAPIEN 2 | 4 × 24 (WidowX) | [2405.05941](https://arxiv.org/abs/2405.05941) | `simpler` (+ `simpler-groot`, `simpler-xvla`) | ✅ |
-| [CALVIN](../configs/benchmarks/calvin/) | Long-horizon language-conditioned chains of 5 subtasks, ABC→D | PyBullet | 1000 sequences | [2112.03227](https://arxiv.org/abs/2112.03227) | `calvin` | ✅ |
-| [RoboMME](../configs/benchmarks/robomme/) | Memory: counting, object permanence, reference and imitation suites | SAPIEN 3 | 4 suites | [2603.04639](https://arxiv.org/abs/2603.04639) | `robomme` | ✅ |
-| [VLABench](../configs/benchmarks/vlabench/) | Language-conditioned manipulation with long-horizon reasoning | MuJoCo (dm_control) | 100 × 20 | [2412.18194](https://arxiv.org/abs/2412.18194) | `vlabench` | |
-| [MolmoSpaces-Bench](../configs/benchmarks/molmospaces/) | Generalization across diverse scenes and objects (ProcTHOR-Objaverse pick-and-place) | MuJoCo | 200 episodes | [2602.11337](https://arxiv.org/abs/2602.11337) | `molmospaces` | ✅ |
+### SimplerEnv
+
+[Configs](../configs/benchmarks/simpler/): WidowX visual matching (VM, 4 tasks × 24) and Google Robot VM and visual
+aggregation (VA).
+
+| Model | Codebase | Setting | Ours / reported | Status | Details |
+|---|---|---|---|:--:|---|
+| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | WidowX VM | **94.8%** / [95.8%](https://huggingface.co/2toINF/X-VLA-WidowX) | ✅ | [xvla.md](reproductions/xvla.md) |
+| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | Google Robot VM | **100%** / [98.3%](https://huggingface.co/2toINF/X-VLA-Google-Robot) | ✅ | [xvla.md](reproductions/xvla.md) |
+| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | Google Robot VA | **80.8%** / [84.0%](https://huggingface.co/2toINF/X-VLA-Google-Robot) ¹ | 🟡 | [xvla.md](reproductions/xvla.md) |
+| starVLA Q2.5-FAST | [starVLA/starVLA](https://github.com/starVLA/starVLA) | WidowX VM | **64.6%** / [58.6%](https://huggingface.co/StarVLA/Qwen-FAST-Bridge-RT-1) | ✅ | [starvla.md](reproductions/starvla.md) |
+| starVLA Qwen3-GR00T | [starVLA/starVLA](https://github.com/starVLA/starVLA) | WidowX VM | **66.7%** / [65.3%](https://huggingface.co/StarVLA/Qwen3VL-GR00T-Bridge-RT-1) | ✅ | [starvla.md](reproductions/starvla.md) |
+| DB-CogACT | [Dexmal/dexbotic](https://github.com/Dexmal/dexbotic) | WidowX VM | **63.5%** / [69.5%](https://huggingface.co/Dexmal/simpler-db-cogact) | 🟡 | [dexbotic.md](reproductions/dexbotic.md) |
+| GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | Google Robot VM | **59.7%** / [67.7%](https://huggingface.co/nvidia/GR00T-N1.6-fractal) | 🟡 | [groot.md](reproductions/groot.md) |
+| GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | WidowX VM | **29.6%** / [57.1%](https://huggingface.co/nvidia/GR00T-N1.6-bridge) | 🔧 | [groot.md](reproductions/groot.md) |
+
+¹ Self-reported best rollout. Move Near, 10 variants × 60 episodes.
+
+### CALVIN
+
+[Configs](../configs/benchmarks/calvin/): ABC→D, 1000 sequences of 5 subtasks; score is the average chain length.
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | **4.30** / [4.43](https://huggingface.co/2toINF/X-VLA-Calvin-ABC_D) | ✅ | [xvla.md](reproductions/xvla.md) |
+| DB-CogACT | [Dexmal/dexbotic](https://github.com/Dexmal/dexbotic) | **4.02** / [4.06](https://huggingface.co/Dexmal/calvin-db-cogact) | ✅ | [dexbotic.md](reproductions/dexbotic.md) |
+
+### RoboMME
+
+[Configs](../configs/benchmarks/robomme/): 4 suites (Counting, Permanence, Reference, Imitation).
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| MME-VLA π₀.₅ | [RoboMME/robomme_policy_learning](https://github.com/RoboMME/robomme_policy_learning) | **25.5%** / [22.7%](https://huggingface.co/Yinpei/pi05_baseline) ¹ | ✅ | [robomme.md](reproductions/robomme.md) |
+
+¹ Counting suite only (4 of 16 tasks); the full 4-suite evaluation is pending.
+
+### VLABench
+
+[Configs](../configs/benchmarks/vlabench/): 100 tasks × 20 episodes. Not reproduced yet.
+
+### MolmoSpaces-Bench
+
+[Configs](../configs/benchmarks/molmospaces/): pick-and-place on ProcTHOR-Objaverse, 200 episodes.
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| MolmoBot (F=2) | [allenai/MolmoBot](https://github.com/allenai/MolmoBot) | **57.0%** / [57.7%](https://huggingface.co/allenai/MolmoBot-DROID) ¹ | ✅ | [molmobot.md](reproductions/molmobot.md) |
+
+¹ Pick-and-place only (`FrankaPickandPlaceHardBench`, 200 episodes); other task types not reproduced.
 
 ## Community
 
-| Benchmark | Evaluates | Simulator | Shipped configs | Paper | Image |
-|---|---|---|---|---|---|
-| [LIBERO-Mem](../configs/benchmarks/libero_mem/) | LIBERO tasks that need episodic memory | MuJoCo | 10 × 50 | [GitHub](https://github.com/libero-mem/libero-mem) | `libero-mem` |
-| [RoboCerebra](../configs/benchmarks/robocerebra/) | Long-horizon manipulation that needs planning (System 2) | MuJoCo | 5 × 50 | [2506.06677](https://arxiv.org/abs/2506.06677) | `robocerebra` |
-| [MIKASA-Robo](../configs/benchmarks/mikasa/) | Memory-dependent tabletop manipulation | SAPIEN 3 | 12 × 50 | [2502.10550](https://arxiv.org/abs/2502.10550) | `mikasa-robo` |
-| [ManiSkill2](../configs/benchmarks/maniskill2/) | Generalizable manipulation skills | SAPIEN 2 | 20 × 100 | [2302.04659](https://arxiv.org/abs/2302.04659) | `maniskill2` |
-| [DuoBench](../configs/benchmarks/duobench/) | Bimanual coordination on a Franka FR3 Duo, 11 tasks | MuJoCo | 11 × 100 | [2606.11901](https://arxiv.org/abs/2606.11901) | `duobench` |
-| [Kinetix](../configs/benchmarks/kinetix/) | 2D physics control, the 12 levels of the RTC paper | JAX | 12 × 2048 | [2410.23208](https://arxiv.org/abs/2410.23208) | `kinetix` |
-| [LADDER](../configs/benchmarks/ladder/) | Long horizon at fixed scenes, 1 to 10 subgoals, 145 tasks in 3 suites | SAPIEN 3, Genesis, Isaac Lab | 3 suites | [2610.18053](https://arxiv.org/abs/2610.18053) | `ladder-simpler`, `ladder-robot-arena`, `ladder-robolab` 🔒 |
-| [BEHAVIOR-1K](../configs/benchmarks/behavior1k/) | Household activities, BEHAVIOR Challenge 2026 protocol | OmniGibson (Isaac Sim) | 100 tasks | [2403.09227](https://arxiv.org/abs/2403.09227) | `behavior1k` 🔒 |
-| [OCBench](../configs/benchmarks/ocbench/) | 28 MuJoCo Warp tasks stepped as one vector of worlds | MuJoCo Warp | 28 × 500 | [2610.07056](https://arxiv.org/abs/2610.07056) | none (`pip install ocbench`) |
+### Kinetix
+
+[Configs](../configs/benchmarks/kinetix/): the 12 levels of the RTC paper.
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| RTC | [Physical-Intelligence/real-time-chunking-kinetix](https://github.com/Physical-Intelligence/real-time-chunking-kinetix) | **88.6%** / 84.3% (Fig. 5) ¹ | ✅ | [rtc.md](reproductions/rtc.md) |
+
+¹ d = 2, s = 2, live at 10 Hz, 12 levels × 2048 rollouts; sync 88.2%. Kinetix v3 reads success differently from the
+paper's Kinetix; the official script read the same way (f32 physics) gives 88.7% (84.7% with the paper's metric).

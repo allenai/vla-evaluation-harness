@@ -4,7 +4,7 @@
 
 We'd love your help, especially with reproducibility, which we care about most.
 
-1. **Reproduction reports**: If you've run an evaluation and can compare against published scores, we'd appreciate a report. See [db-cogact.md](docs/reproductions/db-cogact.md) for an example.
+1. **Reproduction reports**: If you've run an evaluation and can compare against published scores, we'd appreciate a report. See [dexbotic.md](docs/reproductions/dexbotic.md) for an example.
 
 2. **Bug reports and fixes**: If something doesn't look right during evaluation, please let us know. Filing an issue or opening a PR helps a lot.
 

@@ -15,7 +15,7 @@
 | **Models ([starVLA](https://github.com/starVLA/starVLA))** ![stars](https://img.shields.io/github/stars/starVLA/starVLA?style=social) | [![QwenGR00T](https://img.shields.io/badge/QwenGR00T-✓-8B5CF6)](configs/model_servers/starvla/) [![QwenOFT](https://img.shields.io/badge/QwenOFT-✓-8B5CF6)](configs/model_servers/starvla/) [![QwenPI](https://img.shields.io/badge/QwenPI-◇-blue)](configs/model_servers/starvla/) [![QwenFAST](https://img.shields.io/badge/QwenFAST-✓-8B5CF6)](configs/model_servers/starvla/) |
 | **Models ([🤗 LeRobot](https://github.com/huggingface/lerobot))** ![stars](https://img.shields.io/github/stars/huggingface/lerobot?style=social) | [![π₀.₅](https://img.shields.io/badge/π₀.₅-✓-8B5CF6)](configs/model_servers/lerobot/) [![GR00T N1.7](https://img.shields.io/badge/GR00T_N1.7-✓-8B5CF6)](configs/model_servers/lerobot/) [![MolmoAct2](https://img.shields.io/badge/MolmoAct2-✓-8B5CF6)](configs/model_servers/lerobot/) [![VLA-JEPA](https://img.shields.io/badge/VLA--JEPA-✓-8B5CF6)](configs/model_servers/lerobot/) [![LingBot-VA](https://img.shields.io/badge/LingBot--VA-◇-blue)](configs/model_servers/lerobot/) [![π₀](https://img.shields.io/badge/π₀-◇-blue)](configs/model_servers/lerobot/) [![X-VLA](https://img.shields.io/badge/X--VLA-◇-blue)](configs/model_servers/lerobot/) [![SmolVLA](https://img.shields.io/badge/SmolVLA-◇-blue)](configs/model_servers/lerobot/) [![FastWAM](https://img.shields.io/badge/FastWAM-◇-blue)](configs/model_servers/lerobot/) |
 
-<sub>✓ [reproduced](docs/reproductions/)  |  ◇ integrated, awaiting first reproduction  |  · planned</sub>
+<sub>✓ [reproduced](docs/benchmarks.md)  |  ◇ integrated, awaiting first reproduction  |  · planned</sub>
 
 **One framework to evaluate any VLA model on any robot simulation benchmark.**
 
@@ -273,7 +273,7 @@ Under sharding, aggregate emission defers to `vla-eval export`; per-episode trac
 | [Push-T example](examples/pusht_train_eval/) | Train with LeRobot and evaluate with vla-eval during training, on your own environment |
 | [Tuning Guide](docs/tuning-guide.md) | Measuring λ / μ and deriving `max_wait_time` for batch-parallel runs |
 | [Contributing](CONTRIBUTING.md) | Dev setup, adding benchmarks/models, PR workflow |
-| [Reproduction Reports](docs/reproductions/) | Per-model evaluation results and reproducibility verdicts |
+| [Reproduction Reports](docs/reproductions/) | Per-codebase reproduction details; results by benchmark are in [Benchmarks](docs/benchmarks.md) |
 | [RFCs](docs/rfcs/README.md) | Design proposals with rationale and status tracking |
 | [Design Philosophy](docs/design-philosophy.md) | Freshness, Convenience, Layered Abstraction, Quality, Reproducibility, Openness |
 
