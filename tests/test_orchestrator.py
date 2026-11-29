@@ -1029,3 +1029,15 @@ async def test_a_rerun_finishes_an_item_recorded_before_a_crash(echo_server, tmp
     db.close()
     (aggregate,) = export_db(tmp_path / "recording-ev-c.sqlite", tmp_path)
     assert aggregate["num_episodes_total"] == 4 and "partial" not in aggregate
+
+
+@pytest.mark.anyio
+async def test_orchestrator_rejects_entries_sharing_a_name(tmp_path):
+    """Two unnamed entries of one class would share recording rows and the shard work queue."""
+    entry = {"benchmark": "tests.conftest:StubBenchmark", "episodes_per_task": 1}
+    config = {"server": {"url": "ws://unused"}, "output_dir": str(tmp_path), "benchmarks": [entry, dict(entry)]}
+    with pytest.raises(ValueError, match="StubBenchmark"):
+        await Orchestrator(config, no_save=True).run()
+    config["benchmarks"] = [{**entry, "name": "suite/a"}, {**entry, "name": "suite_a"}]  # same storage key
+    with pytest.raises(ValueError, match="suite_a"):
+        await Orchestrator(config, no_save=True).run()

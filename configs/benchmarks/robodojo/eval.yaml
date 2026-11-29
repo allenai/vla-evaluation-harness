@@ -41,6 +41,7 @@ output_dir: "./results"
 benchmarks:
   # -- Generalization: 12 tasks, 25 standard episodes each ------------------
   - benchmark: "vla_eval.benchmarks.robodojo.benchmark:RoboDojoBenchmark"
+    subname: generalization
     episodes_per_task: 25
     action_dim: 14
     params:
@@ -61,6 +62,7 @@ benchmarks:
 
   # -- Generalization: the same 12 tasks, 25 randomized episodes each -------
   - benchmark: "vla_eval.benchmarks.robodojo.benchmark:RoboDojoBenchmark"
+    subname: generalization_random
     episodes_per_task: 25
     action_dim: 14
     params:
@@ -81,6 +83,7 @@ benchmarks:
 
   # -- Open (8) + Memory (5) + Precision (8) + Long-Horizon (6): 50 eps -----
   - benchmark: "vla_eval.benchmarks.robodojo.benchmark:RoboDojoBenchmark"
+    subname: standard
     episodes_per_task: 50
     action_dim: 14
     params:
@@ -123,6 +126,7 @@ benchmarks:
   # action space stays dual-X5 14-D; the Franka replays pkl trajectories, no planner.
   # An episode whose scripted move fails is skipped, as upstream.
   - benchmark: "vla_eval.benchmarks.robodojo.benchmark:RoboDojoBenchmark"
+    subname: franka
     episodes_per_task: 50
     action_dim: 14
     params:
