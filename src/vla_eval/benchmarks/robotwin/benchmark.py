@@ -27,6 +27,7 @@ from typing import Any, cast
 import numpy as np
 
 from vla_eval.benchmarks.base import StepBenchmark, StepResult
+from vla_eval.benchmarks.video import head_wrists_frame
 from vla_eval.specs import EE_POSE_DUAL_WXYZ, IMAGE_RGB, LANGUAGE, STATE_EE_POSE_DUAL_WXYZ, STATE_JOINT, DimSpec
 from vla_eval.types import Action, EpisodeResult, Observation, Task
 
@@ -522,10 +523,10 @@ class RoboTwinBenchmark(StepBenchmark):
     def _extract_frame(raw_obs: Any) -> np.ndarray | None:
         if not isinstance(raw_obs, dict):
             return None
-        try:
-            return np.asarray(raw_obs["observation"]["head_camera"]["rgb"])
-        except (KeyError, TypeError):
-            return None
+        cameras = raw_obs.get("observation") or {}
+        return head_wrists_frame(
+            *((cameras.get(name) or {}).get("rgb") for name in ("head_camera", "left_camera", "right_camera"))
+        )
 
     def make_obs(self, raw_obs: Any, task: Task) -> Observation:
         if raw_obs is None:  # a step render_every skipped

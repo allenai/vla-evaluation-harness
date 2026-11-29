@@ -22,7 +22,7 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from vla_eval.benchmarks.video import EpisodeVideoRecorder, _fields_from_template
+from vla_eval.benchmarks.video import EpisodeVideoRecorder, _fields_from_template, head_wrists_frame
 
 
 def _frame() -> np.ndarray:
@@ -330,3 +330,19 @@ def test_str_path_accepted(tmp_path: Path) -> None:
     assert final is not None
     assert final.exists()
     assert os.fspath(final).startswith(str(tmp_path))
+
+
+def test_head_wrists_frame_layout() -> None:
+    head, left = np.full((4, 6, 3), 1, np.uint8), np.full((4, 6, 3), 2, np.uint8)
+    frame = head_wrists_frame(head, left, None)
+    assert frame is not None and frame.shape == (8, 12, 3)
+    assert (frame[:4, 3:9] == 1).all() and (frame[:4, :3] == 0).all() and (frame[:4, 9:] == 0).all()
+    assert (frame[4:, :6] == 2).all() and (frame[4:, 6:] == 0).all()  # missing right wrist: black
+    assert head_wrists_frame(None, None, None) is None
+
+
+def test_head_wrists_frame_pads_smaller_cameras() -> None:
+    frame = head_wrists_frame(np.ones((2, 3, 4), np.uint8), None, np.ones((4, 6, 3), np.uint8))
+    assert frame is not None and frame.shape == (8, 12, 3)
+    assert frame[:2, 3:6].all() and not frame[:4, 6:].any()  # head keeps its size, alpha dropped
+    assert frame[4:, 6:].all()

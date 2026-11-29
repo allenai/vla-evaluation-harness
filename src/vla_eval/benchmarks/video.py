@@ -284,6 +284,24 @@ class EpisodeVideoRecorder:
         return spec(context)
 
 
+def head_wrists_frame(head: Any, left: Any, right: Any) -> np.ndarray | None:
+    """Head camera centered on top, left/right wrist cameras below; a missing camera is a black tile.
+
+    Tiles take the largest camera's size (smaller frames are padded, never resized)."""
+    import numpy as np
+
+    tiles = [None if f is None else np.asarray(f)[..., :3] for f in (head, left, right)]
+    present = [t for t in tiles if t is not None]
+    if not present:
+        return None
+    h, w = max(t.shape[0] for t in present), max(t.shape[1] for t in present)
+    canvas = np.zeros((2 * h, 2 * w, 3), dtype=present[0].dtype)
+    for tile, (y, x) in zip(tiles, ((0, w // 2), (h, 0), (h, w))):
+        if tile is not None:
+            canvas[y : y + tile.shape[0], x : x + tile.shape[1]] = tile
+    return canvas
+
+
 def _safe_unlink(path: Path) -> None:
     try:
         path.unlink(missing_ok=True)
