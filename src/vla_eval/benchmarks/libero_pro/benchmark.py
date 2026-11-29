@@ -13,8 +13,10 @@ original LIBERO tasks, enabling robustness evaluation along five axes:
     - **env** (environment): The surrounding environment is replaced.  Upstream generates these suites at
       run time; the image does not ship them.
 
-As in upstream's evaluators, the instruction is ``task.language``, derived from the BDDL file name: the
-``lan`` and ``task`` suites keep the original file names, so the model sees the original instruction.
+The ``lan`` and ``task`` suites rewrite the BDDL ``(:language ...)`` but keep the original file names, and LIBERO
+derives ``task.language`` from the file name. ``instruction="bddl"`` (default) sends the BDDL instruction, as the
+maintainers recommend (LIBERO-PRO#14) and recent papers do; ``"filename"`` sends ``task.language``, as the
+official runners and the paper's leaderboard do.
 
 Each perturbation suite is named ``{base_suite}_{perturbation}``, e.g.
 ``libero_spatial_swap``.  The observation and action spaces are identical to
@@ -24,9 +26,11 @@ standard LIBERO (7-D actions, 256×256 images), and the same per-suite
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from vla_eval.benchmarks.libero.benchmark import MAX_STEP_MAPPING, LIBEROBenchmark
+from vla_eval.types import Task
 
 # Canonical perturbation names and accepted aliases.
 _PERTURBATION_ALIASES: dict[str, str] = {
@@ -84,7 +88,11 @@ class LIBEROProBenchmark(LIBEROBenchmark):
         num_steps_wait: int = 10,
         send_wrist_image: bool = False,
         send_state: bool = False,
+        instruction: str = "bddl",
     ) -> None:
+        if instruction not in ("bddl", "filename"):
+            raise ValueError(f"instruction must be 'bddl' or 'filename', got {instruction!r}")
+        self.instruction = instruction
         self._perturbation = self._resolve_perturbation(perturbation)
 
         # Build the full suite name for LIBERO-Pro (e.g. "libero_spatial_swap")
@@ -126,6 +134,19 @@ class LIBEROProBenchmark(LIBEROBenchmark):
                 return base
         return suite
 
+    def get_tasks(self) -> list[Task]:
+        tasks = super().get_tasks()
+        if self.instruction == "bddl":
+            from libero.libero import get_libero_path
+            from libero.libero.envs.bddl_utils import robosuite_parse_problem
+
+            root = Path(get_libero_path("bddl_files"))
+            for task in tasks:
+                obj = task["task_obj"]
+                parsed = robosuite_parse_problem(str(root / obj.problem_folder / obj.bddl_file))
+                task["name"] = " ".join(parsed["language_instruction"])
+        return tasks
+
     def get_metadata(self) -> dict[str, Any]:
         """Return metadata using the *base* suite's max_steps."""
         return {
@@ -133,4 +154,5 @@ class LIBEROProBenchmark(LIBEROBenchmark):
             "suite": self.suite,
             "base_suite": self._base_suite,
             "perturbation": self._perturbation or "none",
+            "instruction": self.instruction,
         }
