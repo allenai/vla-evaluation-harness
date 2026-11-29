@@ -79,7 +79,7 @@ class LIBEROProBenchmark(LIBEROBenchmark):
         send_wrist_image: Include wrist camera image in observations.
         send_state: Include proprioceptive state.
         instruction: ``"bddl"`` or ``"filename"`` (see the module docstring).
-        env_seed, quat_no_antipodal, absolute_action: As in :class:`LIBEROBenchmark`; model servers request them.
+        env_seed, quat_no_antipodal: As in :class:`LIBEROBenchmark`; model servers request them.
     """
 
     def __init__(
@@ -93,7 +93,6 @@ class LIBEROProBenchmark(LIBEROBenchmark):
         instruction: str = "bddl",
         env_seed: int | None = None,
         quat_no_antipodal: bool = False,
-        absolute_action: bool = False,
     ) -> None:
         if instruction not in ("bddl", "filename"):
             raise ValueError(f"instruction must be 'bddl' or 'filename', got {instruction!r}")
@@ -118,7 +117,6 @@ class LIBEROProBenchmark(LIBEROBenchmark):
             send_state=send_state,
             env_seed=env_seed,
             quat_no_antipodal=quat_no_antipodal,
-            absolute_action=absolute_action,
         )
 
     @staticmethod
