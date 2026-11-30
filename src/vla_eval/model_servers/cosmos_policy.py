@@ -199,6 +199,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         self._worker_cmd = [str(venv / "bin" / "python"), "-u", "-c", WORKER, json.dumps(worker_cfg)]
         self._repo = repo
         self._ready = threading.Event()
+        self._restarting = False
         self._restarts: queue.Queue[None] = queue.Queue()
         self._start_worker()
         self._ready.set()
@@ -227,6 +228,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
     def _restart(self) -> None:
         """Replace the worker on the launcher thread; queries fail fast until it is ready."""
         self._ready.clear()
+        self._restarting = True
         self._restarts.put(None)
 
     def _launcher(self) -> None:
@@ -239,11 +241,15 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
                 self._ready.set()
             except Exception:
                 logger.exception("cosmos-policy worker restart failed; the next query retries it")
+            finally:
+                self._restarting = False
 
     def _exchange(self, payload: bytes) -> Any:
         """One request and its reply under one deadline. A stalled or dead worker fails this query and is replaced in
         the background; queries during the restart fail at once rather than wait."""
         if not self._ready.is_set():
+            if not self._restarting:  # the last restart failed: try again
+                self._restart()
             raise RuntimeError("cosmos-policy worker is restarting")
         if self._worker.poll() is not None:
             logger.error("cosmos-policy worker exited (code %s); restarting it", self._worker.returncode)
