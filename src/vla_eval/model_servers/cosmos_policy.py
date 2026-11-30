@@ -75,7 +75,7 @@ model, _ = cu.get_model(policy_cfg)
 import numpy as np
 blank = np.zeros((224, 224, 3), np.uint8)  # warm up the inference path before taking timed queries
 cu.get_action(policy_cfg, model, stats, {"primary_image": blank, "secondary_image": blank, "wrist_image": blank,
-              "proprio": np.zeros(9)}, next(iter(cu.t5_text_embeddings_cache)), seed=cfg["seed"],
+              "proprio": np.zeros(9)}, "close the left drawer", seed=cfg["seed"],
               num_denoising_steps_action=cfg["num_denoising_steps"], generate_future_state_and_value_in_parallel=False)
 send("ready")
 while True:

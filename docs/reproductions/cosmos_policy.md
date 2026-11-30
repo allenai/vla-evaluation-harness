@@ -21,9 +21,15 @@ Video-diffusion policy fine-tuned from Cosmos-Predict2-2B. [GitHub](https://gith
 24 tasks × 50 episodes, policy sampling seed 195, as `cosmos_policy/experiments/robot/robocasa/run_robocasa_eval.py`: left, right
 and wrist cameras at 224 px, world-frame end-effector pose with gripper state, 10 zero actions after reset, scene
 `(episode // 10) % 5` of the five evaluation layouts, object split B, 5 action denoising steps, 16 of each 32-action
-chunk executed. One difference remains: upstream seeds each episode's environment with `195 × episode × 256` when it
-creates it; the adapter keeps one environment per task and leaves initial states unseeded (`seed: null`), so object
-placements differ draw for draw. The reported 67.1% is the paper's mean over seeds 195 to 197; ours is seed 195 only.
+chunk executed. Differences from the upstream evaluator:
+
+- Initial states: upstream seeds each episode's environment with `195 × episode × 256` when it creates it; the adapter
+  keeps one environment per task and leaves initial states unseeded (`seed: null`).
+- Simulator: upstream runs `moojink/robocasa-cosmos-policy` (RoboCasa one commit before `v0.2`, plus a removed numpy
+  version check) on robosuite 1.5.1 / MuJoCo 3.2.6; the `robocasa` image runs RoboCasa `v0.2` on robosuite 1.5.0.
+- Controller: upstream loads a serialized controller config; the adapter uses RoboCasa's `create_env` defaults. Both
+  pad the 7-D action to 12-D with a zero base; the last (mode) entry is −1 upstream and 0 here, and robosuite treats
+  both as arm mode (base mode only when > 0). The reported 67.1% is the paper's mean over seeds 195 to 197; ours is seed 195 only.
 18 episodes (3 in each of 6 tasks) hit the then 30 s model-server timeout while 48 shards started and are left out
 (772 / 1,182); the config now waits 300 s.
 
