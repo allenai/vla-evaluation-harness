@@ -48,6 +48,28 @@ No checkpoints publicly available in openpi. Available checkpoints are:
 - A user fine-tuned `pi05_base` on Bridge data (80K steps, 32×H100) and evaluated on SimplerEnv — results were below expectations ([openpi #799](https://github.com/Physical-Intelligence/openpi/issues/799)).
 - `pi0_fast_libero` is a different, lower-performing variant from `pi05_libero`.
 
+### LIBERO-Pro
+
+| | |
+|---|---|
+| **Checkpoint** | `pi05_libero` |
+| **Server config** | [`configs/model_servers/pi0/libero.yaml`](../../configs/model_servers/pi0/libero.yaml) |
+| **Benchmark config** | [`configs/benchmarks/libero_pro/perturbations.yaml`](../../configs/benchmarks/libero_pro/perturbations.yaml) (BDDL instructions) and `perturbations_upstream_prompt.yaml` (file names) |
+| **Results** | [`data/pi05-libero-pro/`](data/pi05-libero-pro/) |
+
+4 suites × 4 perturbations × 10 tasks × 50 episodes, per instruction source. Mean of the 4 suites:
+
+| Perturbation | File name | BDDL | LIBERO-PRO#27, file name / BDDL | Paper (file name) |
+|---|---:|---:|---:|---:|
+| Language | 97.0 | 96.4 | 96.4 / 96.2 | ≈96 |
+| Object | 85.5 | 87.5 | 86.3 / – | ≈96 |
+| Position | 27.0 | 27.6 | 27.0 / – | ≈21 |
+| Task | 4.7 | 26.7 | 3.9 / 25.8 | ≈1 |
+
+The file-name run matches the leaderboard mean (53.5 / 53.3) and an independent re-evaluation
+([LIBERO-PRO#27](https://github.com/Zxy-MLlab/LIBERO-PRO/issues/27)); neither matches the paper's per-cell figure
+(object on LIBERO-10: 66 against 92). The BDDL run's 8 language and task cells are each within the 95% CI of #27's.
+
 ## Configuration Notes
 
 - openpi uses its own config/checkpoint system — not standard HF `from_pretrained`. Requires `openpi` package + GCS/S3 access.

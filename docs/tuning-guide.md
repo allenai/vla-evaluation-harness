@@ -246,7 +246,7 @@ uv run python experiments/bench_demand.py \
 
 3. **`max_wait_time`**: predict_rate = λ(N) / chunk_size. A100: 146/12 ≈ 12.2 → 16/12.2 ≈ 1.31s. H100: 365/12 ≈ 30.4 → 24/30.4 ≈ 0.79s.
 
-**Production result (H100, 50 shards)**: All 4 LIBERO suites (2000 episodes) completed in **~18 min** wall-clock with `max_batch_size=16`, `max_wait_time=0.05`, a ~47× throughput gain over sequential execution. See `docs/reproductions/db-cogact.md` (LIBERO section) for full results.
+**Production result (H100, 50 shards)**: All 4 LIBERO suites (2000 episodes) completed in **~18 min** wall-clock with `max_batch_size=16`, `max_wait_time=0.05`, a ~47× throughput gain over sequential execution. See `docs/reproductions/dexbotic.md` (LIBERO section) for full results.
 
 **Scaling note**: H100 supply (485.5 obs/s) exceeds single-host demand peak (446.8 obs/s at N=80), so one H100 can saturate a full host of Docker shards. A100 (203.1 obs/s) requires ~2 replicas to match peak demand.
 
@@ -292,7 +292,7 @@ CALVIN's high per-shard obs rate means demand exceeds the estimated H100 supply 
 
 3. **`max_wait_time`**: predict_rate = λ(N) / chunk_size. At N=16 (supply-limited, effective λ ≈ 283): 283 / 7 ≈ 40.4 → 24 / 40.4 ≈ 0.59s. In production, `max_wait_time=0.05s` was used because batches fill almost instantly when demand far exceeds supply, so the wait timer rarely fires.
 
-**Production result (H100, 16 shards)**: All 1000 sequences completed in **~33 min** wall-clock with `max_batch_size=16`, `max_wait_time=0.05`, a ~16× throughput gain over sequential (513.9 min). See `docs/reproductions/db-cogact.md` (CALVIN section) for full results (Avg Len 4.051, reproducing reference 4.063).
+**Production result (H100, 16 shards)**: All 1000 sequences completed in **~33 min** wall-clock with `max_batch_size=16`, `max_wait_time=0.05`, a ~16× throughput gain over sequential (513.9 min). See `docs/reproductions/dexbotic.md` (CALVIN section) for full results (Avg Len 4.051, reproducing reference 4.063).
 
 **Supply-bottleneck note**: CALVIN's fast PyBullet rendering generates demand faster than the model server can process. The server's internal queue absorbs bursts, but sustained overload would increase latency. To increase throughput: (a) use a faster GPU, (b) reduce num_shards to stay within supply, or (c) run multiple model server replicas behind a load balancer.
 

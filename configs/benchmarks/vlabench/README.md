@@ -4,8 +4,8 @@ smoke_config: eval.yaml
 
 # VLABench
 
-Language-conditioned manipulation benchmark (SAPIEN).
-[Paper](https://arxiv.org/abs/2502.09858) | [GitHub](https://github.com/OpenMOSS/VLABench)
+Language-conditioned manipulation with long-horizon reasoning (MuJoCo / dm_control).
+[Paper](https://arxiv.org/abs/2412.18194) | [GitHub](https://github.com/OpenMOSS/VLABench)
 
 **Docker image:** `ghcr.io/allenai/vla-evaluation-harness/vlabench:latest`
 

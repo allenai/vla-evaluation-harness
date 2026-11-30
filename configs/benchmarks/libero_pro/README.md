@@ -4,10 +4,10 @@ smoke_config: eval.yaml
 
 # LIBERO-Pro
 
-Extended LIBERO evaluation with harder task configurations (MuJoCo/robosuite).
-[Paper](https://arxiv.org/abs/2310.07899) | [GitHub](https://github.com/Lifelong-Robot-Learning/LIBERO)
+LIBERO under perturbed objects, initial states, instructions and environments, to separate skill from memorization (MuJoCo/robosuite).
+[Paper](https://arxiv.org/abs/2510.03827) | [GitHub](https://github.com/Zxy-MLlab/LIBERO-PRO)
 
-**Docker image:** `ghcr.io/allenai/vla-evaluation-harness/libero:latest`
+**Docker image:** `ghcr.io/allenai/vla-evaluation-harness/libero-pro:latest`
 
 ## Configs
 

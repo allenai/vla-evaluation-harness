@@ -10,7 +10,7 @@ smoke_config:
 Long-horizon robot manipulation benchmark across 145 tasks of 1 to 10 subgoals in three simulation suites.
 [Paper](https://arxiv.org/abs/2610.18053) | [GitHub](https://github.com/insait-institute/ladder) | [Website](https://ladderrobotics.ai)
 
-**Docker images:** `ghcr.io/allenai/vla-evaluation-harness/ladder-simpler:latest`, `ghcr.io/allenai/vla-evaluation-harness/ladder-robot-arena:latest`, and `ghcr.io/allenai/vla-evaluation-harness/ladder-robolab:latest` (built locally via `docker/build.sh ladder_robolab --accept-license ladder_robolab`).
+**Docker images:** `ladder-simpler`, `ladder-robot-arena` and `ladder-robolab` under `ghcr.io/allenai/vla-evaluation-harness/`, community support: build with `docker/build.sh ladder_simpler` (or `ladder_robot_arena`; `ladder_robolab` also needs `--accept-license ladder_robolab`).
 
 ## Configs
 

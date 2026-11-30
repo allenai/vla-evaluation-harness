@@ -8,8 +8,8 @@
 ## Status
 
 **Integration:** ✅ Benchmark + configs + Docker recipe + smoke pass (echo server, result JSON verified).
-**Trained-VLA reproduction:** 🚧 π₀.₅ (officially released leaderboard checkpoint, seed 0), Memory
-dimension only, partial (see below). The other four dimensions use the same machinery but were not run.
+**Trained-VLA reproduction:** ✅ π₀.₅ (officially released leaderboard checkpoint, seed 0), all five
+dimensions at RoboDojo `c3af1ac`.
 
 ### Results Summary
 
@@ -18,16 +18,15 @@ Reported column is the paper's 3-seed mean.
 
 | Dimension | Reproduced | Reported | Status |
 |---|:--:|:--:|---|
-| Memory | 6.4 / 5.6% | 5.78 / 4.56% | Partial: 4/6 tasks, 15/50 ep |
-| Generalization | — | 13.37 / 8.17% | Not run |
-| Precision | — | 12.40 / 5.50% | Not run |
-| Long-Horizon | — | 23.54 / 14.67% | Not run |
-| Open | — | 1.98 / 1.67% | Not run |
-| **Average** | — | **11.41 / 6.91%** | — |
+| Generalization | 10.60 / 6.00% | 13.37 / 8.17% | 24 tasks (12 standard + 12 `_random`), 600 ep |
+| Precision | 12.63 / 7.50% | 12.40 / 5.50% | 8 tasks, 400 ep |
+| Long-Horizon | 23.56 / 14.75% | 23.54 / 14.67% | 8 tasks, 343 ep (`fill_egg_holder` 7/50: 101 unstable layouts; `play_tic_tac_toe` 36/50) |
+| Memory | 5.02 / 3.69% | 5.78 / 4.56% | 6 tasks, 297 ep |
+| Open | 2.16 / 2.00% | 1.98 / 1.67% | 8 tasks, 400 ep |
+| **Average** | **10.79 / 6.79%** | **11.41 / 6.91%** | 2,040 scored ep of 2,100; 127 unstable layouts skipped |
 
-The reproduced Memory figure counts `press_by_number` and `swap_blocks` as 0: the adapter then
-re-reset scenes without closing them, which broke both (fixed, see Integration findings; not rerun).
-Over the other four tasks the mean is 9.6 / 8.3%. Per-task breakdown below.
+`eval.yaml` with `num_envs` 10 (5 for `_random`), 16 shards on one queue; one seed, so no std. The partial
+Memory-only run below predates the `c3af1ac` bump and the shared-queue fix (#234).
 
 A probe also produced a real success on `classify_objects` (Open dimension: score 1.0, terminated
 early at 774/1100 steps), with the recorded video showing purposeful bimanual sorting. The

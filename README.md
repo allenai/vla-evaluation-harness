@@ -15,7 +15,7 @@
 | **Models ([starVLA](https://github.com/starVLA/starVLA))** ![stars](https://img.shields.io/github/stars/starVLA/starVLA?style=social) | [![QwenGR00T](https://img.shields.io/badge/QwenGR00T-✓-8B5CF6)](configs/model_servers/starvla/) [![QwenOFT](https://img.shields.io/badge/QwenOFT-✓-8B5CF6)](configs/model_servers/starvla/) [![QwenPI](https://img.shields.io/badge/QwenPI-◇-blue)](configs/model_servers/starvla/) [![QwenFAST](https://img.shields.io/badge/QwenFAST-✓-8B5CF6)](configs/model_servers/starvla/) |
 | **Models ([🤗 LeRobot](https://github.com/huggingface/lerobot))** ![stars](https://img.shields.io/github/stars/huggingface/lerobot?style=social) | [![π₀.₅](https://img.shields.io/badge/π₀.₅-✓-8B5CF6)](configs/model_servers/lerobot/) [![GR00T N1.7](https://img.shields.io/badge/GR00T_N1.7-✓-8B5CF6)](configs/model_servers/lerobot/) [![MolmoAct2](https://img.shields.io/badge/MolmoAct2-✓-8B5CF6)](configs/model_servers/lerobot/) [![VLA-JEPA](https://img.shields.io/badge/VLA--JEPA-✓-8B5CF6)](configs/model_servers/lerobot/) [![LingBot-VA](https://img.shields.io/badge/LingBot--VA-◇-blue)](configs/model_servers/lerobot/) [![π₀](https://img.shields.io/badge/π₀-◇-blue)](configs/model_servers/lerobot/) [![X-VLA](https://img.shields.io/badge/X--VLA-◇-blue)](configs/model_servers/lerobot/) [![SmolVLA](https://img.shields.io/badge/SmolVLA-◇-blue)](configs/model_servers/lerobot/) [![FastWAM](https://img.shields.io/badge/FastWAM-◇-blue)](configs/model_servers/lerobot/) |
 
-<sub>✓ [reproduced](docs/reproductions/)  |  ◇ integrated, awaiting first reproduction  |  · planned</sub>
+<sub>✓ [reproduced](docs/benchmarks.md)  |  ◇ integrated, awaiting first reproduction  |  · planned</sub>
 
 **One framework to evaluate any VLA model on any robot simulation benchmark.**
 
@@ -197,35 +197,13 @@ Sharding and batching multiply together (DB-CogACT 7B, LIBERO Spatial, 1× H100-
 
 ## Docker Images
 
-All benchmark environments are packaged as standalone Docker images, based on `base` unless noted.
+Each benchmark runs in its own image, `ghcr.io/allenai/vla-evaluation-harness/<image>`. Tiers set what each release maintains; [docs/benchmarks.md](docs/benchmarks.md) describes every benchmark.
 
-| Image | Size | Benchmark | Python | Base |
-|-------|------|-----------|--------|------|
-| [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) | 3.3 GB | — | — | `nvidia/cuda:12.1.1-runtime-ubuntu22.04` |
-| [`simpler`](https://ghcr.io/allenai/vla-evaluation-harness/simpler) | 4.9 GB | SimplerEnv | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`duobench`](https://ghcr.io/allenai/vla-evaluation-harness/duobench) | 5.6 GB | DuoBench | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`libero`](https://ghcr.io/allenai/vla-evaluation-harness/libero) | 6.0 GB | LIBERO | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`libero-pro`](https://ghcr.io/allenai/vla-evaluation-harness/libero-pro) | 6.2 GB | LIBERO-Pro | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`robocerebra`](https://ghcr.io/allenai/vla-evaluation-harness/robocerebra) | 6.4 GB | RoboCerebra | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`calvin`](https://ghcr.io/allenai/vla-evaluation-harness/calvin) | 9.6 GB | CALVIN | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`maniskill2`](https://ghcr.io/allenai/vla-evaluation-harness/maniskill2) | 9.8 GB | ManiSkill2 | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`kinetix`](https://ghcr.io/allenai/vla-evaluation-harness/kinetix) | 10.0 GB | Kinetix | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`mikasa-robo`](https://ghcr.io/allenai/vla-evaluation-harness/mikasa-robo) | 10.1 GB | MIKASA-Robo | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`libero-mem`](https://ghcr.io/allenai/vla-evaluation-harness/libero-mem) | 11.3 GB | LIBERO-Mem | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`libero-plus`](https://ghcr.io/allenai/vla-evaluation-harness/libero-plus) | 14.8 GB | LIBERO-Plus | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`robomme`](https://ghcr.io/allenai/vla-evaluation-harness/robomme) | 17.0 GB | RoboMME | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`vlabench`](https://ghcr.io/allenai/vla-evaluation-harness/vlabench) | 17.7 GB | VLABench | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`robocasa`](https://ghcr.io/allenai/vla-evaluation-harness/robocasa) | 21.4 GB | RoboCasa | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| `behavior1k` 🔒 | ~28 GB | BEHAVIOR-1K (2026 challenge protocol) | 3.11 | [`stanfordvl/behavior:3.9.4`](https://hub.docker.com/r/stanfordvl/behavior) |
-| [`robotwin`](https://ghcr.io/allenai/vla-evaluation-harness/robotwin) | 28.6 GB | RoboTwin 2.0 | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`molmospaces`](https://ghcr.io/allenai/vla-evaluation-harness/molmospaces) | 31.4 GB | MolmoSpaces-Bench | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`robocasa365`](https://ghcr.io/allenai/vla-evaluation-harness/robocasa365) | 35.6 GB | RoboCasa365 | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| `robodojo` 🔒 | 36.3 GB | RoboDojo | 3.11 | [upstream Isaac Sim 5.1](https://github.com/RoboDojo-Benchmark/RoboDojo) |
-| [`ladder-simpler`](https://ghcr.io/allenai/vla-evaluation-harness/ladder-simpler) | ~8.5 GB | LADDER (SimplerEnv-Long) | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| [`ladder-robot-arena`](https://ghcr.io/allenai/vla-evaluation-harness/ladder-robot-arena) | ~11.0 GB | LADDER (RobotArena-Long) | 3.11 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
-| `ladder-robolab` 🔒 | ~32.0 GB | LADDER (RoboLab-Long) | 3.12 | [`base`](https://ghcr.io/allenai/vla-evaluation-harness/base) |
+- **1-tier**, published every release; upstream tracked, protocol fixes and reproductions first: LIBERO, LIBERO-Pro, LIBERO-Plus, RoboCasa, RoboCasa365, RoboTwin 2.0, RoboDojo 🔒
+- **2-tier**, published every release after a smoke test: SimplerEnv, CALVIN, RoboMME, VLABench, MolmoSpaces-Bench
+- **Community**, Dockerfile only; build with `docker/build.sh <name>`: LIBERO-Mem, RoboCerebra, MIKASA-Robo, ManiSkill2, DuoBench, Kinetix, LADDER, BEHAVIOR-1K 🔒
 
-<sub>🔒 = build-locally only; the Dockerfile gates the build behind a licence opt-in (`docker/build.sh <name> --accept-license <name>`) and the image isn't published to ghcr.io.</sub>
+<sub>🔒 = licence-gated: build locally with `docker/build.sh <name> --accept-license <name>`; never published to ghcr.io.</sub>
 
 **Pull** (recommended):
 
@@ -287,6 +265,7 @@ Under sharding, aggregate emission defers to `vla-eval export`; per-episode trac
 
 | Document | Description |
 |----------|-------------|
+| [Benchmarks](docs/benchmarks.md) | Every integrated benchmark: support tier, what it evaluates, simulator, paper, image |
 | [Architecture](docs/architecture.md) | Component descriptions, protocol, episode flow, configuration |
 | [Render Backends](docs/render-backends.md) | Running the simulator on the CPU (`--render cpu`) to free the GPU for the model |
 | [Container runtimes](docs/runtimes.md) | Docker vs Charliecloud (`--runtime charliecloud`, no daemon, no root) |
@@ -294,7 +273,7 @@ Under sharding, aggregate emission defers to `vla-eval export`; per-episode trac
 | [Push-T example](examples/pusht_train_eval/) | Train with LeRobot and evaluate with vla-eval during training, on your own environment |
 | [Tuning Guide](docs/tuning-guide.md) | Measuring λ / μ and deriving `max_wait_time` for batch-parallel runs |
 | [Contributing](CONTRIBUTING.md) | Dev setup, adding benchmarks/models, PR workflow |
-| [Reproduction Reports](docs/reproductions/) | Per-model evaluation results and reproducibility verdicts |
+| [Reproduction Reports](docs/reproductions/) | Per-codebase reproduction details; results by benchmark are in [Benchmarks](docs/benchmarks.md) |
 | [RFCs](docs/rfcs/README.md) | Design proposals with rationale and status tracking |
 | [Design Philosophy](docs/design-philosophy.md) | Freshness, Convenience, Layered Abstraction, Quality, Reproducibility, Openness |
 

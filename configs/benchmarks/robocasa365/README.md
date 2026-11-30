@@ -27,7 +27,7 @@ semantic version. The original benchmark is a separate integration — see
 
 `eval.yaml` follows the official multi-task evaluation: the 50 target tasks
 (`atomic_seen` + `composite_seen` + `composite_unseen`) in pretrain kitchens,
-50 episodes each. Restrict a run to one suite with `tasks: [atomic_seen]`.
+50 episodes each. Restrict a run with `tasks:`, a list of task names from the target50 registry.
 
 The adapter drives robocasa's own `robocasa/<task>` Gymnasium environment, so
 task membership, the pretrain split, per-task horizons, the observation

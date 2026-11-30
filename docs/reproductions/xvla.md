@@ -12,7 +12,7 @@ Cross-embodiment VLA with soft prompts. [GitHub](https://github.com/2toinf/X-VLA
 | SimplerEnv WidowX | **94.8%** | 95.8% | Reproduced |
 | SimplerEnv Google Robot VM | **100%** | 98.3% | Reproduced |
 | SimplerEnv Google Robot VA | **80.8%** | 84.0%\* | Approximate (-3.2pp) |
-| RoboTwin Easy | **66.7%** (300 actions) / **78.2%** (step limits) | 70.0% | Approximate (-3.3pp at 300 actions) |
+| RoboTwin Easy | **67.2%** (300 actions, RoboTwin `ea8b211`) | 67.15% (released checkpoint); paper 70.0% | Reproduced at 300 actions; not task by task against the paper |
 
 \* Self-reported best rollout.
 
@@ -177,7 +177,8 @@ and `click_alarmclock` on 2000-based expert-checked seeds scores 4/24, the same 
 
 | Horizon | Reproduced (50-task mean, 95% CI) | Reference |
 |---|:-:|:-:|
-| 300 actions (`client.py`; `max_steps: 300`) | **66.7% ± 2.3** (915 episodes) | 67.15% (released checkpoint, third-party run in [X-VLA#96](https://github.com/2toINF/X-VLA/issues/96)) |
+| 300 actions (`client.py`; `max_steps: 300`), RoboTwin `ea8b211` | **67.2% ± 2.9** (1,000 episodes; [`results-ea8b211.json`](data/xvla-robotwin/results-ea8b211.json)) | 67.15% (released checkpoint, third-party run in [X-VLA#96](https://github.com/2toINF/X-VLA/issues/96)) |
+| 300 actions, RoboTwin `c3ddfa8` (before the pin) | 66.7% ± 2.3 (915 episodes) | same |
 | RoboTwin's per-task step limits (no `max_steps`) | **78.2% ± 3.2** (500 episodes) | 70.0% (paper Table 16) |
 
 The 300-action run matches that run of the released checkpoint; the step limits are what the
