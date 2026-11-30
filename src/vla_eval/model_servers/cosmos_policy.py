@@ -99,8 +99,15 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         **kwargs: Any,
     ) -> None:
         super().__init__(chunk_size=chunk_size, **kwargs)
-        if os.path.exists(ckpt_path):  # the worker runs in the cosmos-policy checkout; keep Hub ids as they are
+        # A Hub id names the repo for every file; a local snapshot directory holds the .pt weights beside the
+        # auxiliary files (get_model resolves the .pt itself only for Hub ids). Absolute: the worker's cwd differs.
+        weights = ckpt_path
+        if os.path.isdir(ckpt_path):
             ckpt_path = os.path.abspath(ckpt_path)
+            pts = sorted(f for f in os.listdir(ckpt_path) if f.endswith(".pt"))
+            if len(pts) != 1:
+                raise ValueError(f"{ckpt_path} must hold exactly one .pt checkpoint, found {pts}")
+            weights = os.path.join(ckpt_path, pts[0])
         repo = dirs.ensure_git_clone(f"cosmos-policy-{REV[:12]}", REPO, REV)
         subprocess.check_call(["uv", "sync", "--frozen", "--extra", "cu128", "--python", "3.10"], cwd=repo)
         worker_cfg = {
@@ -111,7 +118,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
             "policy": {
                 "suite": "robocasa",
                 "config": config,
-                "ckpt_path": ckpt_path,
+                "ckpt_path": weights,
                 "config_file": "cosmos_policy/config/config.py",
                 "use_third_person_image": True,
                 "num_third_person_images": 2,

@@ -3,6 +3,7 @@
 # after each reset, 10 episodes per scene. Serve configs/model_servers/cosmos_policy/robocasa.yaml.
 server:
   url: "ws://localhost:8000"
+  timeout: 300  # first queries while many shards start; 30 s lost 18 of 1,200 episodes
 
 docker:
   image: ghcr.io/allenai/vla-evaluation-harness/robocasa:latest

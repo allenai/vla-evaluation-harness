@@ -18,11 +18,14 @@ Video-diffusion policy fine-tuned from Cosmos-Predict2-2B. [GitHub](https://gith
 | **Benchmark config** | [`configs/benchmarks/robocasa/cosmos_policy.yaml`](../../configs/benchmarks/robocasa/cosmos_policy.yaml) |
 | **Results** | [`data/cosmos-robocasa/`](data/cosmos-robocasa/) |
 
-24 tasks × 50 episodes, seed 195, as `cosmos_policy/experiments/robot/robocasa/run_robocasa_eval.py`: left, right
+24 tasks × 50 episodes, policy sampling seed 195, as `cosmos_policy/experiments/robot/robocasa/run_robocasa_eval.py`: left, right
 and wrist cameras at 224 px, world-frame end-effector pose with gripper state, 10 zero actions after reset, scene
 `(episode // 10) % 5` of the five evaluation layouts, object split B, 5 action denoising steps, 16 of each 32-action
-chunk executed. The reported 67.1% is the paper's mean over seeds 195 to 197; ours is seed 195 only. 18 episodes
-(3 in each of 6 tasks) hit the 30 s model-server timeout while 48 shards started and are left out (772 / 1,182).
+chunk executed. One difference remains: upstream seeds each episode's environment with `195 × episode × 256` when it
+creates it; the adapter keeps one environment per task and leaves initial states unseeded (`seed: null`), so object
+placements differ draw for draw. The reported 67.1% is the paper's mean over seeds 195 to 197; ours is seed 195 only.
+18 episodes (3 in each of 6 tasks) hit the then 30 s model-server timeout while 48 shards started and are left out
+(772 / 1,182); the config now waits 300 s.
 
 Inference runs in a worker on cosmos-policy's own CPython 3.10 environment (its flash-attn and Transformer Engine
 wheels are cp310 only); the server relays observations to it.
