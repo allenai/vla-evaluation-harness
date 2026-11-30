@@ -8,7 +8,7 @@ Tiers set what each release maintains:
 
 - **1-tier**: published every release; upstream tracked, protocol fixes and reproductions first.
 - **2-tier**: published every release after a smoke test.
-- **Community**: Dockerfile only; build with `docker/build.sh <name>`. Published images stop at 0.10.0.
+- **Community**: Dockerfile only; `docker/build.sh <name>` builds `vla-eval/<image>:latest`, which the configs name. Images up to 0.10.0 remain on ghcr.io but no config points to them.
 
 🔒 Licence-gated (NVIDIA Isaac Sim EULA): build locally with `--accept-license <name>`; never published.
 

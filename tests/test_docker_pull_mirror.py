@@ -55,3 +55,16 @@ def test_non_allenai_image_has_no_mirror():
             with pytest.raises(SystemExit):
                 _docker.ensure_image_local("docker", other, auto_yes=True)
     assert [c[1] for c in calls] == ["pull"]
+
+
+def test_local_only_image_is_never_pulled(monkeypatch, capsys) -> None:
+    """A ``vla-eval/`` image (community tier, never published) that is missing stops with the build command."""
+    from vla_eval.cli import _docker
+
+    calls: list[list[str]] = []
+    monkeypatch.setattr(_docker, "image_exists_locally", lambda docker, image: False)
+    monkeypatch.setattr(_docker.subprocess, "call", lambda cmd, **kw: calls.append(cmd) or 0)
+    with pytest.raises(SystemExit):
+        _docker.ensure_image_local("docker", "vla-eval/libero-mem:latest", auto_yes=True)
+    assert calls == []
+    assert "docker/build.sh libero_mem" in " ".join(capsys.readouterr().err.split())  # rich wraps lines
