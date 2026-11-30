@@ -57,6 +57,10 @@ push_image() {
   local source="${SOURCE_REGISTRY}/${image_name}:${TAG}"
   local versioned="${REGISTRY}/${image_name}:${TAG}"
 
+  if [[ " ${COMMUNITY[*]} " == *" $name "* ]]; then
+    echo "Refusing to push ${name}: community images are local-only (vla-eval/${image_name}:${TAG})"
+    return 1
+  fi
   if is_no_redist "$name"; then
     echo "Refusing to push ${versioned}: image bundles proprietary-licensed"
     echo "binaries that may not be redistributed to a public registry."

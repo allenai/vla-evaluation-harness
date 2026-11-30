@@ -46,6 +46,7 @@ declare -A EULA_GATED=(
 )
 
 REGISTRY="ghcr.io/allenai/vla-evaluation-harness"
+LOCAL_PREFIX="vla-eval"  # community images: built locally as vla-eval/<image>:<tag>
 
 # Default BASE_IMAGE follows TAG unless explicitly overridden
 BASE_IMAGE="${BASE_IMAGE:-${REGISTRY}/base:${TAG}}"
@@ -79,6 +80,8 @@ build_image() {
   local image_name="${name//_/-}"
   local dockerfile="docker/Dockerfile.${name}"
   local image_tag="${REGISTRY}/${image_name}:${TAG}"
+  # community images are never published: a registry-free name, so nothing can pull a stale copy
+  [[ " ${COMMUNITY[*]} " == *" $name "* ]] && image_tag="${LOCAL_PREFIX}/${image_name}:${TAG}"
   local build_args=()
 
   if is_derived "$name"; then

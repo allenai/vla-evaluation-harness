@@ -8,7 +8,7 @@ Wall-clock-paced evaluation via vla-eval's `mode: live` episode runner.
 
 A benchmark can run here only if it implements `get_hold_action` (the safe stale-tick hold that the runner reuses when the model hasn't produced a fresh action). Kinetix implements it; LIBERO is sync-only and does not.
 
-**Docker image:** `ghcr.io/allenai/vla-evaluation-harness/kinetix:latest`
+**Docker image:** `vla-eval/kinetix:latest`, built locally with `docker/build.sh kinetix`
 
 ## Configs
 

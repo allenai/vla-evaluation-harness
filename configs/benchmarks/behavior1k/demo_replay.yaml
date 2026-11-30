@@ -7,7 +7,7 @@ server:
   timeout: 600
 
 docker:
-  image: ghcr.io/allenai/vla-evaluation-harness/behavior1k:latest
+  image: vla-eval/behavior1k:latest
   env:
     - "NVIDIA_DRIVER_CAPABILITIES=all"
     - "OMNIGIBSON_HEADLESS=1"

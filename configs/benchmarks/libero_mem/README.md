@@ -7,7 +7,7 @@ smoke_config: eval.yaml
 LIBERO memory-augmented tasks requiring episodic memory (MuJoCo/robosuite).
 [GitHub](https://github.com/libero-mem/libero-mem)
 
-**Docker image:** `ghcr.io/allenai/vla-evaluation-harness/libero-mem:latest`, community support: build it with `docker/build.sh libero_mem` (published images stop at 0.10.0).
+**Docker image:** `vla-eval/libero-mem:latest`, built locally with `docker/build.sh libero_mem` (community tier, not published).
 
 ## Configs
 

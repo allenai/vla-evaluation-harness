@@ -136,6 +136,8 @@ def ensure_image_dir(
     """Pull or build, export and (when *gpu*) inject the driver on first use, under a per-directory lock."""
     import fcntl
 
+    from vla_eval.cli._docker import LOCAL_PREFIX, local_build_hint
+
     tools = tools or find_tools()
     squash = image_format == "squashfs"
     img_dir = image_dir_for(image, driver=host_driver_version() if gpu else None, image_format=image_format)
@@ -146,7 +148,7 @@ def ensure_image_dir(
         if (img_dir.is_file() if squash else (img_dir / "ch" / "metadata.json").is_file()) and not rebuild:
             return img_dir
         con = _stderr_console()
-        if build is None and not auto_yes:
+        if build is None and not image.startswith(LOCAL_PREFIX) and not auto_yes:
             con.print(
                 f"[yellow]Charliecloud export for '{image}' not found at {img_dir}; pulling (several GB).[/yellow]"
             )
@@ -168,7 +170,15 @@ def ensure_image_dir(
             con.print(f"[red]ERROR: cannot lock ch-image storage: {exc}[/red]")
             sys.exit(1)
         with storage_lock:
-            if build is None:
+            if build is None and image.startswith(LOCAL_PREFIX):  # unpublished: ch-image storage only
+                if image not in _stored_images(tools["ch-image"]):
+                    con.print(
+                        f"[red]ERROR: '{image}' is built locally and is not in ch-image storage; build it with "
+                        f"`ch-image build -t {image}` from its Dockerfile ({local_build_hint(image)} builds it for Docker).[/red]"
+                    )
+                    sys.exit(1)
+                pulled = image
+            elif build is None:
                 pulled = _pull_with_mirror(tools["ch-image"], image)
             elif rebuild or image not in _stored_images(tools["ch-image"]):
                 con.print(f"Building {image} from {build.dockerfile_path} with ch-image ...", soft_wrap=True)

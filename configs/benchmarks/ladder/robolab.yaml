@@ -3,7 +3,7 @@ server:
   url: "ws://localhost:8000"
 
 docker:
-  image: ghcr.io/allenai/vla-evaluation-harness/ladder-robolab:latest
+  image: vla-eval/ladder-robolab:latest
   env:
     - "NVIDIA_DRIVER_CAPABILITIES=all"
     - "ACCEPT_EULA=Y"

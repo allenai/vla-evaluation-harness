@@ -7,7 +7,7 @@ smoke_config: eval.yaml
 Memory-intensive robot manipulation benchmark (ManiSkill3/SAPIEN).
 [Paper](https://arxiv.org/abs/2502.10550) | [GitHub](https://github.com/CognitiveAISystems/MIKASA-Robo)
 
-**Docker image:** `ghcr.io/allenai/vla-evaluation-harness/mikasa-robo:latest`, community support: build it with `docker/build.sh mikasa_robo` (published images stop at 0.10.0).
+**Docker image:** `vla-eval/mikasa-robo:latest`, built locally with `docker/build.sh mikasa_robo` (community tier, not published).
 
 ## Configs
 

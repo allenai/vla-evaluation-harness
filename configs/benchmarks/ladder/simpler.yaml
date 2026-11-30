@@ -3,7 +3,7 @@ server:
   url: "ws://localhost:8000"
 
 docker:
-  image: ghcr.io/allenai/vla-evaluation-harness/ladder-simpler:latest
+  image: vla-eval/ladder-simpler:latest
 
 output_dir: "./results"
 

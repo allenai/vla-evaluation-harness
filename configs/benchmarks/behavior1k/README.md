@@ -8,7 +8,7 @@ Large-scale household activity benchmark (OmniGibson/Isaac Sim).
 [Paper](https://arxiv.org/abs/2403.09227) | [GitHub](https://github.com/StanfordVL/BEHAVIOR-1K) |
 [Challenge evaluation rules](https://behavior.stanford.edu/challenge/evaluation.html)
 
-**Docker image:** `ghcr.io/allenai/vla-evaluation-harness/behavior1k:latest` (local build only, NVIDIA EULA),
+**Docker image:** `vla-eval/behavior1k:latest` (local build only, NVIDIA EULA),
 built FROM upstream's official `stanfordvl/behavior:3.9.4` (pinned by digest)
 
 **Protocol version:** BEHAVIOR Challenge 2026 stack: BEHAVIOR-1K `v3.9.4`, Isaac Sim 5.1.0,

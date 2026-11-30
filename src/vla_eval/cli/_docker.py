@@ -63,6 +63,15 @@ def build_image(docker: str, image: str, build: BuildConfig) -> bool:
     return False
 
 
+LOCAL_PREFIX = "vla-eval/"  # registry-free names of unpublished (community-tier) images; build.sh makes them
+
+
+def local_build_hint(image: str) -> str:
+    """``docker/build.sh`` target for a ``vla-eval/<image>`` name (``-`` written ``_``)."""
+    name = image.removeprefix(LOCAL_PREFIX).split(":")[0].replace("-", "_")
+    return f"docker/build.sh {name}"
+
+
 def ensure_image_local(
     docker: str, image: str, auto_yes: bool, build: BuildConfig | None = None, force_build: bool = False
 ) -> None:
@@ -76,6 +85,11 @@ def ensure_image_local(
         return
 
     con = _stderr_console()
+    if image.startswith(LOCAL_PREFIX):  # not published anywhere; never try Docker Hub
+        con.print(
+            f"[red]ERROR: '{image}' is built locally; run {local_build_hint(image)} from a vla-eval checkout.[/red]"
+        )
+        sys.exit(1)
     con.print(f"\n[yellow]⚠  Docker image '{image}' not found locally.[/yellow]")
     con.print("   Benchmark images are typically large (tens of GB).")
     con.print("   This may take a while and use significant disk space.\n")
