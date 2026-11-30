@@ -26,7 +26,7 @@ checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions
 | 1 | [RoboCasa](#robocasa) | Kitchen manipulation, 24 atomic tasks | MuJoCo | [2406.02523](https://arxiv.org/abs/2406.02523) | `robocasa` | |
 | 1 | [RoboCasa365](#robocasa365) | Household mobile manipulation, 50-task multi-task protocol | MuJoCo | [2603.04356](https://arxiv.org/abs/2603.04356) | `robocasa365` | ✅ |
 | 1 | [RoboTwin 2.0](#robotwin-20) | Dual-arm manipulation, 50 tasks, Easy and Hard | SAPIEN 3 | [2506.18088](https://arxiv.org/abs/2506.18088) | `robotwin` | ✅ |
-| 1 | [RoboDojo](#robodojo) | Bimanual dual ARX-X5, 42 tasks across 5 capability dimensions | Isaac Lab | [2607.04434](https://arxiv.org/abs/2607.04434) | `robodojo` 🔒 | 🔧 |
+| 1 | [RoboDojo](#robodojo) | Bimanual dual ARX-X5, 42 tasks across 5 capability dimensions | Isaac Lab | [2607.04434](https://arxiv.org/abs/2607.04434) | `robodojo` 🔒 | ✅ |
 | 2 | [SimplerEnv](#simplerenv) | Real-to-sim evaluation, WidowX (Bridge) and Google Robot | SAPIEN 2 | [2405.05941](https://arxiv.org/abs/2405.05941) | `simpler` | ✅ |
 | 2 | [CALVIN](#calvin) | Long-horizon chains of 5 language-conditioned subtasks | PyBullet | [2112.03227](https://arxiv.org/abs/2112.03227) | `calvin` | ✅ |
 | 2 | [RoboMME](#robomme) | Memory: counting, permanence, reference, imitation | SAPIEN 3 | [2603.04639](https://arxiv.org/abs/2603.04639) | `robomme` | ✅ |
@@ -138,10 +138,10 @@ limits we get 78.2% (at `c3ddfa8`), and neither horizon matches the paper task b
 
 | Model | Codebase | Ours / reported | Status | Details |
 |---|---|---|:--:|---|
-| π₀.₅ | [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) | Score **6.4**, SR **5.6%** / [5.78, 4.56%](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo) ¹ | 🔧 | [robodojo.md](reproductions/robodojo.md) |
+| π₀.₅ | [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) | Score **10.79**, SR **6.79%** / [11.41, 6.91%](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo) ¹ | ✅ | [robodojo.md](reproductions/robodojo.md) |
 
-¹ Memory dimension only (1 of 5), 15 of 50 episodes, seed 0 of 3; 2 of 6 tasks blocked by an upstream layout bug
-(counted as 0).
+¹ Mean of the 5 dimension means, seed 0 against the paper's 3-seed mean; all 42 tasks, 2,086 of 2,100 episodes
+(`play_tic_tac_toe` 36 of 50), unstable layouts skipped as upstream.
 
 ## 2-tier
 
