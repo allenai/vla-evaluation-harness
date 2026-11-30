@@ -239,14 +239,8 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         return reply
 
     def get_observation_params(self) -> dict[str, Any]:
-        # Cosmos Policy's RoboCasa evaluation renders at 224 px and steps 10 zero actions before the first query.
-        return {
-            "camera_names": list(CAMERAS),
-            "camera_size": 224,
-            "send_state": True,
-            "state_frame": "world",
-            "num_steps_wait": 10,
-        }
+        # Inputs only; protocol settings (settling steps, scene schedule) stay in robocasa/cosmos_policy.yaml.
+        return {"camera_names": list(CAMERAS), "camera_size": 224, "send_state": True, "state_frame": "world"}
 
     def get_action_spec(self) -> dict[str, DimSpec]:
         return {"position": POSITION_DELTA, "rotation": ROTATION_AA, "gripper": GRIPPER_RAW}

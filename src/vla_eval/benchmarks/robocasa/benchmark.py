@@ -181,6 +181,10 @@ class RoboCasaBenchmark(StepBenchmark):
         self._eval_scenes = eval_scenes
         self._seed = seed
         self.send_state = send_state
+        if num_steps_wait < 0:
+            raise ValueError("num_steps_wait must be >= 0")
+        if episodes_per_scene is not None and episodes_per_scene < 1:
+            raise ValueError("episodes_per_scene must be >= 1 when set")
         if state_frame not in STATE_KEYS:
             raise ValueError(f"state_frame must be one of {sorted(STATE_KEYS)}")
         self._state_frame = state_frame
@@ -241,7 +245,7 @@ class RoboCasaBenchmark(StepBenchmark):
         if self._seed is not None:
             self._env.rng = np.random.default_rng(self._seed + int(task.get("episode_idx", 0)))
 
-        if self._eval_scenes and self._episodes_per_scene:
+        if self._eval_scenes and self._episodes_per_scene is not None:
             # the task's own scene list: RoboCasa drops its EXCLUDE_LAYOUTS from the five when building the env
             scenes = self._task_scenes.setdefault(task_name, list(self._env.layout_and_style_ids))
             scene = scenes[int(task.get("episode_idx", 0)) // self._episodes_per_scene % len(scenes)]
