@@ -1,0 +1,25 @@
+# The 24 atomic tasks under Cosmos Policy's RoboCasa evaluation (cosmos-policy run_robocasa_eval.py):
+# left, right and wrist cameras at 224 px, world-frame eef pose + gripper state, 10 zero actions
+# after each reset, 10 episodes per scene. Serve configs/model_servers/cosmos_policy/robocasa.yaml.
+server:
+  url: "ws://localhost:8000"
+
+docker:
+  image: ghcr.io/allenai/vla-evaluation-harness/robocasa:latest
+
+output_dir: "./results"
+
+benchmarks:
+  - benchmark: "vla_eval.benchmarks.robocasa.benchmark:RoboCasaBenchmark"
+    episodes_per_task: 50
+    params:
+      robot: PandaOmron
+      camera_names: [robot0_agentview_left, robot0_agentview_right, robot0_eye_in_hand]
+      camera_size: 224
+      obj_instance_split: B
+      eval_scenes: true
+      seed: null
+      send_state: true
+      state_frame: world
+      num_steps_wait: 10
+      episodes_per_scene: 10

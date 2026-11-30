@@ -1,0 +1,28 @@
+# Cosmos Policy — Reproduction Report
+
+Video-diffusion policy fine-tuned from Cosmos-Predict2-2B. [GitHub](https://github.com/NVlabs/cosmos-policy) |
+[Paper](https://arxiv.org/abs/2601.16163)
+
+## Results Summary
+
+| Benchmark | Reproduced | Reported | Verdict |
+|-----------|:----------:|:--------:|:-------:|
+| RoboCasa (24 atomic tasks) | **65.3%** | 67.1% | Reproduced (within the 95% CI, ±2.7 pp) |
+
+### RoboCasa
+
+| | |
+|---|---|
+| **Checkpoint** | `nvidia/Cosmos-Policy-RoboCasa-Predict2-2B` (official, 50 demos per task) |
+| **Server config** | [`configs/model_servers/cosmos_policy/robocasa.yaml`](../../configs/model_servers/cosmos_policy/robocasa.yaml) |
+| **Benchmark config** | [`configs/benchmarks/robocasa/cosmos_policy.yaml`](../../configs/benchmarks/robocasa/cosmos_policy.yaml) |
+| **Results** | [`data/cosmos-robocasa/`](data/cosmos-robocasa/) |
+
+24 tasks × 50 episodes, seed 195, as `cosmos_policy/experiments/robot/robocasa/run_robocasa_eval.py`: left, right
+and wrist cameras at 224 px, world-frame end-effector pose with gripper state, 10 zero actions after reset, scene
+`(episode // 10) % 5` of the five evaluation layouts, object split B, 5 action denoising steps, 16 of each 32-action
+chunk executed. The reported 67.1% is the paper's mean over seeds 195 to 197; ours is seed 195 only. 18 episodes
+(3 in each of 6 tasks) hit the 30 s model-server timeout while 48 shards started and are left out (772 / 1,182).
+
+Inference runs in a worker on cosmos-policy's own CPython 3.10 environment (its flash-attn and Transformer Engine
+wheels are cp310 only); the server relays observations to it.

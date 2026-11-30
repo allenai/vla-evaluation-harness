@@ -20,6 +20,7 @@ are not compatible with this one.
 |------|-------------|:-----:|:-------------:|
 | `eval.yaml` | 24 atomic tasks | 24 | 50 |
 | `smoke.yaml` | Contract smoke test | 1 | 1 |
+| `cosmos_policy.yaml` | 24 atomic tasks under Cosmos Policy's evaluation inputs | 24 | 50 |
 
 `eval.yaml` runs the benchmark's 24 atomic tasks with a 7-D delta-pose action
 that is zero-padded to the robot's full action space, so the mobile base and
@@ -33,3 +34,9 @@ That helper cannot be called directly — it imports `load_controller_config`,
 which robosuite v1.5 replaced — so the adapter passes the same distribution to
 `create_env`. Set `obj_instance_split: A` and `eval_scenes: false` to evaluate
 on the training distribution instead; those scores are not comparable.
+
+## Model servers
+
+| Config | Checkpoint |
+|--------|------------|
+| [`cosmos_policy/robocasa.yaml`](../../model_servers/cosmos_policy/robocasa.yaml) with `cosmos_policy.yaml` | `nvidia/Cosmos-Policy-RoboCasa-Predict2-2B` |

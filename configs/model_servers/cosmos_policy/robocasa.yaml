@@ -1,0 +1,9 @@
+# Cosmos Policy (2B) fine-tuned on RoboCasa's 24 atomic tasks, 50 demos each.
+# Pair with configs/benchmarks/robocasa/cosmos_policy.yaml.
+script: "src/vla_eval/model_servers/cosmos_policy.py"
+args:
+  ckpt_path: nvidia/Cosmos-Policy-RoboCasa-Predict2-2B
+  chunk_size: 16
+  num_denoising_steps: 5
+  seed: 195
+  port: 8000

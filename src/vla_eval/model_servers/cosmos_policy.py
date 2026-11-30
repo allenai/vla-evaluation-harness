@@ -1,0 +1,188 @@
+# /// script
+# requires-python = "~=3.11"
+# dependencies = [
+#     "vla-eval",
+# ]
+#
+# [tool.uv.sources]
+# vla-eval = { path = "../../..", editable = true }
+#
+# [tool.uv]
+# exclude-newer = "2026-11-29T00:00:00Z"
+#
+# [tool.ty.rules]  # ty checks scripts on their own, against the host env without their deps
+# unresolved-import = "ignore"
+# ///
+"""Cosmos Policy server for the RoboCasa 24-task benchmark (left, right and wrist cameras, 9-D proprio).
+
+cosmos-policy's prebuilt flash-attn / transformer-engine wheels exist for CPython 3.10 only, below
+vla-eval's floor, so inference runs in a worker process on cosmos-policy's own locked environment
+(``uv sync --extra cu128``, built once in the assets cache) and this server relays observations to it.
+The worker calls cosmos-policy's ``get_model`` / ``get_action`` with the settings of its RoboCasa
+evaluation (``ROBOCASA.md``); the first 16 of each 32-action chunk are executed open loop.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import pickle
+import struct
+import subprocess
+import sys
+from typing import IO, Any
+
+import numpy as np
+
+from vla_eval import dirs
+from vla_eval.model_servers.base import Row
+from vla_eval.model_servers.predict import PredictModelServer
+from vla_eval.specs import GRIPPER_RAW, IMAGE_RGB, LANGUAGE, POSITION_DELTA, ROTATION_AA, DimSpec
+from vla_eval.types import Action, Observation
+
+logger = logging.getLogger(__name__)
+
+REPO = "https://github.com/NVlabs/cosmos-policy.git"
+REV = "18a2accadf4e7a3531e56754102af5a24d2316da"
+CAMERAS = ("robot0_agentview_left", "robot0_agentview_right", "robot0_eye_in_hand")
+
+# Runs under cosmos-policy's interpreter with the checkout as cwd: reads one length-prefixed pickled
+# request per query from stdin, answers on the original stdout (cosmos-policy prints go to stderr).
+WORKER = r"""
+import json, os, pickle, struct, sys, traceback
+from types import SimpleNamespace
+out = os.fdopen(os.dup(1), "wb"); os.dup2(2, 1)
+def send(x):
+    b = pickle.dumps(x); out.write(struct.pack("<I", len(b)) + b); out.flush()
+cfg = json.loads(sys.argv[1])
+os.environ["DETERMINISTIC"] = "True"
+from cosmos_policy.experiments.robot import cosmos_utils as cu
+from cosmos_policy.utils.utils import set_seed_everywhere
+set_seed_everywhere(cfg["seed"])
+policy_cfg = SimpleNamespace(**cfg["policy"])
+cu.init_t5_text_embeddings_cache(cfg["t5_text_embeddings_path"])
+stats = cu.load_dataset_stats(cfg["dataset_stats_path"])
+model, _ = cu.get_model(policy_cfg)
+send("ready")
+while True:
+    head = sys.stdin.buffer.read(4)
+    if len(head) < 4:
+        break
+    req = pickle.loads(sys.stdin.buffer.read(struct.unpack("<I", head)[0]))
+    try:
+        r = cu.get_action(policy_cfg, model, stats, req["obs"], req["task"], seed=cfg["seed"],
+                          num_denoising_steps_action=cfg["num_denoising_steps"],
+                          generate_future_state_and_value_in_parallel=False)  # actions only; skips image decoding
+        send([a.tolist() for a in r["actions"]])
+    except Exception:
+        send({"error": traceback.format_exc()})
+"""
+
+
+def _read(stream: IO[bytes]) -> Any:
+    head = stream.read(4)
+    if len(head) < 4:
+        raise RuntimeError("cosmos-policy worker exited; see its stderr above")
+    return pickle.loads(stream.read(struct.unpack("<I", head)[0]))
+
+
+class CosmosPolicyRoboCasaModelServer(PredictModelServer):
+    def __init__(
+        self,
+        ckpt_path: str = "nvidia/Cosmos-Policy-RoboCasa-Predict2-2B",
+        config: str = "cosmos_predict2_2b_480p_robocasa_50_demos_per_task__inference",
+        *,
+        chunk_size: int = 16,
+        num_denoising_steps: int = 5,
+        seed: int = 195,
+        **kwargs: Any,
+    ) -> None:
+        super().__init__(chunk_size=chunk_size, **kwargs)
+        if os.path.exists(ckpt_path):  # the worker runs in the cosmos-policy checkout; keep Hub ids as they are
+            ckpt_path = os.path.abspath(ckpt_path)
+        repo = dirs.ensure_git_clone(f"cosmos-policy-{REV[:12]}", REPO, REV)
+        subprocess.check_call(["uv", "sync", "--frozen", "--extra", "cu128", "--python", "3.10"], cwd=repo)
+        worker_cfg = {
+            "seed": seed,
+            "num_denoising_steps": num_denoising_steps,
+            "t5_text_embeddings_path": f"{ckpt_path}/robocasa_t5_embeddings.pkl",
+            "dataset_stats_path": f"{ckpt_path}/robocasa_dataset_statistics.json",
+            "policy": {
+                "suite": "robocasa",
+                "config": config,
+                "ckpt_path": ckpt_path,
+                "config_file": "cosmos_policy/config/config.py",
+                "use_third_person_image": True,
+                "num_third_person_images": 2,
+                "use_wrist_image": True,
+                "num_wrist_images": 1,
+                "use_proprio": True,
+                "normalize_proprio": True,
+                "unnormalize_actions": True,
+                "use_variance_scale": False,
+                "use_jpeg_compression": True,
+                "trained_with_image_aug": True,
+                "chunk_size": 32,
+            },
+        }
+        self._worker = subprocess.Popen(
+            [str(repo / ".venv" / "bin" / "python"), "-u", "-c", WORKER, json.dumps(worker_cfg)],
+            cwd=repo,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=sys.stderr,
+            env={**os.environ, "PYTHONPATH": str(repo)},
+        )
+        assert self._worker.stdin is not None and self._worker.stdout is not None
+        self._send, self._recv = self._worker.stdin, self._worker.stdout
+        if _read(self._recv) != "ready":
+            raise RuntimeError("cosmos-policy worker failed to start")
+        logger.info("Cosmos Policy loaded from %s", ckpt_path)
+
+    def get_observation_params(self) -> dict[str, Any]:
+        # Cosmos Policy's RoboCasa evaluation renders at 224 px and steps 10 zero actions before the first query.
+        return {
+            "camera_names": list(CAMERAS),
+            "camera_size": 224,
+            "send_state": True,
+            "state_frame": "world",
+            "num_steps_wait": 10,
+        }
+
+    def get_action_spec(self) -> dict[str, DimSpec]:
+        return {"position": POSITION_DELTA, "rotation": ROTATION_AA, "gripper": GRIPPER_RAW}
+
+    def get_observation_spec(self) -> dict[str, DimSpec]:
+        return {
+            **{cam: IMAGE_RGB for cam in CAMERAS},
+            "state": DimSpec("state", 9, "world_frame_eef_pos3_quat4_gripper2"),
+            "language": LANGUAGE,
+        }
+
+    def predict(self, obs: Observation, row: Row) -> Action:
+        images = obs["images"]
+        state = np.asarray(obs["states"], dtype=np.float64)
+        request = {
+            "obs": {
+                "primary_image": np.asarray(images[CAMERAS[0]], dtype=np.uint8),
+                "secondary_image": np.asarray(images[CAMERAS[1]], dtype=np.uint8),
+                "wrist_image": np.asarray(images[CAMERAS[2]], dtype=np.uint8),
+                # Training proprio order: gripper qpos (2), eef pos (3), eef quat (4).
+                "proprio": np.concatenate([state[7:9], state[0:3], state[3:7]]),
+            },
+            "task": str(obs.get("task_description", "")),
+        }
+        payload = pickle.dumps(request)
+        self._send.write(struct.pack("<I", len(payload)) + payload)
+        self._send.flush()
+        reply = _read(self._recv)
+        if isinstance(reply, dict):
+            raise RuntimeError(f"cosmos-policy get_action failed:\n{reply['error']}")
+        return {"actions": np.asarray(reply, dtype=np.float32)[: self.chunk_size]}
+
+
+if __name__ == "__main__":
+    from vla_eval.model_servers.serve import run_server
+
+    run_server(CosmosPolicyRoboCasaModelServer)
