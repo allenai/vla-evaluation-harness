@@ -12,8 +12,9 @@ Tiers set what each release maintains:
 
 🔒 Licence-gated (NVIDIA Isaac Sim EULA): build locally with `--accept-license <name>`; never published.
 
-**Reproduction status:** ✅ within the 95% CI · ↑ above it (the reported score is not reached from below) · 🟡 outside the CI but ≤5 pp · 🔧 in progress, or >5 pp with a known
-cause. CI is binomial at p = 0.95 (±1.9 pp at 500 episodes). Ours / reported; the reported score links to its
+**Reproduction status**, overall score against the reported one: ✅ within our 95% CI · ↑ above it · 🟡 below it ·
+🔧 in progress. The CI is binomial at p = 0.95 on our episode count (±1.9 pp at 500 episodes); task-level gaps are in
+the footnotes. Ours / reported; the reported score links to its
 checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions/](reproductions/README.md).
 
 ## Overview
@@ -40,7 +41,7 @@ checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions
 | C | [Kinetix](#kinetix) | 2D physics control, the 12 levels of the RTC paper | JAX | [2410.23208](https://arxiv.org/abs/2410.23208) | `kinetix` | ↑ |
 | C | [LADDER](../configs/benchmarks/ladder/) | Long horizon at fixed scenes, 1 to 10 subgoals, 3 suites | SAPIEN 3, Genesis, Isaac Lab | [2610.18053](https://arxiv.org/abs/2610.18053) | `ladder-simpler`, `ladder-robot-arena`, `ladder-robolab` 🔒 | |
 | C | [BEHAVIOR-1K](../configs/benchmarks/behavior1k/) | Household activities, BEHAVIOR Challenge 2026 protocol | OmniGibson (Isaac Sim) | [2403.09227](https://arxiv.org/abs/2403.09227) | `behavior1k` 🔒 | |
-| C | [OCBench](../configs/benchmarks/ocbench/) | 28 MuJoCo Warp tasks stepped as one vector of worlds | MuJoCo Warp | [2610.07056](https://arxiv.org/abs/2610.07056) | none (`pip install ocbench`) | |
+| C | [OCBench](../configs/benchmarks/ocbench/) | 28 MuJoCo Warp tasks stepped as one vector of worlds | MuJoCo Warp | [2610.07056](https://arxiv.org/abs/2610.07056) | none (`pip install "ocbench[mjwarp]"`, CUDA GPU) | |
 
 ## 1-tier
 
@@ -155,14 +156,15 @@ aggregation (VA).
 |---|---|---|---|:--:|---|
 | X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | WidowX VM | **94.8%** / [95.8%](https://huggingface.co/2toINF/X-VLA-WidowX) | ✅ | [xvla.md](reproductions/xvla.md) |
 | X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | Google Robot VM | **100%** / [98.3%](https://huggingface.co/2toINF/X-VLA-Google-Robot) | ✅ | [xvla.md](reproductions/xvla.md) |
-| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | Google Robot VA | **80.8%** / [84.0%](https://huggingface.co/2toINF/X-VLA-Google-Robot) ¹ | 🟡 | [xvla.md](reproductions/xvla.md) |
+| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | Google Robot VA | **80.8%** / [84.0%](https://huggingface.co/2toINF/X-VLA-Google-Robot) ¹ | ✅ | [xvla.md](reproductions/xvla.md) |
 | starVLA Q2.5-FAST | [starVLA/starVLA](https://github.com/starVLA/starVLA) | WidowX VM | **64.6%** / [58.6%](https://huggingface.co/StarVLA/Qwen-FAST-Bridge-RT-1) | ✅ | [starvla.md](reproductions/starvla.md) |
 | starVLA Qwen3-GR00T | [starVLA/starVLA](https://github.com/starVLA/starVLA) | WidowX VM | **66.7%** / [65.3%](https://huggingface.co/StarVLA/Qwen3VL-GR00T-Bridge-RT-1) | ✅ | [starvla.md](reproductions/starvla.md) |
-| DB-CogACT | [Dexmal/dexbotic](https://github.com/Dexmal/dexbotic) | WidowX VM | **63.5%** / [69.5%](https://huggingface.co/Dexmal/simpler-db-cogact) | 🟡 | [dexbotic.md](reproductions/dexbotic.md) |
-| GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | Google Robot VM | **59.7%** / [67.7%](https://huggingface.co/nvidia/GR00T-N1.6-fractal) | 🟡 | [groot.md](reproductions/groot.md) |
-| GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | WidowX VM | **29.6%** / [57.1%](https://huggingface.co/nvidia/GR00T-N1.6-bridge) | 🔧 | [groot.md](reproductions/groot.md) |
+| DB-CogACT | [Dexmal/dexbotic](https://github.com/Dexmal/dexbotic) | WidowX VM | **63.5%** / [69.5%](https://huggingface.co/Dexmal/simpler-db-cogact) | ✅ | [dexbotic.md](reproductions/dexbotic.md) |
+| GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | Google Robot VM | **59.7%** / [67.7%](https://huggingface.co/nvidia/GR00T-N1.6-fractal) ² | ✅ | [groot.md](reproductions/groot.md) |
+| GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | WidowX VM | **29.6%** / [57.1%](https://huggingface.co/nvidia/GR00T-N1.6-bridge) | 🟡 | [groot.md](reproductions/groot.md) |
 
 ¹ Self-reported best rollout. Move Near, 10 variants × 60 episodes.
+² 6 tasks × 24 episodes: within the CI overall, but `open_drawer` scores 0/24 against 44%.
 
 ### CALVIN
 

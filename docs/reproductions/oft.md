@@ -36,7 +36,7 @@ Reported scores from Table XIV of the paper (arxiv 2502.19645), joint checkpoint
 | | |
 |---|---|
 | **Checkpoint** | `moojink/openvla-7b-oft-finetuned-libero-spatial-object-goal-10` (the paper's OpenVLA-OFT_m) |
-| **Server config** | `oft/libero_joint_<suite>.yaml`: each suite needs its own `unnorm_key` (with Spatial's on every suite, Object and Goal fall to about 5%) |
+| **Server config** | One run per suite, each with its own `unnorm_key`: the `libero_plus_<suite>` entry of `all.yaml` against `oft/libero_joint_<spatial\|object\|goal\|long>.yaml` (`libero_10` → `long`). With Spatial's key on every suite, Object and Goal fall to about 5%. |
 | **Benchmark config** | [`configs/benchmarks/libero_plus/all.yaml`](../../configs/benchmarks/libero_plus/all.yaml) |
 | **Results** | [`data/oft-libero-plus/`](data/oft-libero-plus/) |
 
