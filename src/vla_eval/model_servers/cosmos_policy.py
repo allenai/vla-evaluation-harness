@@ -160,6 +160,8 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         startup_timeout: float = 3600.0,
         **kwargs: Any,
     ) -> None:
+        if not 1 <= chunk_size <= 32:
+            raise ValueError(f"chunk_size must be 1..32 (the checkpoint predicts 32 actions), got {chunk_size}")
         super().__init__(chunk_size=chunk_size, **kwargs)
         self.query_timeout = query_timeout
         self.startup_timeout = startup_timeout
