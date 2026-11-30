@@ -24,7 +24,7 @@ checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions
 | 1 | [LIBERO](#libero) | Language-conditioned tabletop manipulation, 4 suites | MuJoCo | [2306.03310](https://arxiv.org/abs/2306.03310) | `libero` | ✅ |
 | 1 | [LIBERO-Pro](#libero-pro) | LIBERO under perturbations, separating skill from memorization | MuJoCo | [2510.03827](https://arxiv.org/abs/2510.03827) | `libero-pro` | ✅ |
 | 1 | [LIBERO-Plus](#libero-plus) | LIBERO robustness across 7 perturbation dimensions | MuJoCo | [2510.13626](https://arxiv.org/abs/2510.13626) | `libero-plus` | ✅ |
-| 1 | [RoboCasa](#robocasa) | Kitchen manipulation, 24 atomic tasks | MuJoCo | [2406.02523](https://arxiv.org/abs/2406.02523) | `robocasa` | |
+| 1 | [RoboCasa](#robocasa) | Kitchen manipulation, 24 atomic tasks | MuJoCo | [2406.02523](https://arxiv.org/abs/2406.02523) | `robocasa` | ✅ |
 | 1 | [RoboCasa365](#robocasa365) | Household mobile manipulation, 50-task multi-task protocol | MuJoCo | [2603.04356](https://arxiv.org/abs/2603.04356) | `robocasa365` | ✅ |
 | 1 | [RoboTwin 2.0](#robotwin-20) | Dual-arm manipulation, 50 tasks, Easy and Hard | SAPIEN 3 | [2506.18088](https://arxiv.org/abs/2506.18088) | `robotwin` | ✅ |
 | 1 | [RoboDojo](#robodojo) | Bimanual dual ARX-X5, 42 tasks across 5 capability dimensions | Isaac Lab | [2607.04434](https://arxiv.org/abs/2607.04434) | `robodojo` 🔒 | ✅ |
@@ -108,7 +108,15 @@ Goal 59.1 / 56.2, LIBERO-10 65.3 / 63.9. Each suite uses its own `unnorm_key` (`
 
 ### RoboCasa
 
-[Configs](../configs/benchmarks/robocasa/): RoboCasa `v0.2`, 24 atomic tasks × 50 episodes. Not reproduced yet.
+[Configs](../configs/benchmarks/robocasa/): RoboCasa `v0.2`, 24 atomic tasks × 50 episodes.
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| Cosmos Policy | [NVlabs/cosmos-policy](https://github.com/NVlabs/cosmos-policy) | **66.2%** / [67.1%](https://huggingface.co/nvidia/Cosmos-Policy-RoboCasa-Predict2-2B) ¹ | ✅ | [cosmos_policy.md](reproductions/cosmos_policy.md) |
+
+¹ `cosmos_policy.yaml` (Cosmos Policy's own evaluation inputs), one policy seed against the paper's 3-seed mean,
+unseeded initial states (upstream seeds each episode); 782 / 1,181 scored episodes (task mean 66.3%), 19 lost to EGL
+errors before they started.
 
 ### RoboCasa365
 

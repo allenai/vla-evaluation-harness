@@ -28,12 +28,15 @@ import numpy as np
 
 from vla_eval.benchmarks.base import StepBenchmark, StepResult
 from vla_eval.render import configure_mujoco_render
-from vla_eval.specs import GRIPPER_RAW, IMAGE_RGB, LANGUAGE, POSITION_DELTA, ROTATION_EULER, DimSpec
+from vla_eval.specs import GRIPPER_RAW, IMAGE_RGB, LANGUAGE, POSITION_DELTA, ROTATION_AA, DimSpec
 from vla_eval.types import Action, EpisodeResult, Observation, Task
 
 ACTION_DIM = 7
 # the first 9 dims of the released demonstrations' proprio
-STATE_KEYS = ("robot0_base_to_eef_pos", "robot0_base_to_eef_quat", "robot0_gripper_qpos")
+STATE_KEYS = {
+    "base": ("robot0_base_to_eef_pos", "robot0_base_to_eef_quat", "robot0_gripper_qpos"),
+    "world": ("robot0_eef_pos", "robot0_eef_quat", "robot0_gripper_qpos"),
+}
 
 # The benchmark's 24 atomic tasks: robocasa's ``SINGLE_STAGE_TASK_DATASETS``
 # minus ``NavigateKitchen``, which is locomotion rather than manipulation.
@@ -129,7 +132,12 @@ class RoboCasaBenchmark(StepBenchmark):
             evaluation scenes.  Disable to sample the full scene distribution.
         seed: Base seed; episode ``i`` of each task runs at ``seed + i``.
             ``None`` leaves the environment unseeded.
-        send_state: Add ``states`` (9-D: base-frame eef position and quaternion, gripper qpos) to observations.
+        send_state: Add ``states`` (9-D: eef position and quaternion, gripper qpos) to observations.
+        state_frame: Frame of the eef pose in ``states``: ``"base"`` (robot base) or ``"world"``.
+        num_steps_wait: Zero actions after each reset, before the first observation, to let objects settle.
+        episodes_per_scene: With ``eval_scenes``, run episode ``i`` in scene ``(i // episodes_per_scene) % n`` of
+            the task's evaluation scenes instead of drawing one per reset (Cosmos Policy's evaluation uses 10). None
+            of the 24 atomic tasks excludes one of the five, so there it is upstream's schedule.
     """
 
     _ALL_RECORD_FIELDS = frozenset({"reward", "done", "success"})
@@ -152,6 +160,9 @@ class RoboCasaBenchmark(StepBenchmark):
         eval_scenes: bool = True,
         seed: int | None = None,
         send_state: bool = False,
+        state_frame: str = "base",
+        num_steps_wait: int = 0,
+        episodes_per_scene: int | None = None,
     ) -> None:
         super().__init__()
         if obj_instance_split not in {"A", "B", None}:
@@ -170,6 +181,16 @@ class RoboCasaBenchmark(StepBenchmark):
         self._eval_scenes = eval_scenes
         self._seed = seed
         self.send_state = send_state
+        if num_steps_wait < 0:
+            raise ValueError("num_steps_wait must be >= 0")
+        if episodes_per_scene is not None and episodes_per_scene < 1:
+            raise ValueError("episodes_per_scene must be >= 1 when set")
+        if state_frame not in STATE_KEYS:
+            raise ValueError(f"state_frame must be one of {sorted(STATE_KEYS)}")
+        self._state_frame = state_frame
+        self._num_steps_wait = num_steps_wait
+        self._episodes_per_scene = episodes_per_scene
+        self._task_scenes: dict[str, list[Any]] = {}
         self._env: Any = None
         self._current_task: str | None = None
         self._lang: str = ""
@@ -224,7 +245,14 @@ class RoboCasaBenchmark(StepBenchmark):
         if self._seed is not None:
             self._env.rng = np.random.default_rng(self._seed + int(task.get("episode_idx", 0)))
 
+        if self._eval_scenes and self._episodes_per_scene is not None:
+            # the task's own scene list: RoboCasa drops its EXCLUDE_LAYOUTS from the five when building the env
+            scenes = self._task_scenes.setdefault(task_name, list(self._env.layout_and_style_ids))
+            scene = scenes[int(task.get("episode_idx", 0)) // self._episodes_per_scene % len(scenes)]
+            self._env.layout_and_style_ids = [scene]  # reset draws from this list
         obs = self._env.reset()
+        for _ in range(self._num_steps_wait):
+            obs, _, _, _ = self._env.step(np.zeros(self._env.action_spec[0].shape[0]))
         self._lang = self._env.get_ep_meta().get("lang", task_name)
         self._steps = 0
         self._horizon = self._max_steps or _task_horizon(task_name)
@@ -276,7 +304,9 @@ class RoboCasaBenchmark(StepBenchmark):
                 images[cam] = np.ascontiguousarray(raw_obs[key][::-1])
         obs: Observation = {"images": images, "task_description": self._lang}
         if self.send_state:
-            obs["states"] = np.concatenate([np.asarray(raw_obs[k], dtype=np.float32) for k in STATE_KEYS])
+            obs["states"] = np.concatenate(
+                [np.asarray(raw_obs[k], dtype=np.float32) for k in STATE_KEYS[self._state_frame]]
+            )
         return obs
 
     def check_done(self, step_result: StepResult) -> bool:
@@ -299,14 +329,14 @@ class RoboCasaBenchmark(StepBenchmark):
     def get_action_spec(self) -> dict[str, DimSpec]:
         return {
             "position": POSITION_DELTA,
-            "rotation": ROTATION_EULER,
+            "rotation": ROTATION_AA,  # robosuite OSC reads the delta as axis-angle
             "gripper": GRIPPER_RAW,
         }
 
     def get_observation_spec(self) -> dict[str, DimSpec]:
-        spec = {"robot0_agentview_left": IMAGE_RGB, "language": LANGUAGE}
+        spec = {**{cam: IMAGE_RGB for cam in self._camera_names}, "language": LANGUAGE}
         if self.send_state:
-            spec["state"] = DimSpec("state", 9, "base_frame_eef_pos3_quat4_gripper2")
+            spec["state"] = DimSpec("state", 9, f"{self._state_frame}_frame_eef_pos3_quat4_gripper2")
         return spec
 
     def render(self) -> np.ndarray | None:

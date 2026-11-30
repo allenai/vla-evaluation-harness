@@ -16,6 +16,7 @@ live in [docs/benchmarks.md](../benchmarks.md); this directory holds the per-cod
 - [RoboMME/robomme\_policy\_learning](https://github.com/RoboMME/robomme_policy_learning): [robomme.md](robomme.md)
 - [DravenALG/VLANeXt](https://github.com/DravenALG/VLANeXt): [PR #34](https://github.com/allenai/vla-evaluation-harness/pull/34)
 - [allenai/MolmoBot](https://github.com/allenai/MolmoBot): [molmobot.md](molmobot.md)
+- [NVlabs/cosmos-policy](https://github.com/NVlabs/cosmos-policy): [cosmos_policy.md](cosmos_policy.md)
 - [RoboDojo-Benchmark/RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo) (π₀.₅ via [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab)): [robodojo.md](robodojo.md)
 
 ## Files

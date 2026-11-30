@@ -1,0 +1,17 @@
+# Cosmos Policy (2B) fine-tuned on RoboCasa's 24 atomic tasks, 50 demos each.
+# Pair with configs/benchmarks/robocasa/cosmos_policy.yaml.
+script: "src/vla_eval/model_servers/cosmos_policy.py"
+args:
+  checkpoint: nvidia/Cosmos-Policy-RoboCasa-Predict2-2B
+  chunk_size: 16
+  num_denoising_steps: 5
+  seed: 195
+  # RoboCasa draws instructions the bundled T5 embeddings lack; load the T5-11B encoder at startup so the first such
+  # query does not take minutes. false skips it when every instruction is cached.
+  preload_text_encoder: true
+  query_timeout: 240  # below cosmos_policy.yaml's 300 s client timeout: a stalled worker is replaced first
+  port: 8000
+smoke:  # vla-eval test: the three RoboCasa cameras, 9-D state, and an instruction in the bundled T5 cache
+  images: {robot0_agentview_left: [224, 224, 3], robot0_agentview_right: [224, 224, 3], robot0_eye_in_hand: [224, 224, 3]}
+  obs: {states: [9]}
+  task_description: close the left drawer

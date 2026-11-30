@@ -298,8 +298,14 @@ def run_validate(tests: list[SmokeTest]) -> SmokeResult:
 # ---------------------------------------------------------------------------
 
 
-def _make_stub_benchmark(task: dict[str, Any], obs_shapes: dict[str, list[int]] | None = None) -> Any:
-    """Create a StubBenchmark that sends realistic image observations (``obs_shapes``: extra float32 zero arrays)."""
+def _make_stub_benchmark(
+    task: dict[str, Any],
+    obs_shapes: dict[str, list[int]] | None = None,
+    images: dict[str, list[int]] | None = None,
+    task_description: str | None = None,
+) -> Any:
+    """Create a StubBenchmark that sends realistic image observations (``obs_shapes``: extra float32 zero arrays;
+    ``images``: uint8 camera arrays replacing the default two; ``task_description``: the instruction sent)."""
     import numpy as np
 
     from vla_eval.benchmarks.base import StepBenchmark, StepResult
@@ -314,6 +320,10 @@ def _make_stub_benchmark(task: dict[str, Any], obs_shapes: dict[str, list[int]] 
         "state": np.zeros(8, dtype=np.float32),
     }
     _DUMMY_OBS.update({k: np.zeros(shape, dtype=np.float32) for k, shape in (obs_shapes or {}).items()})
+    if images:
+        _DUMMY_OBS["images"] = {k: np.zeros(shape, dtype=np.uint8) for k, shape in images.items()}
+    if task_description:
+        _DUMMY_OBS["task_description"] = task_description
 
     class _StubBenchmark(StepBenchmark):
         def __init__(self) -> None:
@@ -397,7 +407,8 @@ def run_server_test(test: SmokeTest, timeout: int, *, gpu_id: str | None = None)
         chunk_map = json.loads(chunk_map_raw) if isinstance(chunk_map_raw, str) else chunk_map_raw
         if chunk_map:
             task["suite"] = next(iter(chunk_map.keys()))
-    # Optional top-level ``smoke: {task: {...}, obs: {key: shape}}`` for servers the default stub cannot drive.
+    # Optional top-level ``smoke: {task, obs: {key: shape}, images: {camera: shape}, task_description}`` for servers
+    # the default stub cannot drive.
     smoke_cfg = config.get("smoke") or {}
     task.update(smoke_cfg.get("task") or {})
 
@@ -442,7 +453,9 @@ def run_server_test(test: SmokeTest, timeout: int, *, gpu_id: str | None = None)
                 else:
                     raise TimeoutError(f"Model server did not start within {timeout}s")
 
-                benchmark = _make_stub_benchmark(task, smoke_cfg.get("obs"))
+                benchmark = _make_stub_benchmark(
+                    task, smoke_cfg.get("obs"), smoke_cfg.get("images"), smoke_cfg.get("task_description")
+                )
                 runner = SyncEpisodeRunner()
                 async with Connection(url) as conn:
                     result = await runner.run_episode(benchmark, task, conn, max_steps=50)
