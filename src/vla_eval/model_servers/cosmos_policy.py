@@ -28,6 +28,7 @@ import json
 import logging
 import os
 import pickle
+import select
 import struct
 import subprocess
 import sys
@@ -82,6 +83,8 @@ with open(t5 + ".init.lock", "w") as lock:  # concurrent servers on one assets c
 cu.init_t5_text_embeddings_cache(t5)
 cu.save_t5_text_embeddings_cache = lambda: None
 bundled = set(cu.t5_text_embeddings_cache)
+from collections import OrderedDict
+recent = OrderedDict()
 stats = cu.load_dataset_stats(os.path.join(ck, "robocasa_dataset_statistics.json"))
 model, _ = cu.get_model(policy_cfg)
 if cfg["preload_text_encoder"]:  # T5-11B now, not inside the first query whose instruction is not cached
@@ -105,12 +108,18 @@ while True:
         send([a.tolist() for a in r["actions"]])
     except Exception:
         send({"error": traceback.format_exc()})
-    for k in [k for k in cu.t5_text_embeddings_cache if k not in bundled]:
-        del cu.t5_text_embeddings_cache[k]  # re-encoded on demand (encoder stays loaded); keeps GPU memory bounded
+    recent[req["task"]] = None  # dict as an LRU of uncached instructions: an episode repeats its instruction
+    recent.move_to_end(req["task"])
+    while len(recent) > 64:
+        k, _ = recent.popitem(last=False)
+        if k not in bundled:
+            cu.t5_text_embeddings_cache.pop(k, None)  # bounds GPU memory; re-encoded if it comes back
 """
 
 
-def _read(stream: IO[bytes]) -> Any:
+def _read(stream: IO[bytes], timeout: float | None = None) -> Any:
+    if timeout is not None and not select.select([stream], [], [], timeout)[0]:
+        raise TimeoutError(f"cosmos-policy worker gave no reply in {timeout:.0f} s")
     head = stream.read(4)
     if len(head) < 4:
         raise RuntimeError("cosmos-policy worker exited; see its stderr above")
@@ -127,9 +136,11 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         num_denoising_steps: int = 5,
         seed: int = 195,
         preload_text_encoder: bool = True,
+        query_timeout: float = 600.0,
         **kwargs: Any,
     ) -> None:
         super().__init__(chunk_size=chunk_size, **kwargs)
+        self.query_timeout = query_timeout
         if os.path.isdir(checkpoint):  # absolute: the worker's cwd differs; Hub ids resolve in the worker
             checkpoint = os.path.abspath(checkpoint)
         repo = dirs.ensure_git_clone(f"cosmos-policy-{REV[:12]}", REPO, REV).resolve()  # the worker runs with cwd=repo
@@ -213,10 +224,16 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
             },
             "task": task,
         }
+        if self._worker.poll() is not None:
+            raise RuntimeError("cosmos-policy worker is not running (it exited or was stopped after a stalled query)")
         payload = pickle.dumps(request)
         self._send.write(struct.pack("<I", len(payload)) + payload)
         self._send.flush()
-        reply = _read(self._recv)
+        try:
+            reply = _read(self._recv, timeout=self.query_timeout)
+        except TimeoutError:
+            self._worker.kill()  # a late reply would answer the next request; fail this and later episodes instead
+            raise
         if isinstance(reply, dict):
             raise RuntimeError(f"cosmos-policy get_action failed:\n{reply['error']}")
         return {"actions": np.asarray(reply, dtype=np.float32)[: self.chunk_size]}
