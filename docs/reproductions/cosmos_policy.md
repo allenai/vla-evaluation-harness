@@ -7,7 +7,7 @@ Video-diffusion policy fine-tuned from Cosmos-Predict2-2B. [GitHub](https://gith
 
 | Benchmark | Reproduced | Reported | Verdict |
 |-----------|:----------:|:--------:|:-------:|
-| RoboCasa (24 atomic tasks) | **65.3%** | 67.1% | Reproduced (within the 95% CI, ±2.7 pp) |
+| RoboCasa (24 atomic tasks) | **66.2%** | 67.1% | Reproduced (within the 95% CI, ±2.7 pp) |
 
 ### RoboCasa
 
@@ -32,9 +32,10 @@ chunk executed. Differences from the upstream evaluator:
 - Controller: upstream loads a serialized controller config; the adapter uses RoboCasa's `create_env` defaults. Both
   pad the 7-D action to 12-D with a zero base; the last (mode) entry is −1 upstream and 0 here, and robosuite treats
   both as arm mode (base mode only when > 0). The reported 67.1% is the paper's mean over seeds 195 to 197; ours is seed 195 only.
-18 episodes (3 in each of 6 tasks) hit the then 30 s model-server timeout and are left out (772 / 1,182): an
-instruction missing from the bundled T5 embeddings loaded the T5 encoder inside a query. The server now loads it at
-startup.
+In the first run 18 episodes (3 in each of 6 tasks) hit the then 30 s model-server timeout: an instruction missing
+from the bundled T5 embeddings loaded the T5 encoder inside a query. The server now loads it at startup, and those 6
+tasks were rerun in full; 19 of their episodes failed with an EGL error before they started and are left out.
+Pooled 782 / 1,181 = 66.2%, task mean 66.3%.
 
 Inference runs in a worker on cosmos-policy's own CPython 3.10 environment (its flash-attn and Transformer Engine
 wheels are cp310 only); the server relays observations to it.
