@@ -81,8 +81,9 @@ cu.init_t5_text_embeddings_cache(t5)
 cu.save_t5_text_embeddings_cache = lambda: None
 stats = cu.load_dataset_stats(os.path.join(ck, "robocasa_dataset_statistics.json"))
 model, _ = cu.get_model(policy_cfg)
-from cosmos_policy._src.predict2.inference.get_t5_emb import get_text_embedding
-get_text_embedding("warm up the text encoder")  # loads T5 now; an uncached instruction would load it mid-episode
+if cfg["preload_text_encoder"]:  # T5-11B now, not inside the first query whose instruction is not cached
+    from cosmos_policy._src.predict2.inference.get_t5_emb import get_text_embedding
+    get_text_embedding("warm up the text encoder")
 import numpy as np
 blank = np.zeros((224, 224, 3), np.uint8)  # warm up the inference path before taking timed queries
 cu.get_action(policy_cfg, model, stats, {"primary_image": blank, "secondary_image": blank, "wrist_image": blank,
@@ -120,6 +121,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         chunk_size: int = 16,
         num_denoising_steps: int = 5,
         seed: int = 195,
+        preload_text_encoder: bool = True,
         **kwargs: Any,
     ) -> None:
         super().__init__(chunk_size=chunk_size, **kwargs)
@@ -136,6 +138,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
             "seed": seed,
             "num_denoising_steps": num_denoising_steps,
             "ckpt": ckpt_path,
+            "preload_text_encoder": preload_text_encoder,
             "t5_cache": str((dirs.assets_cache("cosmos-policy-t5") / f"{ckpt_path.replace('/', '--')}.pkl").resolve()),
             "policy": {
                 "suite": "robocasa",

@@ -135,8 +135,9 @@ class RoboCasaBenchmark(StepBenchmark):
         send_state: Add ``states`` (9-D: eef position and quaternion, gripper qpos) to observations.
         state_frame: Frame of the eef pose in ``states``: ``"base"`` (robot base) or ``"world"``.
         num_steps_wait: Zero actions after each reset, before the first observation, to let objects settle.
-        episodes_per_scene: With ``eval_scenes``, run episode ``i`` in scene ``(i // episodes_per_scene) % 5``
-            instead of drawing a scene per reset (Cosmos Policy's evaluation uses 10).
+        episodes_per_scene: With ``eval_scenes``, run episode ``i`` in scene ``(i // episodes_per_scene) % n`` of
+            the task's evaluation scenes instead of drawing one per reset (Cosmos Policy's evaluation uses 10). None
+            of the 24 atomic tasks excludes one of the five, so there it is upstream's schedule.
     """
 
     _ALL_RECORD_FIELDS = frozenset({"reward", "done", "success"})

@@ -115,8 +115,8 @@ Goal 59.1 / 56.2, LIBERO-10 65.3 / 63.9. Each suite uses its own `unnorm_key` (`
 | Cosmos Policy | [NVlabs/cosmos-policy](https://github.com/NVlabs/cosmos-policy) | **65.3%** / [67.1%](https://huggingface.co/nvidia/Cosmos-Policy-RoboCasa-Predict2-2B) ¹ | ✅ | [cosmos_policy.md](reproductions/cosmos_policy.md) |
 
 ¹ `cosmos_policy.yaml` (Cosmos Policy's own evaluation inputs), one policy seed against the paper's 3-seed mean,
-unseeded initial states (upstream seeds each episode); 1,182 of 1,200 episodes, 18 lost to model-server timeouts at
-startup.
+unseeded initial states (upstream seeds each episode); 1,182 of 1,200 episodes, 18 lost to model-server timeouts (T5
+encoder loading mid-query, now done at startup).
 
 ### RoboCasa365
 
