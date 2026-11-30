@@ -2,7 +2,7 @@
 # Pair with configs/benchmarks/robocasa/cosmos_policy.yaml.
 script: "src/vla_eval/model_servers/cosmos_policy.py"
 args:
-  ckpt_path: nvidia/Cosmos-Policy-RoboCasa-Predict2-2B
+  checkpoint: nvidia/Cosmos-Policy-RoboCasa-Predict2-2B
   chunk_size: 16
   num_denoising_steps: 5
   seed: 195

@@ -70,15 +70,18 @@ assert len(pts) == 1, f"{ck} must hold exactly one .pt checkpoint, found {pts}"
 policy_cfg.ckpt_path = os.path.join(ck, pts[0])
 # Read the embeddings from a writable copy (cosmos locks beside the file) and never save new ones: each worker keeps
 # them in memory, so replicas cannot overwrite each other's entries or the checkpoint.
-import fcntl
-t5 = cfg["t5_cache"]
-os.makedirs(os.path.dirname(t5), exist_ok=True)
+import fcntl, hashlib
+src = os.path.realpath(os.path.join(ck, "robocasa_t5_embeddings.pkl"))
+st = os.stat(src)  # key the copy by the resolved file, so a new revision or replaced file gets a fresh copy
+t5 = os.path.join(cfg["t5_cache_dir"], hashlib.sha1(f"{src}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest() + ".pkl")
+os.makedirs(cfg["t5_cache_dir"], exist_ok=True)
 with open(t5 + ".init.lock", "w") as lock:  # concurrent servers on one assets cache
     fcntl.flock(lock, fcntl.LOCK_EX)
     if not os.path.exists(t5):
-        shutil.copyfile(os.path.join(ck, "robocasa_t5_embeddings.pkl"), t5 + ".tmp"); os.replace(t5 + ".tmp", t5)
+        shutil.copyfile(src, t5 + ".tmp"); os.replace(t5 + ".tmp", t5)
 cu.init_t5_text_embeddings_cache(t5)
 cu.save_t5_text_embeddings_cache = lambda: None
+bundled = set(cu.t5_text_embeddings_cache)
 stats = cu.load_dataset_stats(os.path.join(ck, "robocasa_dataset_statistics.json"))
 model, _ = cu.get_model(policy_cfg)
 if cfg["preload_text_encoder"]:  # T5-11B now, not inside the first query whose instruction is not cached
@@ -102,6 +105,8 @@ while True:
         send([a.tolist() for a in r["actions"]])
     except Exception:
         send({"error": traceback.format_exc()})
+    for k in [k for k in cu.t5_text_embeddings_cache if k not in bundled]:
+        del cu.t5_text_embeddings_cache[k]  # re-encoded on demand (encoder stays loaded); keeps GPU memory bounded
 """
 
 
@@ -115,7 +120,7 @@ def _read(stream: IO[bytes]) -> Any:
 class CosmosPolicyRoboCasaModelServer(PredictModelServer):
     def __init__(
         self,
-        ckpt_path: str = "nvidia/Cosmos-Policy-RoboCasa-Predict2-2B",
+        checkpoint: str = "nvidia/Cosmos-Policy-RoboCasa-Predict2-2B",
         config: str = "cosmos_predict2_2b_480p_robocasa_50_demos_per_task__inference",
         *,
         chunk_size: int = 16,
@@ -125,8 +130,8 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         **kwargs: Any,
     ) -> None:
         super().__init__(chunk_size=chunk_size, **kwargs)
-        if os.path.isdir(ckpt_path):  # absolute: the worker's cwd differs; Hub ids resolve in the worker
-            ckpt_path = os.path.abspath(ckpt_path)
+        if os.path.isdir(checkpoint):  # absolute: the worker's cwd differs; Hub ids resolve in the worker
+            checkpoint = os.path.abspath(checkpoint)
         repo = dirs.ensure_git_clone(f"cosmos-policy-{REV[:12]}", REPO, REV).resolve()  # the worker runs with cwd=repo
         venv = repo / ".venv"  # pinned: an inherited UV_PROJECT_ENVIRONMENT must not redirect the sync
         subprocess.check_call(
@@ -137,9 +142,9 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         worker_cfg = {
             "seed": seed,
             "num_denoising_steps": num_denoising_steps,
-            "ckpt": ckpt_path,
+            "ckpt": checkpoint,
             "preload_text_encoder": preload_text_encoder,
-            "t5_cache": str((dirs.assets_cache("cosmos-policy-t5") / f"{ckpt_path.replace('/', '--')}.pkl").resolve()),
+            "t5_cache_dir": str(dirs.assets_cache("cosmos-policy-t5").resolve()),
             "policy": {
                 "suite": "robocasa",
                 "config": config,
@@ -170,7 +175,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         self._send, self._recv = self._worker.stdin, self._worker.stdout
         if _read(self._recv) != "ready":
             raise RuntimeError("cosmos-policy worker failed to start")
-        logger.info("Cosmos Policy loaded from %s", ckpt_path)
+        logger.info("Cosmos Policy loaded from %s", checkpoint)
 
     def get_observation_params(self) -> dict[str, Any]:
         # Cosmos Policy's RoboCasa evaluation renders at 224 px and steps 10 zero actions before the first query.
@@ -193,6 +198,9 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         }
 
     def predict(self, obs: Observation, row: Row) -> Action:
+        task = obs.get("task_description")
+        if not isinstance(task, str) or not task:
+            raise ValueError("Cosmos Policy needs task_description (the RoboCasa instruction)")
         images = obs["images"]
         state = np.asarray(obs["states"], dtype=np.float64)
         request = {
@@ -203,7 +211,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
                 # Training proprio order: gripper qpos (2), eef pos (3), eef quat (4).
                 "proprio": np.concatenate([state[7:9], state[0:3], state[3:7]]),
             },
-            "task": str(obs.get("task_description", "")),
+            "task": task,
         }
         payload = pickle.dumps(request)
         self._send.write(struct.pack("<I", len(payload)) + payload)
