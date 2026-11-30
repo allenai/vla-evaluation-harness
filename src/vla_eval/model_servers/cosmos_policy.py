@@ -28,6 +28,7 @@ import json
 import logging
 import os
 import pickle
+import queue
 import struct
 import subprocess
 import sys
@@ -53,6 +54,10 @@ CAMERAS = ("robot0_agentview_left", "robot0_agentview_right", "robot0_eye_in_han
 WORKER = r"""
 import json, os, pickle, shutil, struct, sys, traceback
 from types import SimpleNamespace
+import ctypes, signal
+ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGKILL)  # PR_SET_PDEATHSIG: die with the server
+if os.getppid() != int(os.environ["COSMOS_SERVER_PID"]):  # the server died before the signal was armed
+    sys.exit(1)
 out = os.fdopen(os.dup(1), "wb"); os.dup2(2, 1)
 def send(x):
     b = pickle.dumps(x); out.write(struct.pack("<I", len(b)) + b); out.flush()
@@ -116,14 +121,6 @@ while True:
         if k not in bundled:
             cu.t5_text_embeddings_cache.pop(k, None)  # bounds GPU memory; re-encoded if it comes back
 """
-
-
-def _die_with_parent() -> None:
-    """Child side of Popen: SIGKILL the worker when the server dies, so it cannot keep the GPU (Linux)."""
-    import ctypes
-    import signal
-
-    ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGKILL)  # PR_SET_PDEATHSIG
 
 
 def _with_deadline(fn: Any, timeout: float) -> tuple[bool, Any]:
@@ -201,7 +198,11 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         }
         self._worker_cmd = [str(venv / "bin" / "python"), "-u", "-c", WORKER, json.dumps(worker_cfg)]
         self._repo = repo
+        self._ready = threading.Event()
+        self._restarts: queue.Queue[None] = queue.Queue()
         self._start_worker()
+        self._ready.set()
+        threading.Thread(target=self._launcher, daemon=True).start()
         logger.info("Cosmos Policy loaded from %s", checkpoint)
 
     def _start_worker(self) -> None:
@@ -211,8 +212,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=sys.stderr,
-            env={**os.environ, "PYTHONPATH": str(self._repo)},
-            preexec_fn=_die_with_parent,
+            env={**os.environ, "PYTHONPATH": str(self._repo), "COSMOS_SERVER_PID": str(os.getpid())},
         )
         assert self._worker.stdin is not None and self._worker.stdout is not None
         self._send, self._recv = self._worker.stdin, self._worker.stdout
@@ -224,12 +224,31 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
                 f"cosmos-policy worker did not start ({reply if ok else 'no ready within the deadline'})"
             )
 
+    def _restart(self) -> None:
+        """Replace the worker on the launcher thread; queries fail fast until it is ready."""
+        self._ready.clear()
+        self._restarts.put(None)
+
+    def _launcher(self) -> None:
+        # One long-lived thread starts every replacement: the worker's PR_SET_PDEATHSIG fires when the thread that
+        # forked it exits, so a short-lived thread would kill its worker at once.
+        while True:
+            self._restarts.get()
+            try:
+                self._start_worker()
+                self._ready.set()
+            except Exception:
+                logger.exception("cosmos-policy worker restart failed; the next query retries it")
+
     def _exchange(self, payload: bytes) -> Any:
-        """One request and its reply under one deadline. A stalled or dead worker fails only this query: it is
-        replaced before the next one."""
+        """One request and its reply under one deadline. A stalled or dead worker fails this query and is replaced in
+        the background; queries during the restart fail at once rather than wait."""
+        if not self._ready.is_set():
+            raise RuntimeError("cosmos-policy worker is restarting")
         if self._worker.poll() is not None:
             logger.error("cosmos-policy worker exited (code %s); restarting it", self._worker.returncode)
-            self._start_worker()
+            self._restart()
+            raise RuntimeError("cosmos-policy worker exited; restarting it")
 
         def io() -> Any:
             self._send.write(struct.pack("<I", len(payload)) + payload)
@@ -240,9 +259,8 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         if not ok:
             self._worker.kill()  # unblocks the pipe I/O; a late reply must not answer the next request
             self._worker.wait()
-            logger.error(
-                "cosmos-policy worker stalled for %.0f s; it is restarted before the next query", self.query_timeout
-            )
+            logger.error("cosmos-policy worker stalled for %.0f s; restarting it", self.query_timeout)
+            self._restart()
             raise TimeoutError(f"cosmos-policy worker gave no reply in {self.query_timeout:.0f} s")
         if isinstance(reply, BaseException):
             raise reply
