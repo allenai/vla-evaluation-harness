@@ -2,7 +2,7 @@
 
 Every benchmark integrated in vla-eval, its support tier, and how far our scores reproduce published ones.
 Each benchmark runs in its own Docker image, `ghcr.io/allenai/vla-evaluation-harness/<image>`; config READMEs
-have the run details.
+have the run details. `docker/build.sh` takes the image name with `-` written `_` (`libero_mem` for `libero-mem`).
 
 Tiers set what each release maintains:
 
@@ -13,8 +13,8 @@ Tiers set what each release maintains:
 🔒 Licence-gated (NVIDIA Isaac Sim EULA): build locally with `--accept-license <name>`; never published.
 
 **Reproduction status**, overall score against the reported one: ✅ within our 95% CI · ↑ above it · 🟡 below it ·
-🔧 in progress. The CI is binomial at p = 0.95 on our episode count (±1.9 pp at 500 episodes); task-level gaps are in
-the footnotes. Ours / reported; the reported score links to its
+🔧 in progress. For success rates the CI is ±1.96·√(p(1−p)/n) on our rate p and episode count n (±1.9 pp at 95%
+over 500 episodes); for CALVIN it is the same on the sequence-level chain length. Task-level gaps are in the footnotes. Ours / reported; the reported score links to its
 checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions/](reproductions/README.md).
 
 ## Overview
@@ -141,7 +141,7 @@ limits we get 78.2% (at `c3ddfa8`), and neither horizon matches the paper task b
 |---|---|---|:--:|---|
 | π₀.₅ | [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) | Score **10.79**, SR **6.79%** / [11.41, 6.91%](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo) ¹ | ✅ | [robodojo.md](reproductions/robodojo.md) |
 
-¹ Mean of the 5 dimension means, seed 0 against the paper's 3-seed mean; all 42 tasks, 2,040 scored episodes of the
+¹ Mean of the 5 dimension means, seed 0 against the paper's 3-seed mean (status on the success rate); all 42 tasks, 2,040 scored episodes of the
 protocol's 2,100, and 127 unstable layouts skipped as upstream (`fill_egg_holder` ran out of stable layouts after 7;
 `play_tic_tac_toe` stopped at 36 of 50).
 
@@ -172,8 +172,10 @@ aggregation (VA).
 
 | Model | Codebase | Ours / reported | Status | Details |
 |---|---|---|:--:|---|
-| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | **4.30** / [4.43](https://huggingface.co/2toINF/X-VLA-Calvin-ABC_D) | ✅ | [xvla.md](reproductions/xvla.md) |
+| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | **4.30** / [4.43](https://huggingface.co/2toINF/X-VLA-Calvin-ABC_D) ¹ | 🟡 | [xvla.md](reproductions/xvla.md) |
 | DB-CogACT | [Dexmal/dexbotic](https://github.com/Dexmal/dexbotic) | **4.02** / [4.06](https://huggingface.co/Dexmal/calvin-db-cogact) | ✅ | [dexbotic.md](reproductions/dexbotic.md) |
+
+¹ 95% CI of the mean chain length over 1,000 sequences: X-VLA 4.21 to 4.39 (excludes 4.43), DB-CogACT 3.92 to 4.12.
 
 ### RoboMME
 
