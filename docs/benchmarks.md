@@ -86,13 +86,13 @@ paper's leaderboard.
 | Model | Codebase | Instruction | Ours / reported | Status | Details |
 |---|---|---|---|:--:|---|
 | π₀.₅ | [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi) | File name | 16-cell mean **53.5%** / 53.3% ¹ | ✅ | [#235](https://github.com/allenai/vla-evaluation-harness/pull/235) |
-| π₀.₅ | [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi) | BDDL | Language **96.3%**, task **25.8%** / 96.2%, 25.8% ² | ✅ | [#235](https://github.com/allenai/vla-evaluation-harness/pull/235) |
+| π₀.₅ | [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi) | BDDL | Language **96.4%**, task **26.7%** / 96.2%, 25.8% ² | ✅ | [#235](https://github.com/allenai/vla-evaluation-harness/pull/235) |
 
 ¹ `pi05_libero`, 8,000 episodes. Per perturbation (mean of 4 suites): language 97.0, object 85.5, position 27.0, task
 4.7; an independent re-evaluation ([LIBERO-PRO#27](https://github.com/Zxy-MLlab/LIBERO-PRO/issues/27)) got 96.4, 86.3,
 27.0, 3.9. Neither matches the paper's per-cell figure (object on LIBERO-10: 66% against 92%).
 ² Means of 4 suites, against the BDDL-instruction measurements in LIBERO-PRO#27; all 8 cells are within the 95% CI.
-All 16 cells: 59.4%.
+All 16 cells: 59.6%; the LIBERO-10 language, position and task cells were rerun after EGL errors at env start on one node.
 
 ### LIBERO-Plus
 

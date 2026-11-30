@@ -61,10 +61,10 @@ No checkpoints publicly available in openpi. Available checkpoints are:
 
 | Perturbation | File name | BDDL | LIBERO-PRO#27, file name / BDDL | Paper (file name) |
 |---|---:|---:|---:|---:|
-| Language | 97.0 | 96.3 | 96.4 / 96.2 | ≈96 |
+| Language | 97.0 | 96.4 | 96.4 / 96.2 | ≈96 |
 | Object | 85.5 | 87.5 | 86.3 / – | ≈96 |
-| Position | 27.0 | 28.1 | 27.0 / – | ≈21 |
-| Task | 4.7 | 25.8 | 3.9 / 25.8 | ≈1 |
+| Position | 27.0 | 27.6 | 27.0 / – | ≈21 |
+| Task | 4.7 | 26.7 | 3.9 / 25.8 | ≈1 |
 
 The file-name run matches the leaderboard mean (53.5 / 53.3) and an independent re-evaluation
 ([LIBERO-PRO#27](https://github.com/Zxy-MLlab/LIBERO-PRO/issues/27)); neither matches the paper's per-cell figure
