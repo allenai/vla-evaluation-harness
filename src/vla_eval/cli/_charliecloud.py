@@ -173,8 +173,8 @@ def ensure_image_dir(
             if build is None and image.startswith(LOCAL_PREFIX):  # unpublished: ch-image storage only
                 if image not in _stored_images(tools["ch-image"]):
                     con.print(
-                        f"[red]ERROR: '{image}' is built locally and is not in ch-image storage; build it with "
-                        f"`ch-image build -t {image}` from its Dockerfile ({local_build_hint(image)} builds it for Docker).[/red]"
+                        f"[red]ERROR: '{image}' is built locally and is not in ch-image storage; from a vla-eval "
+                        f"checkout run {local_build_hint(image, charliecloud=True)}.[/red]"
                     )
                     sys.exit(1)
                 pulled = image

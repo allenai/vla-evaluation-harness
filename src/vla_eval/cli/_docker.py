@@ -66,10 +66,15 @@ def build_image(docker: str, image: str, build: BuildConfig) -> bool:
 LOCAL_PREFIX = "vla-eval/"  # registry-free names of unpublished (community-tier) images; build.sh makes them
 
 
-def local_build_hint(image: str) -> str:
-    """``docker/build.sh`` target for a ``vla-eval/<image>`` name (``-`` written ``_``)."""
-    name = image.removeprefix(LOCAL_PREFIX).split(":")[0].replace("-", "_")
-    return f"docker/build.sh {name}"
+def local_build_hint(image: str, *, charliecloud: bool = False) -> str:
+    """How to build a ``vla-eval/<image>[:tag]`` image from a vla-eval checkout (``-`` written ``_`` in targets)."""
+    repo, _, tag = image.removeprefix(LOCAL_PREFIX).partition(":")
+    name = repo.replace("-", "_")
+    gated = f" (licence-gated images also need --accept-license {name}; see docker/build.sh)"
+    if charliecloud:
+        base = "ghcr.io/allenai/vla-evaluation-harness/base:latest"
+        return f"`ch-image build -t {image} -f docker/Dockerfile.{name} --build-arg BASE_IMAGE={base} .`{gated}"
+    return f"`docker/build.sh {name}" + (f" --tag {tag}`" if tag and tag != "latest" else "`") + gated
 
 
 def ensure_image_local(
@@ -87,7 +92,7 @@ def ensure_image_local(
     con = _stderr_console()
     if image.startswith(LOCAL_PREFIX):  # not published anywhere; never try Docker Hub
         con.print(
-            f"[red]ERROR: '{image}' is built locally; run {local_build_hint(image)} from a vla-eval checkout.[/red]"
+            f"[red]ERROR: '{image}' is built locally; from a vla-eval checkout run {local_build_hint(image)}.[/red]"
         )
         sys.exit(1)
     con.print(f"\n[yellow]⚠  Docker image '{image}' not found locally.[/yellow]")

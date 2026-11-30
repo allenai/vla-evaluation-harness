@@ -57,7 +57,7 @@ push_image() {
   local source="${SOURCE_REGISTRY}/${image_name}:${TAG}"
   local versioned="${REGISTRY}/${image_name}:${TAG}"
 
-  if [[ " ${COMMUNITY[*]} " == *" $name "* ]]; then
+  if [[ " ${COMMUNITY[*]} " == *" ${name//-/_} "* ]]; then
     echo "Refusing to push ${name}: community images are local-only (vla-eval/${image_name}:${TAG})"
     return 1
   fi
