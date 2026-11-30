@@ -28,10 +28,10 @@ import json
 import logging
 import os
 import pickle
-import select
 import struct
 import subprocess
 import sys
+import threading
 from typing import IO, Any
 
 import numpy as np
@@ -117,9 +117,7 @@ while True:
 """
 
 
-def _read(stream: IO[bytes], timeout: float | None = None) -> Any:
-    if timeout is not None and not select.select([stream], [], [], timeout)[0]:
-        raise TimeoutError(f"cosmos-policy worker gave no reply in {timeout:.0f} s")
+def _read(stream: IO[bytes]) -> Any:
     head = stream.read(4)
     if len(head) < 4:
         raise RuntimeError("cosmos-policy worker exited; see its stderr above")
@@ -174,19 +172,50 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
                 "chunk_size": 32,
             },
         }
+        self._worker_cmd = [str(venv / "bin" / "python"), "-u", "-c", WORKER, json.dumps(worker_cfg)]
+        self._repo = repo
+        self._start_worker()
+        logger.info("Cosmos Policy loaded from %s", checkpoint)
+
+    def _start_worker(self) -> None:
         self._worker = subprocess.Popen(
-            [str(venv / "bin" / "python"), "-u", "-c", WORKER, json.dumps(worker_cfg)],
-            cwd=repo,
+            self._worker_cmd,
+            cwd=self._repo,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=sys.stderr,
-            env={**os.environ, "PYTHONPATH": str(repo)},
+            env={**os.environ, "PYTHONPATH": str(self._repo)},
         )
         assert self._worker.stdin is not None and self._worker.stdout is not None
         self._send, self._recv = self._worker.stdin, self._worker.stdout
         if _read(self._recv) != "ready":
             raise RuntimeError("cosmos-policy worker failed to start")
-        logger.info("Cosmos Policy loaded from %s", checkpoint)
+
+    def _exchange(self, payload: bytes) -> Any:
+        """Send one request and read its reply under one deadline; a stalled worker is replaced (only this query fails)."""
+        result: dict[str, Any] = {}
+
+        def run() -> None:
+            try:
+                self._send.write(struct.pack("<I", len(payload)) + payload)
+                self._send.flush()
+                result["reply"] = _read(self._recv)
+            except BaseException as exc:  # surfaced on the model thread below
+                result["error"] = exc
+
+        thread = threading.Thread(target=run, daemon=True)
+        thread.start()
+        thread.join(self.query_timeout)
+        if thread.is_alive():
+            self._worker.kill()  # unblocks the pipe I/O; a late reply must not answer the next request
+            self._worker.wait()
+            thread.join()
+            logger.error("cosmos-policy worker stalled for %.0f s; restarting it", self.query_timeout)
+            self._start_worker()
+            raise TimeoutError(f"cosmos-policy worker gave no reply in {self.query_timeout:.0f} s")
+        if "error" in result:
+            raise result["error"]
+        return result["reply"]
 
     def get_observation_params(self) -> dict[str, Any]:
         # Cosmos Policy's RoboCasa evaluation renders at 224 px and steps 10 zero actions before the first query.
@@ -225,15 +254,8 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
             "task": task,
         }
         if self._worker.poll() is not None:
-            raise RuntimeError("cosmos-policy worker is not running (it exited or was stopped after a stalled query)")
-        payload = pickle.dumps(request)
-        self._send.write(struct.pack("<I", len(payload)) + payload)
-        self._send.flush()
-        try:
-            reply = _read(self._recv, timeout=self.query_timeout)
-        except TimeoutError:
-            self._worker.kill()  # a late reply would answer the next request; fail this and later episodes instead
-            raise
+            raise RuntimeError("cosmos-policy worker exited; see its stderr above")
+        reply = self._exchange(pickle.dumps(request))
         if isinstance(reply, dict):
             raise RuntimeError(f"cosmos-policy get_action failed:\n{reply['error']}")
         return {"actions": np.asarray(reply, dtype=np.float32)[: self.chunk_size]}
