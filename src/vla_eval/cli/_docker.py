@@ -70,11 +70,13 @@ def local_build_hint(image: str, *, charliecloud: bool = False) -> str:
     """How to build a ``vla-eval/<image>[:tag]`` image from a vla-eval checkout (``-`` written ``_`` in targets)."""
     repo, _, tag = image.removeprefix(LOCAL_PREFIX).partition(":")
     name = repo.replace("-", "_")
-    gated = f" (licence-gated images also need --accept-license {name}; see docker/build.sh)"
     if charliecloud:
-        base = "ghcr.io/allenai/vla-evaluation-harness/base:latest"
-        return f"`ch-image build -t {image} -f docker/Dockerfile.{name} --build-arg BASE_IMAGE={base} .`{gated}"
-    return f"`docker/build.sh {name}" + (f" --tag {tag}`" if tag and tag != "latest" else "`") + gated
+        return (
+            f"`ch-image build -t {image} -f docker/Dockerfile.{name} .` with the --build-arg values "
+            f"`docker/build.sh {name}` passes (base image tag, licence opt-in)"
+        )
+    tag_arg = f" --tag {tag}" if tag and tag != "latest" else ""
+    return f"`docker/build.sh {name}{tag_arg}` (add `--accept-license {name}` if it reports a licence gate)"
 
 
 def ensure_image_local(
