@@ -21,11 +21,11 @@ checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions
 | Tier | Benchmark | Evaluates | Simulator | Paper | Image | Reproduced |
 |---|---|---|---|---|---|:--:|
 | 1 | [LIBERO](#libero) | Language-conditioned tabletop manipulation, 4 suites | MuJoCo | [2306.03310](https://arxiv.org/abs/2306.03310) | `libero` | ✅ |
-| 1 | [LIBERO-Pro](#libero-pro) | LIBERO under perturbations, separating skill from memorization | MuJoCo | [2510.03827](https://arxiv.org/abs/2510.03827) | `libero-pro` | |
-| 1 | [LIBERO-Plus](#libero-plus) | LIBERO robustness across 7 perturbation dimensions | MuJoCo | [2510.13626](https://arxiv.org/abs/2510.13626) | `libero-plus` | |
+| 1 | [LIBERO-Pro](#libero-pro) | LIBERO under perturbations, separating skill from memorization | MuJoCo | [2510.03827](https://arxiv.org/abs/2510.03827) | `libero-pro` | ✅ |
+| 1 | [LIBERO-Plus](#libero-plus) | LIBERO robustness across 7 perturbation dimensions | MuJoCo | [2510.13626](https://arxiv.org/abs/2510.13626) | `libero-plus` | ✅ |
 | 1 | [RoboCasa](#robocasa) | Kitchen manipulation, 24 atomic tasks | MuJoCo | [2406.02523](https://arxiv.org/abs/2406.02523) | `robocasa` | |
-| 1 | [RoboCasa365](#robocasa365) | Household mobile manipulation, 50-task multi-task protocol | MuJoCo | [2603.04356](https://arxiv.org/abs/2603.04356) | `robocasa365` | |
-| 1 | [RoboTwin 2.0](#robotwin-20) | Dual-arm manipulation, 50 tasks, Easy and Hard | SAPIEN 3 | [2506.18088](https://arxiv.org/abs/2506.18088) | `robotwin` | 🟡 |
+| 1 | [RoboCasa365](#robocasa365) | Household mobile manipulation, 50-task multi-task protocol | MuJoCo | [2603.04356](https://arxiv.org/abs/2603.04356) | `robocasa365` | ✅ |
+| 1 | [RoboTwin 2.0](#robotwin-20) | Dual-arm manipulation, 50 tasks, Easy and Hard | SAPIEN 3 | [2506.18088](https://arxiv.org/abs/2506.18088) | `robotwin` | ✅ |
 | 1 | [RoboDojo](#robodojo) | Bimanual dual ARX-X5, 42 tasks across 5 capability dimensions | Isaac Lab | [2607.04434](https://arxiv.org/abs/2607.04434) | `robodojo` 🔒 | 🔧 |
 | 2 | [SimplerEnv](#simplerenv) | Real-to-sim evaluation, WidowX (Bridge) and Google Robot | SAPIEN 2 | [2405.05941](https://arxiv.org/abs/2405.05941) | `simpler` | ✅ |
 | 2 | [CALVIN](#calvin) | Long-horizon chains of 5 language-conditioned subtasks | PyBullet | [2112.03227](https://arxiv.org/abs/2112.03227) | `calvin` | ✅ |
@@ -77,11 +77,33 @@ not aligned, so this shows no detectable difference, not agreement.
 
 ### LIBERO-Pro
 
-[Configs](../configs/benchmarks/libero_pro/): 10 tasks × 50 episodes. Not reproduced yet.
+[Configs](../configs/benchmarks/libero_pro/): `perturbations.yaml`, 4 suites × object, position, language and task
+perturbations × 10 tasks × 50 episodes. The language and task suites keep the original BDDL file names, so the
+official runners send the original instruction; the adapter sends the BDDL instruction by default, as the maintainers
+recommend ([LIBERO-PRO#14](https://github.com/Zxy-MLlab/LIBERO-PRO/issues/14)), and `instruction: filename` matches the
+paper's leaderboard.
+
+| Model | Codebase | Instruction | Ours / reported | Status | Details |
+|---|---|---|---|:--:|---|
+| π₀.₅ | [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi) | File name | 16-cell mean **53.5%** / 53.3% ¹ | ✅ | [#235](https://github.com/allenai/vla-evaluation-harness/pull/235) |
+| π₀.₅ | [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi) | BDDL | Language **96.3%**, task **25.8%** / 96.2%, 25.8% ² | ✅ | [#235](https://github.com/allenai/vla-evaluation-harness/pull/235) |
+
+¹ `pi05_libero`, 8,000 episodes. Per perturbation (mean of 4 suites): language 97.0, object 85.5, position 27.0, task
+4.7; an independent re-evaluation ([LIBERO-PRO#27](https://github.com/Zxy-MLlab/LIBERO-PRO/issues/27)) got 96.4, 86.3,
+27.0, 3.9. Neither matches the paper's per-cell figure (object on LIBERO-10: 66% against 92%).
+² Means of 4 suites, against the BDDL-instruction measurements in LIBERO-PRO#27; all 8 cells are within the 95% CI.
+All 16 cells: 59.4%.
 
 ### LIBERO-Plus
 
-[Configs](../configs/benchmarks/libero_plus/): 10,030 perturbed variants of the 4 suites, 1 episode each. Not reproduced yet.
+[Configs](../configs/benchmarks/libero_plus/): 10,030 perturbed variants of the 4 suites, 1 episode each.
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| OpenVLA-OFT (4-in-1) | [moojink/openvla-oft](https://github.com/moojink/openvla-oft) | **68.5%** / [67.9%](https://huggingface.co/moojink/openvla-7b-oft-finetuned-libero-spatial-object-goal-10) ¹ | ✅ | [oft.md](reproductions/oft.md) |
+
+¹ The paper's OpenVLA-OFT_m (Table 2, total over all variants). Per suite: Spatial 74.6 / 75.4, Object 75.6 / 77.1,
+Goal 59.1 / 56.2, LIBERO-10 65.3 / 63.9. Each suite uses its own `unnorm_key` (`oft/libero_joint_<suite>.yaml`).
 
 ### RoboCasa
 
@@ -89,7 +111,14 @@ not aligned, so this shows no detectable difference, not agreement.
 
 ### RoboCasa365
 
-[Configs](../configs/benchmarks/robocasa365/): official multi-task protocol, 50 tasks × 50 episodes. Not reproduced yet.
+[Configs](../configs/benchmarks/robocasa365/): official multi-task protocol, 50 tasks × 50 episodes.
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| GR00T N1.5 | [robocasa-benchmark/Isaac-GR00T](https://github.com/robocasa-benchmark/Isaac-GR00T) | **23.8%** / [23.9%](https://robocasa.ai/leaderboard.html) ¹ | ✅ | [groot.md](reproductions/groot.md) |
+
+¹ `robocasa/robocasa365_checkpoints` multi-task checkpoint, RoboCasa 1.0.1 horizons (the leaderboard's re-evaluation).
+Atomic-Seen 49.3 / 50.7, Composite-Seen 14.8 / 14.8, Composite-Unseen 4.1 / 2.7.
 
 ### RoboTwin 2.0
 
@@ -97,10 +126,11 @@ not aligned, so this shows no detectable difference, not agreement.
 
 | Model | Codebase | Ours / reported | Status | Details |
 |---|---|---|:--:|---|
-| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | Easy **66.7%** / [70.0%](https://huggingface.co/2toINF/X-VLA-RoboTwin2) ¹ | 🟡 | [xvla.md](reproductions/xvla.md) |
+| X-VLA | [2toinf/X-VLA](https://github.com/2toinf/X-VLA) | Easy **67.2%** / [67.15%](https://github.com/2toINF/X-VLA/issues/96) ¹ | ✅ | [xvla.md](reproductions/xvla.md) |
 
-¹ Measured at RoboTwin `c3ddfa8`, before the `ea8b211` pin; to be re-run. Easy only, 50 tasks × up to 20 episodes
-(915) at the official client's 300-action cap; 78.2% with RoboTwin's per-task step limits. Hard not evaluated.
+¹ RoboTwin `ea8b211`, Easy only, 50 tasks × 20 episodes (1,000) at the official client's 300-action cap, against a
+third-party run of the released checkpoint with that client. The paper reports 70.0%; with RoboTwin's per-task step
+limits we get 78.2% (at `c3ddfa8`), and neither horizon matches the paper task by task. Hard not evaluated.
 
 ### RoboDojo
 

@@ -90,6 +90,19 @@ insufficient). place_in_closed_drawer 0% vs 14.5% is within 24-episode variance.
 
 State input verified identical to reference GoogleFractalEnv (diff = 0.0).
 
+### RoboCasa365
+
+| | |
+|---|---|
+| **Checkpoint** | `robocasa/robocasa365_checkpoints`, `gr00t_n1-5/multitask_learning/checkpoint-120000` |
+| **Server config** | [`configs/model_servers/groot/robocasa365.yaml`](../../configs/model_servers/groot/robocasa365.yaml) |
+| **Benchmark config** | [`configs/benchmarks/robocasa365/eval.yaml`](../../configs/benchmarks/robocasa365/eval.yaml) |
+| **Results** | [`data/groot-robocasa365/`](data/groot-robocasa365/) |
+
+50 target tasks × 50 episodes in pretrain kitchens, RoboCasa 1.0.1 horizons. Ours / [leaderboard](https://robocasa.ai/leaderboard.html)
+(re-evaluated with the 1.0.1 horizons): Atomic-Seen 49.3 / 50.7, Composite-Seen 14.8 / 14.8, Composite-Unseen 4.1 / 2.7,
+**overall 23.8 / 23.9**.
+
 ## Configuration Notes
 
 - N1 paper, N1.5, N1.6 differ significantly. All numbers are **N1.6**.
