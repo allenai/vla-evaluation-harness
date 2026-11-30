@@ -185,6 +185,7 @@ class RoboCasaBenchmark(StepBenchmark):
         self._state_frame = state_frame
         self._num_steps_wait = num_steps_wait
         self._episodes_per_scene = episodes_per_scene
+        self._task_scenes: dict[str, list[Any]] = {}
         self._env: Any = None
         self._current_task: str | None = None
         self._lang: str = ""
@@ -240,8 +241,10 @@ class RoboCasaBenchmark(StepBenchmark):
             self._env.rng = np.random.default_rng(self._seed + int(task.get("episode_idx", 0)))
 
         if self._eval_scenes and self._episodes_per_scene:
-            scene = int(task.get("episode_idx", 0)) // self._episodes_per_scene % len(EVAL_LAYOUT_AND_STYLE_IDS)
-            self._env.layout_and_style_ids = [EVAL_LAYOUT_AND_STYLE_IDS[scene]]  # reset draws from this list
+            # the task's own scene list: RoboCasa drops its EXCLUDE_LAYOUTS from the five when building the env
+            scenes = self._task_scenes.setdefault(task_name, list(self._env.layout_and_style_ids))
+            scene = scenes[int(task.get("episode_idx", 0)) // self._episodes_per_scene % len(scenes)]
+            self._env.layout_and_style_ids = [scene]  # reset draws from this list
         obs = self._env.reset()
         for _ in range(self._num_steps_wait):
             obs, _, _, _ = self._env.step(np.zeros(self._env.action_spec[0].shape[0]))

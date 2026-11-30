@@ -61,17 +61,28 @@ from cosmos_policy.experiments.robot import cosmos_utils as cu
 from cosmos_policy.utils.utils import set_seed_everywhere
 set_seed_everywhere(cfg["seed"])
 policy_cfg = SimpleNamespace(**cfg["policy"])
-# cosmos-policy rewrites this pickle when it meets a new instruction: work on a copy, never the checkpoint
+ck = cfg["ckpt"]  # a snapshot directory: the .pt weights beside the statistics and T5 embeddings
+if not os.path.isdir(ck):
+    from huggingface_hub import snapshot_download
+    ck = snapshot_download(ck)  # the standard Hub cache (cosmos' own helper would re-download under $HF_HOME)
+pts = sorted(f for f in os.listdir(ck) if f.endswith(".pt"))
+assert len(pts) == 1, f"{ck} must hold exactly one .pt checkpoint, found {pts}"
+policy_cfg.ckpt_path = os.path.join(ck, pts[0])
+# Read the embeddings from a writable copy (cosmos locks beside the file) and never save new ones: each worker keeps
+# them in memory, so replicas cannot overwrite each other's entries or the checkpoint.
 import fcntl
 t5 = cfg["t5_cache"]
 os.makedirs(os.path.dirname(t5), exist_ok=True)
 with open(t5 + ".init.lock", "w") as lock:  # concurrent servers on one assets cache
     fcntl.flock(lock, fcntl.LOCK_EX)
     if not os.path.exists(t5):
-        shutil.copyfile(cu.resolve_path(cfg["t5_text_embeddings_path"]), t5 + ".tmp"); os.replace(t5 + ".tmp", t5)
+        shutil.copyfile(os.path.join(ck, "robocasa_t5_embeddings.pkl"), t5 + ".tmp"); os.replace(t5 + ".tmp", t5)
 cu.init_t5_text_embeddings_cache(t5)
-stats = cu.load_dataset_stats(cfg["dataset_stats_path"])
+cu.save_t5_text_embeddings_cache = lambda: None
+stats = cu.load_dataset_stats(os.path.join(ck, "robocasa_dataset_statistics.json"))
 model, _ = cu.get_model(policy_cfg)
+from cosmos_policy._src.predict2.inference.get_t5_emb import get_text_embedding
+get_text_embedding("warm up the text encoder")  # loads T5 now; an uncached instruction would load it mid-episode
 import numpy as np
 blank = np.zeros((224, 224, 3), np.uint8)  # warm up the inference path before taking timed queries
 cu.get_action(policy_cfg, model, stats, {"primary_image": blank, "secondary_image": blank, "wrist_image": blank,
@@ -112,15 +123,8 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         **kwargs: Any,
     ) -> None:
         super().__init__(chunk_size=chunk_size, **kwargs)
-        # A Hub id names the repo for every file; a local snapshot directory holds the .pt weights beside the
-        # auxiliary files (get_model resolves the .pt itself only for Hub ids). Absolute: the worker's cwd differs.
-        weights = ckpt_path
-        if os.path.isdir(ckpt_path):
+        if os.path.isdir(ckpt_path):  # absolute: the worker's cwd differs; Hub ids resolve in the worker
             ckpt_path = os.path.abspath(ckpt_path)
-            pts = sorted(f for f in os.listdir(ckpt_path) if f.endswith(".pt"))
-            if len(pts) != 1:
-                raise ValueError(f"{ckpt_path} must hold exactly one .pt checkpoint, found {pts}")
-            weights = os.path.join(ckpt_path, pts[0])
         repo = dirs.ensure_git_clone(f"cosmos-policy-{REV[:12]}", REPO, REV).resolve()  # the worker runs with cwd=repo
         venv = repo / ".venv"  # pinned: an inherited UV_PROJECT_ENVIRONMENT must not redirect the sync
         subprocess.check_call(
@@ -131,13 +135,12 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         worker_cfg = {
             "seed": seed,
             "num_denoising_steps": num_denoising_steps,
-            "t5_text_embeddings_path": f"{ckpt_path}/robocasa_t5_embeddings.pkl",
+            "ckpt": ckpt_path,
             "t5_cache": str((dirs.assets_cache("cosmos-policy-t5") / f"{ckpt_path.replace('/', '--')}.pkl").resolve()),
-            "dataset_stats_path": f"{ckpt_path}/robocasa_dataset_statistics.json",
             "policy": {
                 "suite": "robocasa",
                 "config": config,
-                "ckpt_path": weights,
+                "ckpt_path": "",  # set by the worker from the resolved snapshot
                 "config_file": "cosmos_policy/config/config.py",
                 "use_third_person_image": True,
                 "num_third_person_images": 2,
