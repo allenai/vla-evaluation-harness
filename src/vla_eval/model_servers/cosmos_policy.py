@@ -117,6 +117,22 @@ while True:
 """
 
 
+def _with_deadline(fn: Any, timeout: float) -> tuple[bool, Any]:
+    """``(True, fn())`` (or ``(True, the exception)``) if ``fn`` finishes within ``timeout`` s, else ``(False, None)``."""
+    out: list[Any] = []
+
+    def run() -> None:
+        try:
+            out.append(fn())
+        except BaseException as exc:
+            out.append(exc)
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    thread.join(timeout)
+    return (False, None) if thread.is_alive() else (True, out[0])
+
+
 def _read(stream: IO[bytes]) -> Any:
     head = stream.read(4)
     if len(head) < 4:
@@ -135,10 +151,12 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         seed: int = 195,
         preload_text_encoder: bool = True,
         query_timeout: float = 600.0,
+        startup_timeout: float = 3600.0,
         **kwargs: Any,
     ) -> None:
         super().__init__(chunk_size=chunk_size, **kwargs)
         self.query_timeout = query_timeout
+        self.startup_timeout = startup_timeout
         if os.path.isdir(checkpoint):  # absolute: the worker's cwd differs; Hub ids resolve in the worker
             checkpoint = os.path.abspath(checkpoint)
         repo = dirs.ensure_git_clone(f"cosmos-policy-{REV[:12]}", REPO, REV).resolve()  # the worker runs with cwd=repo
@@ -188,34 +206,37 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
         )
         assert self._worker.stdin is not None and self._worker.stdout is not None
         self._send, self._recv = self._worker.stdin, self._worker.stdout
-        if _read(self._recv) != "ready":
-            raise RuntimeError("cosmos-policy worker failed to start")
+        ok, reply = _with_deadline(lambda: _read(self._recv), self.startup_timeout)
+        if not ok or reply != "ready":
+            self._worker.kill()
+            self._worker.wait()
+            raise RuntimeError(
+                f"cosmos-policy worker did not start ({reply if ok else 'no ready within the deadline'})"
+            )
 
     def _exchange(self, payload: bytes) -> Any:
-        """Send one request and read its reply under one deadline; a stalled worker is replaced (only this query fails)."""
-        result: dict[str, Any] = {}
+        """One request and its reply under one deadline. A stalled or dead worker fails only this query: it is
+        replaced before the next one."""
+        if self._worker.poll() is not None:
+            logger.error("cosmos-policy worker exited (code %s); restarting it", self._worker.returncode)
+            self._start_worker()
 
-        def run() -> None:
-            try:
-                self._send.write(struct.pack("<I", len(payload)) + payload)
-                self._send.flush()
-                result["reply"] = _read(self._recv)
-            except BaseException as exc:  # surfaced on the model thread below
-                result["error"] = exc
+        def io() -> Any:
+            self._send.write(struct.pack("<I", len(payload)) + payload)
+            self._send.flush()
+            return _read(self._recv)
 
-        thread = threading.Thread(target=run, daemon=True)
-        thread.start()
-        thread.join(self.query_timeout)
-        if thread.is_alive():
+        ok, reply = _with_deadline(io, self.query_timeout)
+        if not ok:
             self._worker.kill()  # unblocks the pipe I/O; a late reply must not answer the next request
             self._worker.wait()
-            thread.join()
-            logger.error("cosmos-policy worker stalled for %.0f s; restarting it", self.query_timeout)
-            self._start_worker()
+            logger.error(
+                "cosmos-policy worker stalled for %.0f s; it is restarted before the next query", self.query_timeout
+            )
             raise TimeoutError(f"cosmos-policy worker gave no reply in {self.query_timeout:.0f} s")
-        if "error" in result:
-            raise result["error"]
-        return result["reply"]
+        if isinstance(reply, BaseException):
+            raise reply
+        return reply
 
     def get_observation_params(self) -> dict[str, Any]:
         # Cosmos Policy's RoboCasa evaluation renders at 224 px and steps 10 zero actions before the first query.
@@ -253,8 +274,6 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
             },
             "task": task,
         }
-        if self._worker.poll() is not None:
-            raise RuntimeError("cosmos-policy worker exited; see its stderr above")
         reply = self._exchange(pickle.dumps(request))
         if isinstance(reply, dict):
             raise RuntimeError(f"cosmos-policy get_action failed:\n{reply['error']}")
