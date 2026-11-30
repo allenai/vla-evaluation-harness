@@ -28,7 +28,7 @@ import numpy as np
 
 from vla_eval.benchmarks.base import StepBenchmark, StepResult
 from vla_eval.render import configure_mujoco_render
-from vla_eval.specs import GRIPPER_RAW, IMAGE_RGB, LANGUAGE, POSITION_DELTA, ROTATION_EULER, DimSpec
+from vla_eval.specs import GRIPPER_RAW, IMAGE_RGB, LANGUAGE, POSITION_DELTA, ROTATION_AA, DimSpec
 from vla_eval.types import Action, EpisodeResult, Observation, Task
 
 ACTION_DIM = 7
@@ -321,7 +321,7 @@ class RoboCasaBenchmark(StepBenchmark):
     def get_action_spec(self) -> dict[str, DimSpec]:
         return {
             "position": POSITION_DELTA,
-            "rotation": ROTATION_EULER,
+            "rotation": ROTATION_AA,  # robosuite OSC reads the delta as axis-angle
             "gripper": GRIPPER_RAW,
         }
 

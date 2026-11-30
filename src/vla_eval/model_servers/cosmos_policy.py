@@ -62,10 +62,13 @@ from cosmos_policy.utils.utils import set_seed_everywhere
 set_seed_everywhere(cfg["seed"])
 policy_cfg = SimpleNamespace(**cfg["policy"])
 # cosmos-policy rewrites this pickle when it meets a new instruction: work on a copy, never the checkpoint
+import fcntl
 t5 = cfg["t5_cache"]
-if not os.path.exists(t5):
-    os.makedirs(os.path.dirname(t5), exist_ok=True)
-    shutil.copyfile(cu.resolve_path(cfg["t5_text_embeddings_path"]), t5 + ".tmp"); os.replace(t5 + ".tmp", t5)
+os.makedirs(os.path.dirname(t5), exist_ok=True)
+with open(t5 + ".init.lock", "w") as lock:  # concurrent servers on one assets cache
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    if not os.path.exists(t5):
+        shutil.copyfile(cu.resolve_path(cfg["t5_text_embeddings_path"]), t5 + ".tmp"); os.replace(t5 + ".tmp", t5)
 cu.init_t5_text_embeddings_cache(t5)
 stats = cu.load_dataset_stats(cfg["dataset_stats_path"])
 model, _ = cu.get_model(policy_cfg)
@@ -118,7 +121,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
             if len(pts) != 1:
                 raise ValueError(f"{ckpt_path} must hold exactly one .pt checkpoint, found {pts}")
             weights = os.path.join(ckpt_path, pts[0])
-        repo = dirs.ensure_git_clone(f"cosmos-policy-{REV[:12]}", REPO, REV)
+        repo = dirs.ensure_git_clone(f"cosmos-policy-{REV[:12]}", REPO, REV).resolve()  # the worker runs with cwd=repo
         venv = repo / ".venv"  # pinned: an inherited UV_PROJECT_ENVIRONMENT must not redirect the sync
         subprocess.check_call(
             ["uv", "sync", "--frozen", "--extra", "cu128", "--python", "3.10"],
@@ -129,7 +132,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
             "seed": seed,
             "num_denoising_steps": num_denoising_steps,
             "t5_text_embeddings_path": f"{ckpt_path}/robocasa_t5_embeddings.pkl",
-            "t5_cache": str(dirs.assets_cache("cosmos-policy-t5") / f"{ckpt_path.replace('/', '--')}.pkl"),
+            "t5_cache": str((dirs.assets_cache("cosmos-policy-t5") / f"{ckpt_path.replace('/', '--')}.pkl").resolve()),
             "dataset_stats_path": f"{ckpt_path}/robocasa_dataset_statistics.json",
             "policy": {
                 "suite": "robocasa",

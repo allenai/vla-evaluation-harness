@@ -7,3 +7,7 @@ args:
   num_denoising_steps: 5
   seed: 195
   port: 8000
+smoke:  # vla-eval test: the three RoboCasa cameras, 9-D state, and an instruction in the bundled T5 cache
+  images: {robot0_agentview_left: [224, 224, 3], robot0_agentview_right: [224, 224, 3], robot0_eye_in_hand: [224, 224, 3]}
+  obs: {states: [9]}
+  task_description: close the left drawer
