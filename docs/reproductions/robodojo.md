@@ -20,10 +20,10 @@ Reported column is the paper's 3-seed mean.
 |---|:--:|:--:|---|
 | Generalization | 10.60 / 6.00% | 13.37 / 8.17% | 24 tasks (12 standard + 12 `_random`), 600 ep |
 | Precision | 12.63 / 7.50% | 12.40 / 5.50% | 8 tasks, 400 ep |
-| Long-Horizon | 23.56 / 14.75% | 23.54 / 14.67% | 8 tasks, 343 ep (`play_tic_tac_toe` 36/50) |
+| Long-Horizon | 23.56 / 14.75% | 23.54 / 14.67% | 8 tasks, 343 ep (`fill_egg_holder` 7/50: 101 unstable layouts; `play_tic_tac_toe` 36/50) |
 | Memory | 5.02 / 3.69% | 5.78 / 4.56% | 6 tasks, 297 ep |
 | Open | 2.16 / 2.00% | 1.98 / 1.67% | 8 tasks, 400 ep |
-| **Average** | **10.79 / 6.79%** | **11.41 / 6.91%** | 2,086 of 2,100 ep; 127 unstable layouts skipped |
+| **Average** | **10.79 / 6.79%** | **11.41 / 6.91%** | 2,040 scored ep of 2,100; 127 unstable layouts skipped |
 
 `eval.yaml` with `num_envs` 10 (5 for `_random`), 16 shards on one queue; one seed, so no std. The partial
 Memory-only run below predates the `c3af1ac` bump and the shared-queue fix (#234).

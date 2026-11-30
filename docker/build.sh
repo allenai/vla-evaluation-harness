@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build Docker images locally.
 # Usage:
-#   docker/build.sh                                 # build all (community and gated images skipped)
+#   docker/build.sh                                 # build all (community images and gated ones without --accept-license skipped)
 #   docker/build.sh libero                          # build a single benchmark image
 #   docker/build.sh --tag 0.1.0                     # build all with a specific tag
 #   docker/build.sh behavior1k --accept-license behavior1k
@@ -132,7 +132,8 @@ if [[ -n "$TARGET" ]]; then
 else
   build_image base
   for b in "${BENCHMARKS[@]}"; do
-    [[ " ${COMMUNITY[*]} " == *" $b "* ]] || build_image "$b"
+    # community images build only when named, here or through --accept-license
+    if [[ " ${COMMUNITY[*]} " != *" $b "* ]] || is_license_accepted "$b"; then build_image "$b"; fi
   done
   for b in "${DERIVED_BENCHMARKS[@]}"; do
     build_image "$b"

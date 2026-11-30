@@ -15,5 +15,5 @@ Each perturbed variant is a task, run once (upstream: `num_trials_per_task: 1`).
 
 | File | Description | Variants | Episodes/variant |
 |------|-------------|:-----:|:-------------:|
-| `spatial.yaml` | LIBERO+ Spatial suite | 2,293 | 1 |
+| `spatial.yaml` | LIBERO+ Spatial suite | 2,402 | 1 |
 | `all.yaml` | LIBERO+ all suites | 10,030 | 1 |

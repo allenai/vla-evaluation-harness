@@ -12,7 +12,7 @@ Tiers set what each release maintains:
 
 🔒 Licence-gated (NVIDIA Isaac Sim EULA): build locally with `--accept-license <name>`; never published.
 
-**Reproduction status:** ✅ within the 95% CI · 🟡 outside the CI but ≤5 pp · 🔧 in progress, or >5 pp with a known
+**Reproduction status:** ✅ within the 95% CI · ↑ above it (the reported score is not reached from below) · 🟡 outside the CI but ≤5 pp · 🔧 in progress, or >5 pp with a known
 cause. CI is binomial at p = 0.95 (±1.9 pp at 500 episodes). Ours / reported; the reported score links to its
 checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions/](reproductions/README.md).
 
@@ -37,7 +37,7 @@ checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions
 | C | [MIKASA-Robo](../configs/benchmarks/mikasa/) | Memory-dependent tabletop manipulation | SAPIEN 3 | [2502.10550](https://arxiv.org/abs/2502.10550) | `mikasa-robo` | |
 | C | [ManiSkill2](../configs/benchmarks/maniskill2/) | Generalizable manipulation skills | SAPIEN 2 | [2302.04659](https://arxiv.org/abs/2302.04659) | `maniskill2` | |
 | C | [DuoBench](../configs/benchmarks/duobench/) | Bimanual coordination on a Franka FR3 Duo, 11 tasks | MuJoCo | [2606.11901](https://arxiv.org/abs/2606.11901) | `duobench` | |
-| C | [Kinetix](#kinetix) | 2D physics control, the 12 levels of the RTC paper | JAX | [2410.23208](https://arxiv.org/abs/2410.23208) | `kinetix` | ✅ |
+| C | [Kinetix](#kinetix) | 2D physics control, the 12 levels of the RTC paper | JAX | [2410.23208](https://arxiv.org/abs/2410.23208) | `kinetix` | ↑ |
 | C | [LADDER](../configs/benchmarks/ladder/) | Long horizon at fixed scenes, 1 to 10 subgoals, 3 suites | SAPIEN 3, Genesis, Isaac Lab | [2610.18053](https://arxiv.org/abs/2610.18053) | `ladder-simpler`, `ladder-robot-arena`, `ladder-robolab` 🔒 | |
 | C | [BEHAVIOR-1K](../configs/benchmarks/behavior1k/) | Household activities, BEHAVIOR Challenge 2026 protocol | OmniGibson (Isaac Sim) | [2403.09227](https://arxiv.org/abs/2403.09227) | `behavior1k` 🔒 | |
 | C | [OCBench](../configs/benchmarks/ocbench/) | 28 MuJoCo Warp tasks stepped as one vector of worlds | MuJoCo Warp | [2610.07056](https://arxiv.org/abs/2610.07056) | none (`pip install ocbench`) | |
@@ -60,7 +60,7 @@ suite is named; single-suite scores are not comparable with them.
 | GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | **94.9%** / [97.0%](https://huggingface.co/0xAnkitSingh/GR00T-N1.6-LIBERO) ² | 🟡 | [groot.md](reproductions/groot.md) |
 | starVLA Qwen3-OFT | [starVLA/starVLA](https://github.com/starVLA/starVLA) | Spatial **96.8%** / [97.8%](https://huggingface.co/StarVLA/Qwen3-VL-OFT-LIBERO-4in1) ³ | ✅ | [starvla.md](reproductions/starvla.md) |
 | π₀.₅ (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Object **100%** / [99.0%](https://huggingface.co/lerobot/pi05_libero_finetuned) ⁴ | ✅ | [lerobot.md](reproductions/lerobot.md) |
-| GR00T N1.7 (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Object **99.0%** / [81%](https://huggingface.co/nvidia/gr00t17-lerobot-libero_object-640) ⁴ | ✅ | [lerobot.md](reproductions/lerobot.md) |
+| GR00T N1.7 (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Object **99.0%** / [81%](https://huggingface.co/nvidia/gr00t17-lerobot-libero_object-640) ⁴ | ↑ | [lerobot.md](reproductions/lerobot.md) |
 | MolmoAct2 (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Goal **97.0%** / [98.0%](https://huggingface.co/allenai/MolmoAct2-LIBERO) ⁴ | ✅ | [lerobot.md](reproductions/lerobot.md) |
 | VLA-JEPA (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Long **96.0%** / [93.0%](https://huggingface.co/lerobot/VLA-JEPA-LIBERO) ⁴ | ✅ | [lerobot.md](reproductions/lerobot.md) |
 | SmolVLA (LeRobot) | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Spatial **85.4%** / – ⁵ | | [lerobot.md](reproductions/lerobot.md) |
@@ -140,8 +140,9 @@ limits we get 78.2% (at `c3ddfa8`), and neither horizon matches the paper task b
 |---|---|---|:--:|---|
 | π₀.₅ | [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) | Score **10.79**, SR **6.79%** / [11.41, 6.91%](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo) ¹ | ✅ | [robodojo.md](reproductions/robodojo.md) |
 
-¹ Mean of the 5 dimension means, seed 0 against the paper's 3-seed mean; all 42 tasks, 2,086 of 2,100 episodes
-(`play_tic_tac_toe` 36 of 50), unstable layouts skipped as upstream.
+¹ Mean of the 5 dimension means, seed 0 against the paper's 3-seed mean; all 42 tasks, 2,040 scored episodes of the
+protocol's 2,100, and 127 unstable layouts skipped as upstream (`fill_egg_holder` ran out of stable layouts after 7;
+`play_tic_tac_toe` stopped at 36 of 50).
 
 ## 2-tier
 
@@ -204,7 +205,7 @@ aggregation (VA).
 
 | Model | Codebase | Ours / reported | Status | Details |
 |---|---|---|:--:|---|
-| RTC | [Physical-Intelligence/real-time-chunking-kinetix](https://github.com/Physical-Intelligence/real-time-chunking-kinetix) | **88.6%** / 84.3% (Fig. 5) ¹ | ✅ | [rtc.md](reproductions/rtc.md) |
+| RTC | [Physical-Intelligence/real-time-chunking-kinetix](https://github.com/Physical-Intelligence/real-time-chunking-kinetix) | **88.6%** / 84.3% (Fig. 5) ¹ | ↑ | [rtc.md](reproductions/rtc.md) |
 
 ¹ d = 2, s = 2, live at 10 Hz, 12 levels × 2048 rollouts; sync 88.2%. Kinetix v3 reads success differently from the
 paper's Kinetix; the official script read the same way (f32 physics) gives 88.7% (84.7% with the paper's metric).
