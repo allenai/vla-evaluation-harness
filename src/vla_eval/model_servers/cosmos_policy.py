@@ -80,7 +80,8 @@ with open(t5 + ".init.lock", "w") as lock:  # concurrent servers on one assets c
     fcntl.flock(lock, fcntl.LOCK_EX)
     if not os.path.exists(t5):
         shutil.copyfile(src, t5 + ".tmp"); os.replace(t5 + ".tmp", t5)
-cu.init_t5_text_embeddings_cache(t5)
+    cu.init_t5_text_embeddings_cache(t5)  # under our lock: cosmos' own lock gives up after 30 s with an empty cache
+assert "close the left drawer" in cu.t5_text_embeddings_cache, f"bundled T5 embeddings did not load from {t5}"
 cu.save_t5_text_embeddings_cache = lambda: None
 bundled = set(cu.t5_text_embeddings_cache)
 from collections import OrderedDict
@@ -115,6 +116,14 @@ while True:
         if k not in bundled:
             cu.t5_text_embeddings_cache.pop(k, None)  # bounds GPU memory; re-encoded if it comes back
 """
+
+
+def _die_with_parent() -> None:
+    """Child side of Popen: SIGKILL the worker when the server dies, so it cannot keep the GPU (Linux)."""
+    import ctypes
+    import signal
+
+    ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGKILL)  # PR_SET_PDEATHSIG
 
 
 def _with_deadline(fn: Any, timeout: float) -> tuple[bool, Any]:
@@ -203,6 +212,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
             stdout=subprocess.PIPE,
             stderr=sys.stderr,
             env={**os.environ, "PYTHONPATH": str(self._repo)},
+            preexec_fn=_die_with_parent,
         )
         assert self._worker.stdin is not None and self._worker.stdout is not None
         self._send, self._recv = self._worker.stdin, self._worker.stdout
