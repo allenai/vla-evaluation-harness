@@ -50,7 +50,7 @@ CAMERAS = ("robot0_agentview_left", "robot0_agentview_right", "robot0_eye_in_han
 # Runs under cosmos-policy's interpreter with the checkout as cwd: reads one length-prefixed pickled
 # request per query from stdin, answers on the original stdout (cosmos-policy prints go to stderr).
 WORKER = r"""
-import json, os, pickle, struct, sys, traceback
+import json, os, pickle, shutil, struct, sys, traceback
 from types import SimpleNamespace
 out = os.fdopen(os.dup(1), "wb"); os.dup2(2, 1)
 def send(x):
@@ -61,9 +61,19 @@ from cosmos_policy.experiments.robot import cosmos_utils as cu
 from cosmos_policy.utils.utils import set_seed_everywhere
 set_seed_everywhere(cfg["seed"])
 policy_cfg = SimpleNamespace(**cfg["policy"])
-cu.init_t5_text_embeddings_cache(cfg["t5_text_embeddings_path"])
+# cosmos-policy rewrites this pickle when it meets a new instruction: work on a copy, never the checkpoint
+t5 = cfg["t5_cache"]
+if not os.path.exists(t5):
+    os.makedirs(os.path.dirname(t5), exist_ok=True)
+    shutil.copyfile(cu.resolve_path(cfg["t5_text_embeddings_path"]), t5 + ".tmp"); os.replace(t5 + ".tmp", t5)
+cu.init_t5_text_embeddings_cache(t5)
 stats = cu.load_dataset_stats(cfg["dataset_stats_path"])
 model, _ = cu.get_model(policy_cfg)
+import numpy as np
+blank = np.zeros((224, 224, 3), np.uint8)  # warm up the inference path before taking timed queries
+cu.get_action(policy_cfg, model, stats, {"primary_image": blank, "secondary_image": blank, "wrist_image": blank,
+              "proprio": np.zeros(9)}, next(iter(cu.t5_text_embeddings_cache)), seed=cfg["seed"],
+              num_denoising_steps_action=cfg["num_denoising_steps"], generate_future_state_and_value_in_parallel=False)
 send("ready")
 while True:
     head = sys.stdin.buffer.read(4)
@@ -109,11 +119,17 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
                 raise ValueError(f"{ckpt_path} must hold exactly one .pt checkpoint, found {pts}")
             weights = os.path.join(ckpt_path, pts[0])
         repo = dirs.ensure_git_clone(f"cosmos-policy-{REV[:12]}", REPO, REV)
-        subprocess.check_call(["uv", "sync", "--frozen", "--extra", "cu128", "--python", "3.10"], cwd=repo)
+        venv = repo / ".venv"  # pinned: an inherited UV_PROJECT_ENVIRONMENT must not redirect the sync
+        subprocess.check_call(
+            ["uv", "sync", "--frozen", "--extra", "cu128", "--python", "3.10"],
+            cwd=repo,
+            env={**os.environ, "UV_PROJECT_ENVIRONMENT": str(venv)},
+        )
         worker_cfg = {
             "seed": seed,
             "num_denoising_steps": num_denoising_steps,
             "t5_text_embeddings_path": f"{ckpt_path}/robocasa_t5_embeddings.pkl",
+            "t5_cache": str(dirs.assets_cache("cosmos-policy-t5") / f"{ckpt_path.replace('/', '--')}.pkl"),
             "dataset_stats_path": f"{ckpt_path}/robocasa_dataset_statistics.json",
             "policy": {
                 "suite": "robocasa",
@@ -134,7 +150,7 @@ class CosmosPolicyRoboCasaModelServer(PredictModelServer):
             },
         }
         self._worker = subprocess.Popen(
-            [str(repo / ".venv" / "bin" / "python"), "-u", "-c", WORKER, json.dumps(worker_cfg)],
+            [str(venv / "bin" / "python"), "-u", "-c", WORKER, json.dumps(worker_cfg)],
             cwd=repo,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
