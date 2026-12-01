@@ -15,10 +15,11 @@
     </header>
     <main>
       <div class="intro">
-        <h1>Which score can you trust?</h1>
+        <h1>Reported scores per model</h1>
         <p>
-          A score in one paper is a claim. A score that many papers print, or that others measured again, is
-          evidence. Each row pools what trusted papers report for one model.
+          Papers often report different scores for the same model on the same benchmark. Each row collects the
+          scores reported for one model across papers: the median, the most frequently reported value, and the
+          number of papers reporting a different one.
         </p>
       </div>
       <div class="controls">
@@ -28,7 +29,7 @@
             <option value="2">2+ papers</option>
             <option value="3">3+ papers</option>
             <option value="5">5+ papers</option>
-            <option value="1">any (incl. single claims)</option>
+            <option value="1">1+ papers</option>
           </select></label>
         <label>Find a model<input id="search" type="search" placeholder="e.g. OpenVLA" autocomplete="off" /></label>
       </div>
@@ -39,10 +40,10 @@
             <tr>
               <th scope="col">Model</th>
               <th scope="col" class="num"><button data-sort="median" title="Median over papers">Median</button></th>
-              <th scope="col" class="num"><button data-sort="papers" title="Papers that print a score for this model">Papers</button></th>
-              <th scope="col" title="The most printed value, matched to 0.1 (0.01 on a 0-5 scale): usually one measurement copied from paper to paper">Same value</th>
-              <th scope="col" title="Papers that print a different value: re-runs or other setups">Other values</th>
-              <th scope="col" class="num" title="Value in the model's own paper">Own paper</th>
+              <th scope="col" class="num"><button data-sort="papers" title="Number of included papers reporting a score for this model">Papers</button></th>
+              <th scope="col" title="Most frequently reported value and the number of papers reporting it, matched to 0.1 (0.01 on a 0-5 scale)">Most reported</th>
+              <th scope="col" title="Number of papers reporting a different value, and the range of those values">Other values</th>
+              <th scope="col" class="num" title="Value reported in the paper that introduced the model, when identified">Own paper</th>
               <th scope="col" class="strip-head">Every report</th>
             </tr>
           </thead>
@@ -52,10 +53,10 @@
       <p id="error" role="alert" hidden></p>
       <footer>
         <p>
-          <strong>Trusted</strong>: peer-reviewed, or cited twice a month since arXiv.
-          <strong>Counted</strong>: headline results under the standard protocol, once per paper.
-          Read from the papers' tables, not re-run. Single-paper claims:
-          <a href="https://paperswithcode.co/task/robotics">Papers with Code</a>. <span id="updated"></span>
+          <strong>Included papers</strong>: peer-reviewed venue, or at least 2 citations per month since arXiv
+          posting (Semantic Scholar). <strong>Included rows</strong>: main results under the benchmark's standard
+          protocol; one value per paper and model (the highest if several). Scores are extracted automatically
+          from the papers' tables and may contain errors; none are re-run here. <span id="updated"></span>
         </p>
       </footer>
     </main>

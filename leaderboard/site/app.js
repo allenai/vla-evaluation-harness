@@ -104,7 +104,7 @@ async function main() {
   fillMetrics(params.get("m"));
   if (params.get("n")) $("min-papers").value = params.get("n");
   $("search").value = params.get("q") || "";
-  $("updated").textContent = `${data.papers_read} of ${data.papers_trusted} trusted papers read; ${data.generated}.`;
+  $("updated").textContent = `${data.papers_read} of ${data.papers_trusted} eligible papers processed; ${data.generated}.`;
   $("benchmark").addEventListener("change", () => { fillMetrics(); render(); });
   for (const id of ["metric", "min-papers"]) $(id).addEventListener("change", render);
   $("search").addEventListener("input", render);

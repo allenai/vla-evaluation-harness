@@ -2,20 +2,19 @@
 
 **Site: https://allenai.github.io/vla-evaluation-harness/leaderboard/**
 
-A single paper's score is a claim nobody can check from the outside. This board shows, for each model and
-benchmark, every score that trusted papers print for it: the value most of them agree on (usually one
-measurement copied from paper to paper), how many papers measured something else, and the model's own paper.
-It does not rank single-paper claims; [Papers with Code](https://paperswithcode.co/task/robotics) does that.
+Papers often report different scores for the same model on the same benchmark. For each model and
+benchmark, this board collects the scores reported across papers and shows the median, the most frequently
+reported value, the number of papers reporting a different one, and the value in the model's own paper.
 
-Scores come from the papers' tables. vla-eval did not re-run them; its own runs are in
-[docs/benchmarks.md](../docs/benchmarks.md).
+Scores are extracted automatically from the papers' tables and may contain errors. vla-eval did not re-run
+them; its own runs are in [docs/benchmarks.md](../docs/benchmarks.md).
 
 ## Pipeline
 
 | Step | Script | Model? |
 |---|---|---|
 | Papers citing each benchmark, with venue and citation count (Semantic Scholar) | `scripts/papers.py` → `data/papers.json` | no |
-| Trust gate: peer-reviewed venue, or ≥ 2 citations a month since arXiv | `papers.trusted` | no |
+| Inclusion: peer-reviewed venue, or ≥ 2 citations a month since arXiv | `papers.trusted` | no |
 | arXiv HTML → tables as cell grids | `scripts/tables.py` | no |
 | Which cells hold which method's scores | `scripts/extract.py` → `data/observations.jsonl` | **one call per paper** |
 | Read the numbers from those cells and check them | `extract.verify` | no |
@@ -31,7 +30,7 @@ A row counts when it is a method's headline result under the benchmark's standar
 ```bash
 cd leaderboard/scripts
 uv run papers.py          # refresh the paper list and citation counts
-uv run extract.py         # extract trusted papers not yet in observations.jsonl (needs the codex CLI)
+uv run extract.py         # extract eligible papers not yet in observations.jsonl (needs the codex CLI)
 uv run build.py           # build ../_site; open ../_site/index.html through a local server
 ```
 
