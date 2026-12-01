@@ -27,6 +27,7 @@ from pathlib import Path
 
 import yaml
 
+from aggregate import score_keys
 from papers import PAPERS, trusted
 from tables import Table, fetch, number, paper_text, parse
 
@@ -181,9 +182,9 @@ def verify(record: dict, table: Table, meta: dict) -> tuple[dict | None, str]:
     lo, hi = meta["metric"]["range"]
     label_row, label_col = record["method_cell"]
     values = {}
-    pointers = record["scores"] + (
-        [{"key": "overall", "cell": record["overall_cell"]}] if record["overall_cell"] else []
-    )
+    pointers = [item for item in record["scores"] if item["key"] in score_keys(meta)]  # drop keys we do not track
+    if record["overall_cell"]:
+        pointers.append({"key": "overall", "cell": record["overall_cell"]})
     for item in pointers:
         text = cell(item["cell"])
         value = number(text) if text else None

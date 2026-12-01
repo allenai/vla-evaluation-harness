@@ -13,6 +13,7 @@ uv run aggregate.py            # data/observations.jsonl -> data/distributions.j
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import re
 import statistics
@@ -21,6 +22,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import yaml
+
+from papers import trusted
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -51,17 +54,30 @@ def load_models(path: Path) -> tuple[dict[str, str], dict[str, dict]]:
 
 
 def percent_scale(observations: list[dict], metas: dict) -> None:
-    """Rescale tables that print success rates as fractions (0.765) to percent, in place."""
+    """Rescale tables that print success rates as fractions (0.765) to percent, in place.
+
+    Sub-scores are always rates; the overall is one only when the benchmark's metric tops out at 100.
+    """
     by_table = defaultdict(list)
     for o in observations:
         by_table[o["table"], o["benchmark"]].append(o)
     for (_, benchmark), group in by_table.items():
-        numbers = [v for o in group for v in [*o["scores"].values(), o["overall"], o["mean"]] if v is not None]
-        if metas[benchmark]["metric"]["range"][1] != 100 or len(numbers) < 3 or max(numbers) > 1:
-            continue
+        rates = [v for o in group for v in o["scores"].values()]
+        totals = [v for o in group for v in (o["overall"], o["mean"]) if v is not None]
+        overall_is_rate = metas[benchmark]["metric"]["range"][1] == 100
+        if overall_is_rate:
+            rates, totals = rates + totals, rates + totals
         for o in group:
-            o["scores"] = {k: v * 100 for k, v in o["scores"].items()}
-            o["overall"], o["mean"] = (None if v is None else v * 100 for v in (o["overall"], o["mean"]))
+            if len(rates) >= 3 and max(rates) <= 1:
+                o["scores"] = {k: v * 100 for k, v in o["scores"].items()}
+            if overall_is_rate and len(totals) >= 3 and max(totals) <= 1:
+                o["overall"], o["mean"] = (None if v is None else v * 100 for v in (o["overall"], o["mean"]))
+
+
+def score_keys(meta: dict) -> set[str]:
+    aggregation = meta.get("aggregation")
+    declared = [*(meta.get("suites") or []), *(meta.get("tasks") or [])]
+    return {*declared, *(aggregation.get("keys") or [] if isinstance(aggregation, dict) else [])}
 
 
 def overall(observation: dict, meta: dict) -> float | None:
@@ -71,19 +87,23 @@ def overall(observation: dict, meta: dict) -> float | None:
     return None if meta.get("aggregation") == "forbidden" else observation["overall"]
 
 
-def summarise(reports: dict[str, float], own_paper: str | None) -> dict:
-    """reports: paper -> score. `common` is the value most papers print, usually copied from one source."""
-    scores = sorted(reports.values())
-    common, count = Counter(round(s, 1) for s in scores).most_common(1)[0]
+def summarise(reports: dict[str, float], own_paper: str | None, digits: int) -> dict:
+    """reports: paper -> score. `common` is the value most papers print, usually copied from one source.
+
+    Scores are compared at the precision papers print them (`digits`), which is also what the site shows.
+    """
+    printed = {paper: round(score, digits) for paper, score in sorted(reports.items())}
+    scores = sorted(printed.values())
+    common, count = Counter(scores).most_common(1)[0]
     return {
         "median": round(statistics.median(scores), 2),
-        "min": round(scores[0], 2),
-        "max": round(scores[-1], 2),
+        "min": scores[0],
+        "max": scores[-1],
         "papers": len(scores),
         "common": common,
         "common_papers": count,
-        "first_party": round(reports[own_paper], 2) if own_paper in reports else None,
-        "reports": {paper: round(score, 2) for paper, score in sorted(reports.items())},
+        "first_party": printed.get(own_paper) if own_paper else None,
+        "reports": printed,
     }
 
 
@@ -105,17 +125,18 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
         for o in result["observations"]:
             stats["observations"] += 1
             name = normalize(o["label"])
-            if o["variant"] or o["deviation"] or not name:
-                stats["skipped (variant, other protocol or unnamed)"] += 1
-                continue
             model = names.get(name, name)
             if model == name and o["own_method"] and result["paper"] in sole_model:
-                model = sole_model[result["paper"]]  # the paper's own headline row, under a label we do not know
+                model = sole_model[result["paper"]]  # the paper's own headline row: "Ours" or a label we do not know
+            if o["variant"] or o["deviation"] or not model:
+                stats["skipped (variant, other protocol or unnamed)"] += 1
+                continue
             labels[model][re.sub(r"\s*[\[(].*$", "", o["label"]).strip() or o["label"]] += 1
             if o["own_method"]:
                 claimed[model].add(result["paper"])
-            metrics = dict(o["scores"])
-            if (score := overall(o, metas[o["benchmark"]])) is not None:
+            meta = metas[o["benchmark"]]
+            metrics = {key: score for key, score in o["scores"].items() if key in score_keys(meta)}
+            if (score := overall(o, meta)) is not None:
                 metrics["overall"] = score
             for metric, score in metrics.items():
                 cells[model, o["benchmark"], metric][result["paper"]].append(score)
@@ -133,8 +154,17 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             },
         )
         # a paper listing the model under several settings counts once, at its best row
-        entry["metrics"][metric] = summarise({paper: max(scores) for paper, scores in by_paper.items()}, own)
+        digits = 2 if metric == "overall" and metas[benchmark]["metric"]["range"][1] <= 10 else 1
+        best = {paper: max(scores) for paper, scores in by_paper.items()}
+        entry["metrics"][metric] = summarise(best, own, digits)
     return out, stats
+
+
+def trusted_results(observations: Path, papers: Path) -> list[dict]:
+    """Committed extractions whose paper still passes the trust gate on today's citation data."""
+    listed, today = json.loads(papers.read_text()), datetime.date.today()
+    results = [json.loads(line) for line in observations.read_text().splitlines()]
+    return [r for r in results if r["paper"] in listed and trusted(r["paper"], listed[r["paper"]], today)]
 
 
 def main() -> None:
@@ -142,7 +172,7 @@ def main() -> None:
     parser.add_argument("--observations", type=Path, default=DATA / "observations.jsonl")
     parser.add_argument("-o", "--output", type=Path, default=DATA / "distributions.json")
     args = parser.parse_args()
-    results = [json.loads(line) for line in args.observations.read_text().splitlines()]
+    results = trusted_results(args.observations, DATA / "papers.json")
     distributions, stats = aggregate(results, *load_models(ROOT / "models.json"))
     args.output.write_text(json.dumps(distributions, ensure_ascii=False, separators=(",", ":")))
     print(dict(stats))

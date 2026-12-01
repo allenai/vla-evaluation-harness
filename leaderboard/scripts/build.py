@@ -20,11 +20,11 @@ from pathlib import Path
 
 import yaml
 
-from aggregate import DATA, ROOT, aggregate, load_models
+from aggregate import DATA, ROOT, aggregate, load_models, trusted_results
 
 
 def build(output: Path) -> dict:
-    results = [json.loads(line) for line in (DATA / "observations.jsonl").read_text().splitlines()]
+    results = trusted_results(DATA / "observations.jsonl", DATA / "papers.json")
     distributions, _ = aggregate(results, *load_models(ROOT / "models.json"))
     papers = json.loads((DATA / "papers.json").read_text())
     used = {

@@ -35,7 +35,7 @@ function strip(summary, domain) {
     const slot = Math.round(x(value) / 3), height = piles.get(slot) || 0;
     piles.set(slot, height + 1);
     if (height > 5) continue;
-    const same = Math.abs(value - summary.common) < 0.051;
+    const same = summary.common_papers > 1 && value === summary.common;
     dots += `<circle class="${same ? "same" : ""}" cx="${x(value).toFixed(1)}" cy="${17 - height * 3}" r="2.4"/>`;
   }
   const m = x(summary.median).toFixed(1);
@@ -50,9 +50,12 @@ function render() {
   const domain = list.length ? [lo - (hi - lo) * 0.03, hi + (hi - lo) * 0.03 + 1e-9] : [0, 1];
   document.querySelector(".strip-head").textContent = list.length ? `Every report (${fmt(lo)} to ${fmt(hi)})` : "Every report";
   $("rows").innerHTML = list.map(({ key, model, summary }) => {
-    const others = summary.papers - summary.common_papers;
-    const same = summary.common_papers > 1 ? `<span class="same">${fmt(summary.common)} × ${summary.common_papers}</span>` : `<span class="none">–</span>`;
-    const other = others && summary.papers > 1 ? `<span class="other">${others} (${fmt(summary.min)}–${fmt(summary.max)})</span>` : `<span class="none">–</span>`;
+    // "same" needs at least two papers printing one value; everything else is an "other" report
+    const shared = summary.common_papers > 1;
+    const rest = Object.values(summary.reports).filter((value) => !shared || value !== summary.common);
+    const span = rest.length ? (Math.min(...rest) === Math.max(...rest) ? fmt(rest[0]) : `${fmt(Math.min(...rest))}–${fmt(Math.max(...rest))}`) : "";
+    const same = shared ? `<span class="same">${fmt(summary.common)} × ${summary.common_papers}</span>` : `<span class="none">–</span>`;
+    const other = rest.length && summary.papers > 1 ? `<span class="other">${rest.length} (${span})</span>` : `<span class="none">–</span>`;
     return `<tr data-key="${esc(key)}" tabindex="0"><td class="model">${esc(model.name)}</td><td class="num median">${fmt(summary.median)}</td><td class="num">${summary.papers}</td><td>${same}</td><td>${other}</td><td class="num">${fmt(summary.first_party)}</td><td class="strip-cell">${strip(summary, domain)}</td></tr>`;
   }).join("");
   const reports = list.reduce((n, row) => n + row.summary.papers, 0);
@@ -78,7 +81,7 @@ function detail(key) {
   const body = Object.entries(summary.reports).sort((a, b) => b[1] - a[1]).map(([id, value]) => {
     const paper = data.papers[id] || {};
     const tags = (id === model.paper ? `<span class="tag">own paper</span>` : "") + (paper.venue && !/arxiv/i.test(paper.venue) ? `<span class="tag">${esc(paper.venue)}</span>` : "");
-    const cls = Math.abs(value - summary.common) < 0.051 && summary.common_papers > 1 ? "same" : "other";
+    const cls = summary.common_papers > 1 && value === summary.common ? "same" : "other";
     return `<tr><td class="num ${cls}">${fmt(value)}</td><td><a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">${esc(paper.title || id)}</a>${tags}</td><td>${esc((paper.date || "").slice(0, 7))}</td></tr>`;
   }).join("");
   $("detail-body").innerHTML = `<p>${summary.papers} papers; median ${fmt(summary.median)}.</p><table><tbody>${body}</tbody></table>`;

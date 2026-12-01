@@ -188,9 +188,12 @@ def paper_text(html: str) -> str:
     return "\n\n".join(block for block in blocks if block.strip())
 
 
+_NUMBER = re.compile(r"([−-]?\d+(?:\.\d+)?)\s*%?\s*(?:[±(\[†‡*↑↓+].*)?")
+
+
 def number(cell: str) -> float | None:
-    """The leading value of a score cell: '95.2 ± 0.4' -> 95.2, '97.1%' -> 97.1."""
-    match = re.match(r"^[^\d\-−.]{0,3}([−-]?\d+(?:\.\d+)?)", cell.replace(",", ""))
+    """The value of a score cell: '95.2 ± 0.4' -> 95.2, '97.1%' -> 97.1; None for labels such as 'RT-1'."""
+    match = _NUMBER.fullmatch(cell.replace(",", "").strip())
     return float(match.group(1).replace("−", "-")) if match else None
 
 

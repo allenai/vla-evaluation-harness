@@ -33,6 +33,7 @@ HTML = """
 
 LIBERO = {
     "metric": {"range": [0, 100]},
+    "suites": ["libero_spatial", "libero_object", "libero_goal"],
     "aggregation": {"keys": ["libero_spatial", "libero_object"]},
 }
 
@@ -78,11 +79,18 @@ def test_verify_rejects_bad_pointers():
         (_record(scores=[{"key": "libero_spatial", "cell": [0, 1]}], overall_cell=None), "not a number"),
         (_record(scores=[{"key": "libero_spatial", "cell": [9, 9]}], overall_cell=None), "not a number"),
         (_record(method_cell=[0, 0], overall_cell=None), "row or column"),
-        # the two cells average to the printed overall, so they are the aggregation parts under wrong keys
-        (_record(scores=[{"key": "a", "cell": [1, 1]}, {"key": "b", "cell": [1, 2]}]), "not the aggregation keys"),
+        (_record(scores=[{"key": "libero_spatial", "cell": [1, 0]}], overall_cell=None), "not a number"),
+        (_record(scores=[{"key": "libero_spatlal", "cell": [1, 1]}], overall_cell=None), "no scores"),
     ]:
         observation, reason = extract.verify(record, table, LIBERO)
         assert observation is None and expected in reason, reason
+
+
+def test_number_accepts_score_cells_only():
+    for cell, value in [("95.2", 95.2), ("97.1%", 97.1), ("95.2 ± 0.4", 95.2), ("88.0 (1.2)", 88.0), ("−3", -3.0)]:
+        assert tables.number(cell) == value
+    for cell in ["RT-1", "GR1", "[7]", "23/25", "", "–"]:
+        assert tables.number(cell) is None
 
 
 def test_normalize_strips_citations_and_tags():
@@ -106,9 +114,18 @@ def test_aggregate_counts_each_paper_once_and_separates_copies():
     models = {"wu2023gr1": {"name": "GR-1", "paper": "2401.00001", "names": ["gr1"]}}
     distributions, _ = aggregate.aggregate(results, {"gr1": "wu2023gr1"}, models)
     summary = distributions["calvin"]["wu2023gr1"]["metrics"]["overall"]
-    assert summary["papers"] == 3 and summary["reports"]["2402.00002"] == 3.06
-    assert (summary["common"], summary["common_papers"]) == (3.1, 2)
+    assert summary["reports"] == {"2401.00001": 3.06, "2402.00002": 3.06, "2403.00003": 3.3}
+    assert (summary["common"], summary["common_papers"]) == (3.06, 2)  # 3.3 is not folded into the copies
     assert summary["median"] == 3.06 and summary["first_party"] == 3.06
+
+
+def test_aggregate_resolves_ours_and_fraction_rates():
+    rates = {"1_task": 0.9, "2_tasks": 0.8, "3_tasks": 0.7}
+    results = [{"paper": "2401.00001", "observations": [_observation("Ours", 3.06, own_method=True, scores=rates)]}]
+    models = {"wu2023gr1": {"name": "GR-1", "paper": "2401.00001", "names": ["gr1"]}}
+    metrics = aggregate.aggregate(results, {"gr1": "wu2023gr1"}, models)[0]["calvin"]["wu2023gr1"]["metrics"]
+    assert metrics["overall"]["first_party"] == 3.06  # average length is not a rate and stays as printed
+    assert metrics["1_task"]["reports"] == {"2401.00001": 90.0}
 
 
 def test_trust_gate():
