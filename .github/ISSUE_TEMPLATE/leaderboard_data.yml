@@ -1,5 +1,5 @@
 name: Leaderboard Data
-description: Add missing scores, correct errors, or report protocol differences
+description: Report a wrong or missing score, a model listed twice, or a protocol problem
 labels: ["leaderboard"]
 body:
   - type: markdown
@@ -10,6 +10,6 @@ body:
     id: description
     attributes:
       label: Description
-      description: Describe the missing/incorrect scores, include source paper links and table references. Screenshots are welcome.
+      description: Name the benchmark, the model and the paper (arXiv link and table). Scores are read from papers automatically, so say what the page shows and what the paper says.
     validations:
       required: true
