@@ -43,6 +43,8 @@ HINTS = {
     "calvin": "N_tasks is the success rate of completing N tasks in a row (columns 1..5); "
     "the overall score is 'Avg. Len.' (0-5).",
     "simpler_env": "there is no overall score; never set overall_cell.",
+    "libero_pro": "keys are <suite>_<perturbation>: suite is goal, spatial, long or object; perturbation is "
+    "ori, obj, pos, sem, task or env. 'Position swap on LIBERO-Goal' is goal_pos.",
 }
 
 _CELL = {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}
@@ -98,9 +100,10 @@ and ablation tables as well as main tables.
 - own_method: true if the method is this paper's proposal or built on it; false for baselines from other work.
 - variant: true if the row is an ablation, hyperparameter sweep or component study rather than a method's
   headline result. A named baseline or the paper's final model is not a variant.
-- deviation: "" unless the paper explicitly says this row departs from the benchmark's standard protocol
-  (other split, fewer demonstrations, extra perturbation, different metric ...); then say how in at most
-  12 words. Do not guess: a protocol the paper does not describe is "".
+- deviation: "" unless the paper explicitly says the reported cells were measured differently from the
+  benchmark's standard protocol (other split, fewer demonstrations, extra perturbation, different metric ...);
+  then say how in at most 12 words. Do not guess: a protocol the paper does not describe is "".
+  Reporting only some suites, tasks or perturbations is not a deviation: point at the cells that are there.
 - scores: one entry per reported sub-score, keyed with that benchmark's score keys, each with its [row, col].
   Skip empty or "-" cells.
 - overall_cell: [row, col] of the benchmark's overall score as defined in benchmarks.md, or null.
@@ -181,7 +184,7 @@ def verify(record: dict, table: Table, meta: dict) -> tuple[dict | None, str]:
         return None, "method cell is empty or numeric"
     lo, hi = meta["metric"]["range"]
     label_row, label_col = record["method_cell"]
-    values, percent = {}, False
+    values, cells, percent = {}, {}, False
     pointers = [item for item in record["scores"] if item["key"] in score_keys(meta)]  # drop keys we do not track
     if record["overall_cell"]:
         pointers.append({"key": "overall", "cell": record["overall_cell"]})
@@ -202,6 +205,7 @@ def verify(record: dict, table: Table, meta: dict) -> tuple[dict | None, str]:
         ):
             return None, f"{item['key']}: cell {item['cell']} is not on the method's row or column"
         values[item["key"]] = value
+        cells[item["key"]] = item["cell"]
         percent = percent or "%" in text
     if not values:
         return None, "no scores"
@@ -215,6 +219,7 @@ def verify(record: dict, table: Table, meta: dict) -> tuple[dict | None, str]:
         "benchmark": record["benchmark"],
         "table": table.id,
         "label": label,
+        "cells": {"method": record["method_cell"], **cells},  # where each value was read, for audits
         "cites": table.cites.get(f"{label_row},{label_col}", []),
         "own_method": record["own_method"],
         "variant": record["variant"],

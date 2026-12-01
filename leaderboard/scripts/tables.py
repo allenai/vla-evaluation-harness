@@ -149,15 +149,17 @@ def _grid(tabular: Tag) -> tuple[list[list[str]], dict[str, list[str]]]:
 
 def _figures(soup: BeautifulSoup) -> list[tuple[Tag, list[Table]]]:
     out, count = [], 0
-    for figure in soup.select("figure.ltx_table"):
-        if figure.find_parent("figure", class_="ltx_table"):
-            continue  # subtable; its tabulars are read through the parent
+    for figure in soup.select("figure"):
+        if figure.find_parent("figure"):
+            continue  # subfigure or subtable; its tabulars are read through the parent
         caption = figure.find("figcaption")
         tabulars = [t for t in figure.select(".ltx_tabular") if not _inside(t, "ltx_tabular")]
+        # authors also put tables in figure environments, next to layout grids that hold only images
+        layout_only = "ltx_table" not in _attr(figure, "class")
         tables = []
         for n, tabular in enumerate(tabulars):
             grid, cites = _grid(tabular)
-            if len(grid) < 2:
+            if len(grid) < 2 or (layout_only and not any(number(cell) is not None for row in grid for cell in row)):
                 continue
             table_id = (_attr(figure, "id") or f"T{count}") + (f".{n}" if len(tabulars) > 1 else "")
             tables.append(Table(table_id, _text(caption) if caption else "", grid, cites))

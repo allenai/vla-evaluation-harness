@@ -180,10 +180,39 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
     return out, stats
 
 
+def apply_corrections(results: list[dict], path: Path) -> list[str]:
+    """Overlay reviewed judgments on the machine extraction, in place; returns corrections that matched nothing.
+
+    A correction names rows by paper, table and label ("*" for every row of the table) and sets any of
+    `variant`, `deviation`, `label`, `benchmark` or `drop`. It survives re-extraction because it lives apart.
+    """
+    if not path.exists():
+        return []
+    by_paper = {result["paper"]: result for result in results}
+    stale = []
+    for line in filter(None, path.read_text().splitlines()):
+        fix = json.loads(line)
+        rows = [
+            o
+            for o in by_paper.get(fix["paper"], {}).get("observations", [])
+            if o["table"] == fix["table"] and fix["label"] in ("*", o["label"])
+        ]
+        if not rows:
+            stale.append(f"{fix['paper']} {fix['table']} {fix['label']!r}")
+        for o in rows:
+            o.update({k: v for k, v in fix["set"].items() if k != "drop"})
+        if fix["set"].get("drop"):
+            result = by_paper[fix["paper"]] if rows else {"observations": []}
+            result["observations"] = [o for o in result["observations"] if all(o is not row for row in rows)]
+    return stale
+
+
 def trusted_results(observations: Path, papers: Path) -> list[dict]:
     """Committed extractions whose paper still passes the trust gate on today's citation data."""
     listed, today = json.loads(papers.read_text()), datetime.date.today()
     results = [json.loads(line) for line in observations.read_text().splitlines()]
+    for stale in apply_corrections(results, DATA / "corrections.jsonl"):
+        print(f"correction matches no row (paper re-extracted?): {stale}")
     return [r for r in results if r["paper"] in listed and trusted(r["paper"], listed[r["paper"]], today)]
 
 

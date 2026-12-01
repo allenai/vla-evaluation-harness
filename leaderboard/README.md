@@ -19,6 +19,8 @@ them; its own runs are in [docs/benchmarks.md](../docs/benchmarks.md).
 | Which cells hold which method's scores | `scripts/extract.py` → `data/observations.jsonl` | **one call per paper** |
 | Read the numbers from those cells and check them | `extract.verify` | no |
 | Same model across papers; median, copies, other values | `scripts/aggregate.py`, `models.json` | no |
+| Reviewed judgments laid over the extraction | `data/corrections.jsonl` | by a stronger model or a person |
+| What to review next, largest effect first | `scripts/review.py` | no |
 | Static site | `scripts/build.py`, `site/` | no |
 
 The model only points at `[row, column]` cells; the code reads the numbers, so a score cannot be invented.

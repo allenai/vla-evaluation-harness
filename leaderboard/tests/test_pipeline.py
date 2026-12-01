@@ -159,3 +159,26 @@ def test_trust_gate():
     assert papers.trusted("2601.00001", {"venue": "Conference on Robot Learning", "citations": 0}, today)
     assert papers.trusted("2610.00001", {"venue": "arXiv.org", "citations": 4}, today)
     assert not papers.trusted("2501.00001", {"venue": "", "citations": 20}, today)
+
+
+def test_corrections_override_the_extraction(tmp_path):
+    results = [
+        {
+            "paper": "2401.00001",
+            "observations": [
+                _observation("A", 1.0, deviation="Only two suites evaluated."),
+                _observation("B", 2.0),
+                _observation("C", 3.0, table="T2"),
+            ],
+        }
+    ]
+    fixes = [
+        {"paper": "2401.00001", "table": "T1", "label": "*", "set": {"deviation": ""}, "why": "subset is fine"},
+        {"paper": "2401.00001", "table": "T2", "label": "C", "set": {"drop": True}, "why": "real-robot table"},
+        {"paper": "2401.00001", "table": "T9", "label": "*", "set": {"variant": True}, "why": "gone"},
+    ]
+    path = tmp_path / "corrections.jsonl"
+    path.write_text("\n".join(map(aggregate.json.dumps, fixes)))
+    stale = aggregate.apply_corrections(results, path)
+    assert [(o["label"], o["deviation"]) for o in results[0]["observations"]] == [("A", ""), ("B", "")]
+    assert stale == ["2401.00001 T9 '*'"]
