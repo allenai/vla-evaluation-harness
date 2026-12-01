@@ -18,12 +18,14 @@ them; its own runs are in [docs/benchmarks.md](../docs/benchmarks.md).
 | arXiv HTML → tables as cell grids | `scripts/tables.py` | no |
 | Which cells hold which method's scores | `scripts/extract.py` → `data/observations.jsonl` | **one call per paper** |
 | Read the numbers from those cells and check them | `extract.verify` | no |
-| Same model across papers; median, copies, other values | `scripts/aggregate.py`, `models.json` | no |
+| Same model across papers; median, most reported value, other values | `scripts/aggregate.py`, `models.json` | no |
 | Reviewed judgments laid over the extraction | `data/corrections.jsonl` | by a stronger model or a person |
 | What to review next, largest effect first | `scripts/review.py` | no |
 | Static site | `scripts/build.py`, `site/` | no |
 
-The model only points at `[row, column]` cells; the code reads the numbers, so a score cannot be invented.
+The model only points at `[row, column]` cells and the code reads the numbers from them, so every
+sub-score is a value printed in the paper's table (it can still be the wrong cell). Where a benchmark
+defines its overall as the mean of sub-scores, the board computes that mean instead of using the paper's.
 A row counts when it is a method's headline result under the benchmark's standard protocol
 (`benchmarks/<key>.md`); ablations and rows the paper says use another setup are stored but not counted.
 
