@@ -146,9 +146,10 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             stats["observations"] += 1
             name = normalize(o["label"])
             model = names.get(name, name)
-            ours = not name or re.search(r"\bours?\b", o["label"], re.I)
-            if model not in models and o["own_method"] and ours and result["paper"] in sole_model:
-                model = sole_model[result["paper"]]  # the paper's own headline row, labelled "Ours"
+            if not name and o["own_method"] and result["paper"] in sole_model:
+                model = sole_model[
+                    result["paper"]
+                ]  # a bare "Ours"; "Ours (7B)" may be another size, so it is left alone
             if o["variant"] or o["deviation"] or not model:
                 stats["skipped (variant, other protocol or unnamed)"] += 1
                 continue

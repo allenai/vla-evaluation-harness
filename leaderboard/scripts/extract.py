@@ -304,7 +304,7 @@ def main() -> None:
         records = list(pool.map(one, ids))
     done.update({record["paper"]: record for record in records if record})
     lines = [json.dumps(done[k], ensure_ascii=False, separators=(",", ":")) for k in sorted(done)]
-    OBSERVATIONS.write_text("\n".join(lines) + "\n")
+    OBSERVATIONS.write_text("".join(line + "\n" for line in lines))
     if failed := [arxiv_id for arxiv_id, record in zip(ids, records) if record is None]:
         raise SystemExit(f"{len(failed)} of {len(ids)} papers failed: {' '.join(failed[:20])}")
 

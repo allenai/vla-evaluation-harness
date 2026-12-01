@@ -146,6 +146,7 @@ def test_aggregate_pools_only_identifiable_models():
                 _observation("K=3", 1.5, own_method=True),
                 _observation("NewNet (7B)", 3.0, own_method=n == 1, cites=[] if n == 1 else ["bib.bib1"]),
                 _observation("NewNet (ours)", 4.0, own_method=True),
+                _observation("Ours (7B)", 9.0, own_method=True),
             ],
         }
         for n in (1, 2)
@@ -157,6 +158,7 @@ def test_aggregate_pools_only_identifiable_models():
     assert calvin["newnet7b"]["metrics"]["overall"]["papers"] == 2  # a named variant stays its own model
     assert calvin["newnet7b"]["name"] == "NewNet (7B)"
     assert calvin["a2024newnet"]["metrics"]["overall"]["reports"] == {"2401.00001": 4.0, "2402.00002": 4.0}
+    assert "7b" in calvin  # "Ours (7B)" is not folded into the paper's registered model
 
 
 def test_trust_gate():

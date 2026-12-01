@@ -141,7 +141,7 @@ async function main() {
     });
   }
   $("rows").addEventListener("click", (event) => { const row = event.target.closest("tr"); if (row && !event.target.closest("a")) detail(row.dataset.key); });
-  $("rows").addEventListener("keydown", (event) => { if (event.key === "Enter") detail(event.target.dataset.key); });
+  $("rows").addEventListener("keydown", (event) => { if (event.key === "Enter" && event.target.dataset.key) detail(event.target.dataset.key); });
   $("close-detail").addEventListener("click", () => $("detail").close());
   $("detail").addEventListener("click", (event) => { if (event.target === $("detail")) $("detail").close(); });
   render();
