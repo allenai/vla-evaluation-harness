@@ -1,0 +1,118 @@
+"""The deterministic half of the leaderboard pipeline: table parsing, cell verification, grouping."""
+
+from __future__ import annotations
+
+import datetime
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+import aggregate  # noqa: E402
+import extract  # noqa: E402
+import papers  # noqa: E402
+import tables  # noqa: E402
+
+HTML = """
+<article>
+<div class="ltx_para"><p>We evaluate on LIBERO.</p></div>
+<figure class="ltx_table" id="S4.T1"><figcaption>Table 1: LIBERO results.</figcaption>
+<table class="ltx_tabular">
+<tr class="ltx_tr"><th class="ltx_td">Method</th><th class="ltx_td" colspan="2">Suites</th><th class="ltx_td">Avg</th></tr>
+<tr class="ltx_tr"><td class="ltx_td">OpenVLA <cite class="ltx_cite">[<a href="#bib.bib7">7</a>]</cite></td>
+  <td class="ltx_td">84.7</td><td class="ltx_td"><math alttext="\\mathbf{88.4}\\pm 0.8">x</math></td><td class="ltx_td">86.55</td></tr>
+</table></figure>
+<figure class="ltx_table" id="S4.T2"><figcaption>Table 2: built from spans.</figcaption>
+<span class="ltx_tabular">
+<span class="ltx_tr"><span class="ltx_td ltx_rowspan ltx_rowspan_2">Ours</span><span class="ltx_td">clean</span><span class="ltx_td">97.1</span></span>
+<span class="ltx_tr"><span class="ltx_td">noisy</span><span class="ltx_td">90.0</span></span>
+</span></figure>
+<ul><li class="ltx_bibitem" id="bib.bib7">[7] Kim et al. OpenVLA. arXiv:2406.09246.</li></ul>
+</article>
+"""
+
+LIBERO = {
+    "metric": {"range": [0, 100]},
+    "aggregation": {"keys": ["libero_spatial", "libero_object"]},
+}
+
+
+def _record(**overrides):
+    record = {
+        "table": "S4.T1",
+        "benchmark": "libero",
+        "method_cell": [1, 0],
+        "own_method": False,
+        "variant": False,
+        "deviation": "",
+        "scores": [{"key": "libero_spatial", "cell": [1, 1]}, {"key": "libero_object", "cell": [1, 2]}],
+        "overall_cell": [1, 3],
+    }
+    return record | overrides
+
+
+def test_parse_reads_table_and_span_markup():
+    parsed, bibliography = tables.parse(HTML)
+    first, second = parsed
+    assert first.grid[0] == ["Method", "Suites", "Suites", "Avg"]  # colspan repeats the header
+    assert first.grid[1][1:] == ["84.7", "88.4± 0.8", "86.55"]  # math is read from its TeX source
+    assert first.cites == {"1,0": ["bib.bib7"]}
+    assert second.grid == [["Ours", "clean", "97.1"], ["Ours", "noisy", "90.0"]]  # rowspan carried down
+    assert "2406.09246" in bibliography["bib.bib7"]
+    assert "[TABLE S4.T2]" in tables.paper_text(HTML)
+
+
+def test_verify_reads_numbers_from_cells():
+    table = tables.parse(HTML)[0][0]
+    observation, reason = extract.verify(_record(), table, LIBERO)
+    assert reason == ""
+    assert observation["scores"] == {"libero_spatial": 84.7, "libero_object": 88.4}
+    assert observation["overall"] == 86.55 and round(observation["mean"], 6) == 86.55
+    assert observation["cites"] == ["bib.bib7"]
+
+
+def test_verify_rejects_bad_pointers():
+    table = tables.parse(HTML)[0][0]
+    for record, expected in [
+        (_record(method_cell=[1, 1]), "numeric"),
+        (_record(scores=[{"key": "libero_spatial", "cell": [0, 1]}], overall_cell=None), "not a number"),
+        (_record(scores=[{"key": "libero_spatial", "cell": [9, 9]}], overall_cell=None), "not a number"),
+        (_record(method_cell=[0, 0], overall_cell=None), "row or column"),
+        # the two cells average to the printed overall, so they are the aggregation parts under wrong keys
+        (_record(scores=[{"key": "a", "cell": [1, 1]}, {"key": "b", "cell": [1, 2]}]), "not the aggregation keys"),
+    ]:
+        observation, reason = extract.verify(record, table, LIBERO)
+        assert observation is None and expected in reason, reason
+
+
+def test_normalize_strips_citations_and_tags():
+    for label in ["π_0 (fine-tuned) [ 3 ]", "π₀ ( Black et al., 2024 )", "pi0 Black et al.", "Pi0†"]:
+        assert aggregate.normalize(label) == "pi0"
+    assert aggregate.normalize("OpenVLA-OFT (ours)") == "openvlaoft"
+
+
+def _observation(label, score, **overrides):
+    base = {"benchmark": "calvin", "table": "T1", "label": label, "own_method": False, "variant": False}
+    return base | {"deviation": "", "scores": {}, "overall": score, "mean": None} | overrides
+
+
+def test_aggregate_counts_each_paper_once_and_separates_copies():
+    results = [
+        {"paper": "2401.00001", "observations": [_observation("GR-1 (ours)", 3.06, own_method=True)]},
+        {"paper": "2402.00002", "observations": [_observation("GR-1 [4]", 3.06), _observation("GR-1 [4]", 2.5)]},
+        {"paper": "2403.00003", "observations": [_observation("GR-1", 3.3), _observation("GR-1", 1.0, variant=True)]},
+        {"paper": "2404.00004", "observations": [_observation("GR-1", 0.5, deviation="ABCD split")]},
+    ]
+    models = {"wu2023gr1": {"name": "GR-1", "paper": "2401.00001", "names": ["gr1"]}}
+    distributions, _ = aggregate.aggregate(results, {"gr1": "wu2023gr1"}, models)
+    summary = distributions["calvin"]["wu2023gr1"]["metrics"]["overall"]
+    assert summary["papers"] == 3 and summary["reports"]["2402.00002"] == 3.06
+    assert (summary["common"], summary["common_papers"]) == (3.1, 2)
+    assert summary["median"] == 3.06 and summary["first_party"] == 3.06
+
+
+def test_trust_gate():
+    today = datetime.date(2026, 12, 1)
+    assert papers.trusted("2601.00001", {"venue": "Conference on Robot Learning", "citations": 0}, today)
+    assert papers.trusted("2610.00001", {"venue": "arXiv.org", "citations": 4}, today)
+    assert not papers.trusted("2501.00001", {"venue": "", "citations": 20}, today)

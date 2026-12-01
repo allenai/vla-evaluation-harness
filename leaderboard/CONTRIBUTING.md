@@ -1,90 +1,15 @@
-# Contributing to the VLA Leaderboard
+# Contributing to the leaderboard
 
-> **Note on evaluation protocols:** Benchmark evaluation protocols are not fully standardized across the VLA community. Different papers may use the same benchmark name but differ in training regimes, task subsets, or evaluation conditions, so scores are not always directly comparable. This leaderboard records all available results transparently and documents known protocol differences, but gaps remain. We actively welcome contributions: score corrections, missing results, protocol clarifications, and proposals for standardization.
+Everything on the site is computed from three committed files; fix the one that is wrong.
 
-## Local Setup
+| Problem | Fix |
+|---|---|
+| Two names for one model show up as two rows, or one name mixes two models | `models.json`: `names` holds the normalized labels (`aggregate.normalize`) that belong to a model key; `paper` is the model's own arXiv id |
+| A paper's row is wrong, missing, or should not count | Re-extract it with `uv run scripts/extract.py <arxiv id>`; if the result is still wrong, the benchmark's protocol text needs to be clearer |
+| A benchmark's standard protocol or score keys are wrong | `benchmarks/<key>.md` (frontmatter: keys and aggregation; `**Standard**` line: what the model is told) |
+| A paper is missing | It must cite the benchmark and pass the trust gate in `scripts/papers.py`; run `papers.py`, then `extract.py` |
 
-`leaderboard/data/{leaderboard,extractions,scan_results}.json` are stored in **Git LFS** (see `leaderboard/data/.gitattributes`). Without LFS smudging, scripts will read pointer files and fail. Once per machine:
+Do not edit numbers in `data/observations.jsonl` by hand: they are read from the papers' tables and a
+re-extraction overwrites them. To add a benchmark, add `benchmarks/<key>.md` with its arXiv `paper_url`.
 
-```
-git lfs install                 # install the LFS hooks
-git lfs pull                    # smudge any pointer files in the current checkout
-```
-
-CI workflows (`pages.yml`, `update-data.yml`, `leaderboard-validate.yml`) already pass `lfs: true` to `actions/checkout`.
-
-## Data Structure
-
-Data is split into focused files under `leaderboard/data/`:
-
-| File | Contents |
-|------|----------|
-| `leaderboard.json` | Curated entries (`last_updated` + `results[]`) |
-| `benchmarks.json` | Benchmark registry (build artifact; see below) |
-| `citations.json` | Per-paper citation counts from Semantic Scholar |
-| `coverage.json` | Per-benchmark coverage stats |
-| `extractions.json` | Packed per-paper extractions (optional, for reproducibility) |
-
-### Schemas (single source of truth)
-
-Every field in the data files is defined in a JSON Schema with inline descriptions. Consult the schema before writing code, prompts, or docs; do not re-describe field semantics elsewhere.
-
-| Schema | Covers |
-|--------|--------|
-| `leaderboard.schema.json` | `leaderboard.json`: final curated entries |
-| `benchmarks.schema.json` | `benchmarks.json`: registry shape |
-| `extraction.schema.json` | One paper's extract.py output. `extractions.json` is an array of these. |
-| `candidates.schema.json` | `.cache/refine_candidates.json`: refine-stage input |
-
-Per-benchmark protocol (Standard / Scoring / Checks / Methodology) lives in `leaderboard/benchmarks/{key}.md`. Frontmatter compiles into `benchmarks.json`; the markdown body is the LLM-facing protocol prose consumed by `extract.py` and `refine.py`.
-
-**`benchmarks.json` is a build artifact; never edit it directly.** After editing any frontmatter, rebuild:
-
-```
-python leaderboard/scripts/build_benchmarks_json.py
-```
-
-CI runs `build_benchmarks_json.py --check` on every PR. If the committed `benchmarks.json` diverges from the md sources, the PR fails. Per-benchmark coverage (reviewed-paper counts) is derived from extraction records by `scan.py`, not stored in `benchmarks.json`.
-
-## How to Add Results
-
-1. **Add entries** to the `results` array (sorted by `benchmark, model`). Field shape and provenance rules are in `leaderboard.schema.json`; attribution cases (first-party vs third-party) are in `candidates.schema.json`'s `row_type` field description.
-
-2. **Update `last_updated`**: Set `last_updated` in `leaderboard.json` to today's date (`YYYY-MM-DD`) when adding or modifying result data.
-
-3. **Validate**: `python leaderboard/scripts/validate.py`
-   - Auto-fix sort order and formatting: `python leaderboard/scripts/validate.py --fix`
-
-4. **Update coverage** (optional): `python leaderboard/scripts/scan.py [--check]`  (default refreshes pools via S2; `--check` re-derives coverage only)
-
-5. **Test locally**: `cd leaderboard/site && python -m http.server`
-
-## Automated Extraction Pipeline
-
-Paper-sourced entries are produced by:
-
-```
-scan.py                      # S2 /citations → data/scan_results.json + data/coverage.json
-extract.py run --from-scan   # per-paper LLM extraction → .cache/extractions/
-refine.py main               # protocol gate + per-benchmark LLM refinement → leaderboard.json
-```
-
-Field semantics live in the schema files above. `extract.py` and `refine.py` both load their respective schemas at runtime; the prompts reference the schema, not duplicate its field rules.
-
-## External Leaderboard Policy
-
-Benchmarks whose authors maintain their own leaderboard (RoboArena, RoboChallenge, RoboCasa365, RoboDojo, MolmoSpaces-Bench, RoboTwin 2.0) are **link-out only**:
-
-- Set `external_only: true` and `official_leaderboard: <url>` in the benchmark's `.md` frontmatter. The site renders these as link cards; results stay on the official board.
-- `leaderboard.json` must contain **zero** rows for these benchmarks. `validate.py` enforces this. Do not build scrapers or API mirrors: mirrored rows go stale between syncs, need manual model-to-paper mapping, and diverge from the authoritative source (the previous RoboChallenge/RoboArena API sync was retired for these reasons in 2026-07).
-- If papers start reporting a protocol's numbers routinely, paper extraction can be enabled by removing `external_only` and defining the full protocol in the `.md` (keep `official_leaderboard`, which then renders as a "may be outdated" notice instead).
-
-## CI/CD
-
-- **`leaderboard-validate.yml`**: Runs `validate.py` on every PR touching `leaderboard.json` or `citations.json`
-- **`pages.yml`**: Deploys to GitHub Pages on push to main; regenerates `coverage.json` and `citations.json`
-- **`update-data.yml`**: Refreshes citation counts and coverage stats bi-weekly (1st and 15th, 06:00 UTC) and opens a PR with updates. Can also be triggered manually via `workflow_dispatch`.
-
-## Benchmark Protocols
-
-Per-benchmark Standard, Scoring, Checks, and Methodology axes live in `leaderboard/benchmarks/{key}.md`. That file is the single source; this document does not mirror it.
+Run `uv run --group leaderboard pytest leaderboard/tests` before opening a PR.

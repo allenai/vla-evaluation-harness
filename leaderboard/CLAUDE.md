@@ -1,10 +1,9 @@
 # leaderboard/
 
-This directory is a **standalone static leaderboard site**. It is NOT vla-eval output.
+This directory is a **standalone static site**. It is NOT vla-eval output.
 
-## Key distinction
+- `data/observations.jsonl` holds scores **read from published papers' tables** by `scripts/extract.py`.
+  `scripts/aggregate.py` pools them per model and benchmark; nothing here comes from running `vla-eval`.
+- vla-eval's own runs go to `results/` or user paths and are documented in `docs/benchmarks.md`.
 
-- `leaderboard/data/leaderboard.json` contains scores **reported in published papers**. These are manually curated or produced by the `extract.py` / `refine.py` pipeline, not produced by running `vla-eval`.
-- `vla-eval` is the evaluation harness (the parent repo). Its runtime outputs go to `results/` or user-specified paths, never here.
-
-Do not conflate leaderboard data with vla-eval reproduced results. They are independent.
+Do not conflate the two.

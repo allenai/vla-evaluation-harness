@@ -1,89 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VLA Model Leaderboard (beta)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-  <header class="header">
-    <div class="container">
-      <div class="header-row">
-        <h1>VLA Model Leaderboard <span class="badge-beta">beta</span></h1>
-        <a class="github-link" href="https://github.com/allenai/vla-evaluation-harness" target="_blank" rel="noopener">
-          <svg height="20" width="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-          GitHub
-        </a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="What the literature reports for each robot policy, pooled across papers." />
+    <title>VLA benchmark consensus</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a href="./" class="brand">vla-eval <span>/ benchmark consensus</span></a>
+      <a href="https://github.com/allenai/vla-evaluation-harness/tree/main/leaderboard">How this is built ↗</a>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>What do papers report for each model?</h1>
+        <p>
+          One paper's number is a claim. Here every model gets the scores that <em>all</em> trusted papers print for
+          it, so you can see the value the field has settled on and how many papers measured something else.
+        </p>
       </div>
-      <p>Unified evaluation results for Vision-Language-Action models across <span id="benchmark-count"></span> robot simulation benchmarks · <span class="updated-monthly">Updated monthly</span></p>
-    </div>
-    <div class="container">
-      <div class="banner banner-ai">
-        <div>🤖 This leaderboard is largely maintained by AI to keep pace with the growing number of VLA papers.</div>
-        <div>Errors are possible; community corrections keep it accurate. <a href="https://github.com/allenai/vla-evaluation-harness/issues">Report an issue →</a></div>
+      <div class="controls">
+        <label>Benchmark<select id="benchmark"></select></label>
+        <label>Score<select id="metric"></select></label>
+        <label>Reported by<select id="min-papers">
+            <option value="2">2+ papers</option>
+            <option value="3">3+ papers</option>
+            <option value="5">5+ papers</option>
+            <option value="1">any (incl. single claims)</option>
+          </select></label>
+        <label>Find a model<input id="search" type="search" placeholder="e.g. OpenVLA" autocomplete="off" /></label>
       </div>
-      <div class="banner">
-        Evaluation protocols are not fully standardized across all benchmarks, so scores may not always be directly comparable.
-        We welcome contributions: corrections, missing results, and protocol clarifications.
-        <a href="https://github.com/allenai/vla-evaluation-harness/blob/main/leaderboard/CONTRIBUTING.md">Contributing guide →</a>
+      <p id="summary" class="summary" role="status"></p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" class="num"><button data-sort="median" title="Median over papers">Median</button></th>
+              <th scope="col" class="num"><button data-sort="papers" title="Papers that print a score for this model">Papers</button></th>
+              <th scope="col" title="The single most printed value: usually one measurement copied from paper to paper">Same value</th>
+              <th scope="col" title="Papers that print a different value: re-runs or other setups">Other values</th>
+              <th scope="col" class="num" title="Value in the model's own paper">Own paper</th>
+              <th scope="col" class="strip-head">Every report</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
       </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="filters">
-      <select id="benchmark-filter">
-        <option value="all">All Benchmarks</option>
-      </select>
-      <input id="model-search" type="text" placeholder="Search models...">
-      <div class="filter-group">
-        <span class="filter-label">Published</span>
-        <input id="date-from" type="month" lang="en" title="From (inclusive)">
-        <span class="filter-sep">–</span>
-        <input id="date-to" type="month" lang="en" title="To (inclusive)">
+      <p id="error" role="alert" hidden></p>
+      <footer>
+        <p>
+          <strong>Trusted papers</strong>: published at a peer-reviewed venue, or cited at least twice a month since
+          appearing on arXiv. <strong>Counted rows</strong>: a method's headline result under the benchmark's standard
+          protocol; ablations and rows the paper says use another setup are left out. A paper counts once per model.
+        </p>
+        <p>
+          Scores are read from the papers' tables, not re-run by vla-eval. For the newest single-paper claims see
+          <a href="https://paperswithcode.co/task/robotics">Papers with Code</a>. <span id="updated"></span>
+        </p>
+      </footer>
+    </main>
+    <dialog id="detail">
+      <div class="dialog-header">
+        <h2 id="detail-title"></h2>
+        <button id="close-detail" aria-label="Close">×</button>
       </div>
-      <div class="filter-group">
-        <span class="filter-label">Citations ≥</span>
-        <input id="min-citations" type="number" min="0" step="1" placeholder="0">
-      </div>
-      <label class="filter-toggle" title="Show only scores reported in each model's own paper. Hides third-party reproductions, which are often the only available data for older methods on newer benchmarks (e.g. Decision Transformer on MIKASA).">
-        <input id="first-party-only" type="checkbox">
-        <span>First-party results only</span>
-      </label>
-    </div>
-
-    <div id="stats" class="stats"></div>
-    <div id="coverage-bar" class="coverage-bar"></div>
-
-    <div id="breakdown-panel" class="breakdown-panel"></div>
-
-    <div id="official-notice" class="official-notice" style="display:none"></div>
-    <div id="benchmark-notes" class="benchmark-notes" style="display:none"></div>
-    <div id="external-panel" class="external-panel" style="display:none"></div>
-
-    <div class="table-wrapper">
-      <table id="leaderboard-table">
-        <thead></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-
-    <div id="loading">Loading leaderboard data...</div>
-  </main>
-
-  <footer class="footer">
-    <div class="container">
-      <div>
-        Data sourced from published papers · Powered by
-        <a href="https://github.com/allenai/vla-evaluation-harness">vla-evaluation-harness</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="./app.js"></script>
-</body>
+      <div id="detail-body"></div>
+    </dialog>
+  </body>
 </html>
