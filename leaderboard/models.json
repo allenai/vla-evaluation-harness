@@ -6,6 +6,15 @@
    "go1"
   ]
  },
+ "arps": {
+  "name": "ARPS",
+  "paper": null,
+  "names": [
+   "arps",
+   "defaultarps",
+   "defaultarpsvjepa2"
+  ]
+ },
  "bachmann2022multimae": {
   "name": "MultiMAE",
   "paper": "2204.01678",
@@ -164,7 +173,8 @@
   "name": "WorldVLA",
   "paper": "2506.21539",
   "names": [
-   "worldvla"
+   "worldvla",
+   "worldvla512×512"
   ]
  },
  "chen2021mocov3dp": {
@@ -199,7 +209,8 @@
   "name": "Moto",
   "paper": "2412.04445",
   "names": [
-   "moto"
+   "moto",
+   "motogpt"
   ]
  },
  "chen2025internvlam1": {
@@ -346,6 +357,7 @@
   "name": "Diffusion Policy",
   "paper": "2303.04137",
   "names": [
+   "diff.policy",
    "diffusionpolicy",
    "diffusionpolicyt",
    "dp"
@@ -492,6 +504,22 @@
    "cfvla"
   ]
  },
+ "dynaharness": {
+  "name": "DynaHarness",
+  "paper": null,
+  "names": [
+   "dynaharness",
+   "dynaharness,archivedfinal"
+  ]
+ },
+ "emmax": {
+  "name": "Emma-X",
+  "paper": null,
+  "names": [
+   "emmax",
+   "emmax7b"
+  ]
+ },
  "fan2025dtp": {
   "name": "DTP",
   "paper": "2502.10040",
@@ -532,6 +560,14 @@
   "paper": "2608.03563",
   "names": [
    "uvt"
+  ]
+ },
+ "framesamp": {
+  "name": "FrameSamp",
+  "paper": "2603.04639",
+  "names": [
+   "framesamp",
+   "framsamp"
   ]
  },
  "framesamp+modul": {
@@ -625,6 +661,14 @@
   "paper": "2510.13054",
   "names": [
    "vla04b,fromclap"
+  ]
+ },
+ "groundsg": {
+  "name": "GroundSG",
+  "paper": "2603.04639",
+  "names": [
+   "groundsg",
+   "groundsg+oracle"
   ]
  },
  "guhur2022hiveformer": {
@@ -999,8 +1043,12 @@
   "name": "3D Diffuser Actor",
   "paper": "2402.10885",
   "names": [
+   "3da",
    "3dda",
+   "3ddiffactor",
+   "3ddiffuser",
    "3ddiffuseractor",
+   "3ddiffusionactor",
    "3ddiffusoractor"
   ]
  },
@@ -1125,6 +1173,14 @@
    "hamlet"
   ]
  },
+ "kosmos2": {
+  "name": "KosMos-2",
+  "paper": null,
+  "names": [
+   "kosmos2",
+   "kosmos21.7b"
+  ]
+ },
  "lee2024vqbet": {
   "name": "VQ-BeT",
   "paper": "2403.03181",
@@ -1199,13 +1255,7 @@
   "name": "CogACT",
   "paper": "2411.19650",
   "names": [
-   "cogact"
-  ]
- },
- "li2024cogactbase": {
-  "name": "CogACT-Base",
-  "paper": "2411.19650",
-  "names": [
+   "cogact",
    "cogactbase"
   ]
  },
@@ -1227,6 +1277,8 @@
   "name": "RoboVLMs",
   "paper": "2412.14058",
   "names": [
+   "kosmosp.h.robovlms",
+   "robovlm",
    "robovlms"
   ]
  },
@@ -1283,7 +1335,8 @@
   "name": "SP-VLA",
   "paper": "2506.12723",
   "names": [
-   "spvla"
+   "spvla",
+   "spvlaopenvla"
   ]
  },
  "li2026camvlagroot": {
@@ -1796,6 +1849,7 @@
   "paper": "2503.14734",
   "names": [
    "gr00tn1.5",
+   "gr00tn1.52.1b",
    "gr00tn1.5standalone"
   ]
  },
@@ -1804,13 +1858,6 @@
   "paper": "2503.14734",
   "names": [
    "gr00tn1.5300demos"
-  ]
- },
- "nvidia2025gr00tn16": {
-  "name": "GR00T-N1.6",
-  "paper": "2503.14734",
-  "names": [
-   "gr00tn1.6base"
   ]
  },
  "nvidia2025gr00tn16ftdreamgen": {
@@ -1838,6 +1885,8 @@
   "name": "Isaac-GR00T N1.6",
   "paper": "2503.14734",
   "names": [
+   "gr00tn1.6",
+   "gr00tn1.6base",
    "isaacgr00tn1.6"
   ]
  },
@@ -1846,6 +1895,14 @@
   "paper": "2503.14734",
   "names": [
    "isaacgr00tn1.6bridge"
+  ]
+ },
+ "openvlaoft+": {
+  "name": "OpenVLA-OFT+",
+  "paper": null,
+  "names": [
+   "openvlaoft+",
+   "openvlaoftplus"
   ]
  },
  "oquab2023dinov2": {
@@ -1870,6 +1927,22 @@
    "mimicvideo"
   ]
  },
+ "paligemma1": {
+  "name": "Paligemma-1",
+  "paper": null,
+  "names": [
+   "paligemma1",
+   "paligemma13b"
+  ]
+ },
+ "paligemma2": {
+  "name": "Paligemma-2",
+  "paper": null,
+  "names": [
+   "paligemma2",
+   "paligemma23b"
+  ]
+ },
  "patel2026bpp": {
   "name": "Behavior Prompting Policy",
   "paper": "2606.30457",
@@ -1890,6 +1963,7 @@
   "names": [
    "pi0+fast",
    "pi0fast",
+   "pi0fast3b",
    "pi{0}fast"
   ]
  },
@@ -1975,6 +2049,13 @@
   "paper": "2305.18254",
   "names": [
    "mdt"
+  ]
+ },
+ "sam2act+": {
+  "name": "SAM2Act+",
+  "paper": "2501.18564",
+  "names": [
+   "sam2act+"
   ]
  },
  "sarowar2026gstvla": {
@@ -2110,6 +2191,14 @@
    "vlajepa"
   ]
  },
+ "svam": {
+  "name": "S-VAM",
+  "paper": null,
+  "names": [
+   "svam",
+   "svamfull"
+  ]
+ },
  "tabakov2025cliprt": {
   "name": "CLIP-RT+",
   "paper": "2411.00508",
@@ -2142,8 +2231,10 @@
   "name": "Octo-Base",
   "paper": "2405.12213",
   "names": [
+   "octo0.09b",
    "octobase",
-   "octofinetuned"
+   "octofinetuned",
+   "octooctomodel"
   ]
  },
  "team2024octosmall": {
@@ -2173,6 +2264,14 @@
   "paper": "2602.07845",
   "names": [
    "rdvla"
+  ]
+ },
+ "vlacache": {
+  "name": "VLA-Cache",
+  "paper": null,
+  "names": [
+   "vlacache",
+   "vlacacheopenvla"
   ]
  },
  "vuong2026gr00tn16ftworld2act": {
@@ -2558,7 +2657,8 @@
   "name": "UniACT",
   "paper": "2501.10105",
   "names": [
-   "uniact"
+   "uniact",
+   "uniaction"
   ]
  },
  "xu2026bcp": {
@@ -2671,7 +2771,8 @@
   "name": "Magma",
   "paper": "2502.13130",
   "names": [
-   "magma"
+   "magma",
+   "magma8b"
   ]
  },
  "yang2025mantis": {
@@ -3248,7 +3349,8 @@
   "name": "CoT-VLA",
   "paper": "2503.22020",
   "names": [
-   "cotvla"
+   "cotvla",
+   "cotvla7b"
   ]
  },
  "zhao2025vlacache50dreamvla": {
@@ -3304,7 +3406,9 @@
   "name": "TraceVLA",
   "paper": "2412.10345",
   "names": [
-   "tracevla"
+   "tracevla",
+   "tracevla7b",
+   "travcevla"
   ]
  },
  "zheng2025flare": {

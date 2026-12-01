@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import statistics
 from collections import Counter, defaultdict
+from itertools import combinations
 
 from aggregate import DATA, ROOT, aggregate, load_models, normalize, trusted_results
 
@@ -55,6 +56,25 @@ def main() -> None:
     for name, n in unknown.most_common(40):
         if n >= 3:
             print(f"  {n:3d} papers  {name}")
+
+    print("\n## Two names, same scores on every shared metric (one model under two labels? merge in models.json)")
+    twins = []
+    for benchmark, entries in distributions.items():
+        seen = defaultdict(set)  # (metric, value) -> models; 0 and 100 say nothing
+        for key, model in entries.items():
+            for metric, summary in model["metrics"].items():
+                for value in set(summary["reports"].values()):
+                    if 0.5 < value < 99.5 or (summary["max"] <= 5 and value > 0):
+                        seen[metric, value].add(key)
+        shared = Counter(
+            pair for keys in seen.values() if 2 <= len(keys) <= 6 for pair in combinations(sorted(keys), 2)
+        )
+        for (a, b), n in shared.items():
+            if n >= 3 and n == min(len(entries[a]["metrics"]), len(entries[b]["metrics"])):
+                twins.append((n, benchmark, entries[a]["name"], entries[b]["name"]))
+    for n, benchmark, a, b in sorted(twins, reverse=True)[:60]:
+        print(f"  {benchmark:12s} {n:2d} metrics  {a[:34]:34s} ~ {b[:34]}")
+    print(f"  ... {len(twins)} in total")
 
     print("\n## Reports far from what other papers print for the same model (wrong column, unit or model?)")
     far = []

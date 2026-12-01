@@ -7,3 +7,4 @@
 {"paper": "2610.17540", "table": "S6.T3", "label": "No Reasoning", "set": {"variant": true}, "why": "Reasoning-mode ablation of the paper's own TacitVLA, not a separate model.", "by": "claude-fable-5-2"}
 {"paper": "2610.17540", "table": "S6.T3", "label": "Explicit Reasoning", "set": {"variant": true}, "why": "Reasoning-mode ablation of the paper's own TacitVLA, not a separate model.", "by": "claude-fable-5-2"}
 {"paper": "2610.17540", "table": "A2.T14", "label": "Explicit Reasoning", "set": {"variant": true}, "why": "Reasoning-mode ablation of the paper's own TacitVLA, not a separate model.", "by": "claude-fable-5-2"}
+{"paper": "2610.29560", "table": "S4.T1", "label": "SAM2Act", "set": {"label": "SAM2Act+"}, "why": "Prints the RoboMME paper's SAM2Act+ results under the name SAM2Act.", "by": "claude-fable-5-2"}

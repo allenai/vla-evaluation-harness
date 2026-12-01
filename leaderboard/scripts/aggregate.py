@@ -33,9 +33,9 @@ _DROP = [
     r"\((?:[^()]*\b(?:19|20)\d\d[a-z]?[^()]*)\)",  # author-year citations: "( Kim et al., 2024 )"
     r"\((?:ours?|fine-?tuned|ft|scratch|reproduced?|reported|official|baseline|pre-?trained|zero-?shot)\)",
     # venue tags some tables append to baselines: "GR-1 ( ICLR'24 )", "UniVLA (RSS)", "NORA (ArXiv)"
-    r"\(\s*(?:arxiv|iclr|icml|neurips|neruips|nips|corl|rss|cvpr|iccv|eccv|icra|iros|ra-?l|aaai|t-?ro|ijrr|tmlr|tpami)\b[^()]*\)",
+    r"\(\s*(?:arxiv|corr|iclr|icml|neurips|neruips|nips|corl|rss|cvpr|iccv|eccv|icra|iros|ra-?l|aaai|t-?ro|ijrr|tmlr|tpami)\b[^()]*\)",
     r"footnotemark:?",
-    r"[†‡*§¶✓]",
+    r"[†‡*∗⋆★§¶✓]",
     r"\b(?:ours?)\b",
     r"\b[A-Z][\w'-]+ et al\.?.*$",  # bare author citations: "X-VLA Zheng et al."
 ]
@@ -159,7 +159,7 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             shown = re.sub(r"\(\s*ours?\s*\)", "", o["label"], flags=re.I)
             for i in (0, 1, 3, 4, 7):  # the label without its citation, venue tag or footnote marks
                 shown = re.sub(_DROP[i], "", shown, flags=0 if "A-Z" in _DROP[i] else re.I)
-            shown = re.sub(r"[†‡*§¶]", "", shown)
+            shown = re.sub(r"[†‡*∗⋆★§¶]", "", shown)
             labels[model][" ".join(shown.split()) or o["label"]] += 1
             if o["own_method"]:
                 claimed[model].add(result["paper"])
