@@ -1,6 +1,6 @@
 {
  "agibot2025go1": {
-  "name": "GO-1 (from GO-1 + Dejavu EFN (Vol=1000))",
+  "name": "GO-1",
   "paper": "2503.06669",
   "names": [
    "go1"
@@ -83,7 +83,7 @@
   ]
  },
  "black2024pi0sft": {
-  "name": "π₀ SFT (CALVIN) (from π₀.₅ Flow-SDE (CALVIN))",
+  "name": "π₀ SFT (CALVIN)",
   "paper": "2410.24164",
   "names": [
    "pi0(sft"
@@ -119,7 +119,7 @@
   ]
  },
  "bu2024clover": {
-  "name": "CLOVER (from RFTF(GR-MG))",
+  "name": "CLOVER",
   "paper": "2409.09016",
   "names": [
    "clover"
@@ -182,14 +182,14 @@
   ]
  },
  "chen2024fastv50dreamvla": {
-  "name": "FastV (50%) + DreamVLA (from DivPrune (30%) + DreamVLA)",
+  "name": "FastV (50%) + DreamVLA",
   "paper": "2403.06764",
   "names": [
    "fastv(50%)+dreamvla"
   ]
  },
  "chen2024fastv70dreamvla": {
-  "name": "FastV (70%) + DreamVLA (from DivPrune (30%) + DreamVLA)",
+  "name": "FastV (70%) + DreamVLA",
   "paper": "2403.06764",
   "names": [
    "fastv(70%)+dreamvla"
@@ -472,7 +472,7 @@
   ]
  },
  "du2024mdtv": {
-  "name": "MDT-V (from MDT-V + DC-QFA (FP8))",
+  "name": "MDT-V",
   "paper": "2401.09674",
   "names": [
    "mdtv"
@@ -991,13 +991,8 @@
   "name": "3D Diffuser Actor",
   "paper": "2402.10885",
   "names": [
-   "3ddiffuseractor"
-  ]
- },
- "ke20243ddiffusoractor": {
-  "name": "3D Diffusor Actor",
-  "paper": "2402.10885",
-  "names": [
+   "3dda",
+   "3ddiffuseractor",
    "3ddiffusoractor"
   ]
  },
@@ -2257,7 +2252,7 @@
   ]
  },
  "wang2026naiveasync": {
-  "name": "Naive Async (from REMAC)",
+  "name": "Naive Async",
   "paper": "2601.20130",
   "names": [
    "naiveasync"
@@ -2974,14 +2969,14 @@
   ]
  },
  "zhang2024sparsevlm50dreamvla": {
-  "name": "SparseVLM (50%) + DreamVLA (from DivPrune (30%) + DreamVLA)",
+  "name": "SparseVLM (50%) + DreamVLA",
   "paper": "2410.04417",
   "names": [
    "sparsevlm(50%)+dreamvla"
   ]
  },
  "zhang2024sparsevlm70dreamvla": {
-  "name": "SparseVLM (70%) + DreamVLA (from DivPrune (30%) + DreamVLA)",
+  "name": "SparseVLM (70%) + DreamVLA",
   "paper": "2410.04417",
   "names": [
    "sparsevlm(70%)+dreamvla"
@@ -3241,14 +3236,14 @@
   ]
  },
  "zhao2025vlacache50dreamvla": {
-  "name": "VLA-Cache (50%) + DreamVLA (from DivPrune (30%) + DreamVLA)",
+  "name": "VLA-Cache (50%) + DreamVLA",
   "paper": "2502.12384",
   "names": [
    "vlacache(50%)+dreamvla"
   ]
  },
  "zhao2025vlacache70dreamvla": {
-  "name": "VLA-Cache (70%) + DreamVLA (from DivPrune (30%) + DreamVLA)",
+  "name": "VLA-Cache (70%) + DreamVLA",
   "paper": "2502.12384",
   "names": [
    "vlacache(70%)+dreamvla"

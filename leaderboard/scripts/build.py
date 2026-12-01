@@ -21,12 +21,14 @@ from pathlib import Path
 import yaml
 
 from aggregate import DATA, ROOT, aggregate, load_models, trusted_results
+from papers import trusted
 
 
 def build(output: Path) -> dict:
     results = trusted_results(DATA / "observations.jsonl", DATA / "papers.json")
     distributions, _ = aggregate(results, *load_models(ROOT / "models.json"))
     papers = json.loads((DATA / "papers.json").read_text())
+    today = datetime.date.today()
     used = {
         paper
         for models in distributions.values()
@@ -47,8 +49,9 @@ def build(output: Path) -> dict:
             "metrics": [m for m in dict.fromkeys(declared) if m in seen] + sorted(seen - set(declared)),
         }
     data = {
-        "generated": datetime.date.today().isoformat(),
+        "generated": today.isoformat(),
         "papers_read": len(results),
+        "papers_trusted": sum(trusted(i, paper, today) for i, paper in papers.items()),
         "benchmarks": dict(sorted(benchmarks.items(), key=lambda kv: str(kv[1]["name"]).lower())),
         "models": distributions,
         "papers": {

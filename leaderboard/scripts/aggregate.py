@@ -68,10 +68,19 @@ def percent_scale(observations: list[dict], metas: dict) -> None:
         if overall_is_rate:
             rates, totals = rates + totals, rates + totals
         for o in group:
-            if len(rates) >= 3 and max(rates) <= 1:
+            if _fractions(rates):
                 o["scores"] = {k: v * 100 for k, v in o["scores"].items()}
-            if overall_is_rate and len(totals) >= 3 and max(totals) <= 1:
-                o["overall"], o["mean"] = (None if v is None else v * 100 for v in (o["overall"], o["mean"]))
+            if overall_is_rate and _fractions(totals):
+                o["overall"] = None if o["overall"] is None else o["overall"] * 100
+
+
+def _fractions(values: list[float]) -> bool:
+    """Heuristic: a table whose rates all sit in [0, 1]. Two near-zero percentages alone are not enough."""
+    return bool(values) and max(values) <= 1 and (len(values) >= 3 or min(values) >= 0.05)
+
+
+# Labels that name a role in one paper's table, not a model the next paper could mean too.
+_GENERIC = re.compile(r"(baseline|base|vanilla|default|full(model)?|original|none|w/o?.*|[+].*|variant.*|ablation.*)")
 
 
 def score_keys(meta: dict) -> set[str]:
@@ -81,20 +90,23 @@ def score_keys(meta: dict) -> set[str]:
 
 
 def overall(observation: dict, meta: dict) -> float | None:
-    """The benchmark's aggregate: our mean of its parts when defined, else the printed overall."""
-    if isinstance(meta.get("aggregation"), dict):
-        return observation["mean"]
-    return None if meta.get("aggregation") == "forbidden" else observation["overall"]
+    """The benchmark's aggregate: the mean of its parts when it defines one, else the printed overall."""
+    aggregation = meta.get("aggregation")
+    if isinstance(aggregation, dict):
+        parts = [observation["scores"].get(key) for key in aggregation.get("keys") or []]
+        return sum(parts) / len(parts) if parts and None not in parts else None
+    return None if aggregation == "forbidden" else observation["overall"]
 
 
 def summarise(reports: dict[str, float], own_paper: str | None, digits: int) -> dict:
     """reports: paper -> score. `common` is the value most papers print, usually copied from one source.
 
-    Scores are compared at the precision papers print them (`digits`), which is also what the site shows.
+    Papers round the same number differently (63.18 vs 63.2), so copies are matched at `digits` decimals;
+    each paper's own value is kept in `reports`.
     """
-    printed = {paper: round(score, digits) for paper, score in sorted(reports.items())}
-    scores = sorted(printed.values())
-    common, count = Counter(scores).most_common(1)[0]
+    reports = {paper: round(score, 2) for paper, score in sorted(reports.items())}
+    scores = sorted(reports.values())
+    common, count = Counter(round(score, digits) for score in scores).most_common(1)[0]
     return {
         "median": round(statistics.median(scores), 2),
         "min": scores[0],
@@ -102,8 +114,9 @@ def summarise(reports: dict[str, float], own_paper: str | None, digits: int) -> 
         "papers": len(scores),
         "common": common,
         "common_papers": count,
-        "first_party": printed.get(own_paper) if own_paper else None,
-        "reports": printed,
+        "digits": digits,
+        "first_party": reports.get(own_paper) if own_paper else None,
+        "reports": reports,
     }
 
 
@@ -126,10 +139,14 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             stats["observations"] += 1
             name = normalize(o["label"])
             model = names.get(name, name)
-            if model == name and o["own_method"] and result["paper"] in sole_model:
-                model = sole_model[result["paper"]]  # the paper's own headline row: "Ours" or a label we do not know
+            ours = not name or re.search(r"\bours?\b", o["label"], re.I)
+            if model not in models and o["own_method"] and ours and result["paper"] in sole_model:
+                model = sole_model[result["paper"]]  # the paper's own headline row, labelled "Ours"
             if o["variant"] or o["deviation"] or not model:
                 stats["skipped (variant, other protocol or unnamed)"] += 1
+                continue
+            if model not in models and (_GENERIC.fullmatch(model) or not (o["cites"] or o["own_method"])):
+                stats["skipped (label does not identify a model)"] += 1
                 continue
             labels[model][re.sub(r"\s*[\[(].*$", "", o["label"]).strip() or o["label"]] += 1
             if o["own_method"]:

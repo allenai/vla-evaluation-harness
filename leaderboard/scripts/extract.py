@@ -292,12 +292,14 @@ def main() -> None:
         path.write_text(json.dumps(record, ensure_ascii=False))
         return record
 
+    ids = ids[: args.limit]
     with ThreadPoolExecutor(args.workers) as pool:
-        for record in pool.map(one, ids[: args.limit]):
-            if record:
-                done[record["paper"]] = record
+        records = list(pool.map(one, ids))
+    done.update({record["paper"]: record for record in records if record})
     lines = [json.dumps(done[k], ensure_ascii=False, separators=(",", ":")) for k in sorted(done)]
     OBSERVATIONS.write_text("\n".join(lines) + "\n")
+    if failed := [arxiv_id for arxiv_id, record in zip(ids, records) if record is None]:
+        raise SystemExit(f"{len(failed)} of {len(ids)} papers failed: {' '.join(failed[:20])}")
 
 
 if __name__ == "__main__":

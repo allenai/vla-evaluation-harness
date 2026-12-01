@@ -101,7 +101,7 @@ def test_normalize_strips_citations_and_tags():
 
 def _observation(label, score, **overrides):
     base = {"benchmark": "calvin", "table": "T1", "label": label, "own_method": False, "variant": False}
-    return base | {"deviation": "", "scores": {}, "overall": score, "mean": None} | overrides
+    return base | {"deviation": "", "scores": {}, "overall": score, "mean": None, "cites": []} | overrides
 
 
 def test_aggregate_counts_each_paper_once_and_separates_copies():
@@ -126,6 +126,25 @@ def test_aggregate_resolves_ours_and_fraction_rates():
     metrics = aggregate.aggregate(results, {"gr1": "wu2023gr1"}, models)[0]["calvin"]["wu2023gr1"]["metrics"]
     assert metrics["overall"]["first_party"] == 3.06  # average length is not a rate and stays as printed
     assert metrics["1_task"]["reports"] == {"2401.00001": 90.0}
+
+
+def test_aggregate_pools_only_identifiable_models():
+    results = [
+        {
+            "paper": f"240{n}.0000{n}",
+            "observations": [
+                _observation("Baseline", 2.0),
+                _observation("NewNet (7B)", 3.0, own_method=n == 1, cites=[] if n == 1 else ["bib.bib1"]),
+                _observation("NewNet (ours)", 4.0, own_method=True),
+            ],
+        }
+        for n in (1, 2)
+    ]
+    models = {"a2024newnet": {"name": "NewNet", "paper": "2401.00001", "names": ["newnet"]}}
+    calvin = aggregate.aggregate(results, {"newnet": "a2024newnet"}, models)[0]["calvin"]
+    assert "baseline" not in calvin  # a role in each paper's table, not one shared policy
+    assert calvin["newnet(7b"]["metrics"]["overall"]["papers"] == 2  # a named variant stays its own model
+    assert calvin["a2024newnet"]["metrics"]["overall"]["reports"] == {"2401.00001": 4.0, "2402.00002": 4.0}
 
 
 def test_trust_gate():

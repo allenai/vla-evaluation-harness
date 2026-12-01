@@ -48,8 +48,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .strip-head { min-width: 240px; }
 .strip { display: block; width: 240px; height: 22px; }
 .strip line { stroke: var(--line); }
-.strip circle { fill: var(--other); opacity: 0.75; }
-.strip circle.same { fill: var(--accent); opacity: 1; }
+.strip rect { fill: var(--other); opacity: 0.8; }
+.strip rect.same { fill: var(--accent); opacity: 1; }
 .strip path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 footer { color: var(--muted); font-size: 0.82rem; margin-top: 22px; max-width: 80ch; }
 dialog { border: 1px solid var(--line); border-radius: 10px; padding: 0; width: min(720px, 94vw); max-height: 86vh; color: var(--ink); }
@@ -57,7 +57,9 @@ dialog::backdrop { background: rgb(23 45 54 / 0.35); }
 .dialog-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); }
 .dialog-header h2 { font-size: 1.05rem; margin: 0; }
 .dialog-header button { all: unset; cursor: pointer; font-size: 1.4rem; padding: 0 6px; }
-#detail-body { padding: 4px 18px 16px; }
+#detail-body { padding: 4px 18px 16px; overflow-x: auto; }
+#detail-body table { table-layout: auto; }
+#detail-body td:last-child { white-space: nowrap; color: var(--muted); }
 #detail-body table td { white-space: normal; padding: 7px 8px; font-size: 0.88rem; }
 #detail-body td.num { white-space: nowrap; font-weight: 600; }
 .tag { font-size: 0.72rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; margin-left: 6px; color: var(--muted); white-space: nowrap; }

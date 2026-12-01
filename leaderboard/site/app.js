@@ -26,17 +26,21 @@ function rows() {
   return out.sort((a, b) => sign * (a.summary[state.sort] - b.summary[state.sort]) || b.summary.papers - a.summary.papers);
 }
 
-// One dot per paper on the benchmark's score range; the pile at the most printed value is highlighted.
+const isSame = (summary, value) => summary.common_papers > 1 && Number(value.toFixed(summary.digits)) === summary.common;
+
+// Every report on a shared score axis; the pile at the most printed value is highlighted.
 function strip(summary, domain) {
   const [lo, hi] = domain, width = 240, x = (v) => 6 + ((Math.min(Math.max(v, lo), hi) - lo) / (hi - lo)) * (width - 12);
+  // one bar per 3px bucket; height grows with the log of how many papers land there, so none are dropped
   const piles = new Map();
-  let dots = "";
   for (const value of Object.values(summary.reports)) {
-    const slot = Math.round(x(value) / 3), height = piles.get(slot) || 0;
-    piles.set(slot, height + 1);
-    if (height > 5) continue;
-    const same = summary.common_papers > 1 && value === summary.common;
-    dots += `<circle class="${same ? "same" : ""}" cx="${x(value).toFixed(1)}" cy="${17 - height * 3}" r="2.4"/>`;
+    const slot = Math.round(x(value) / 3), pile = piles.get(slot) || { count: 0, same: false };
+    piles.set(slot, { count: pile.count + 1, same: pile.same || isSame(summary, value) });
+  }
+  let dots = "";
+  for (const [slot, pile] of piles) {
+    const height = Math.min(17, 3 + 3 * Math.log2(pile.count));
+    dots += `<rect class="${pile.same ? "same" : ""}" x="${slot * 3 - 1.2}" y="${(19.5 - height).toFixed(1)}" width="2.4" height="${height.toFixed(1)}" rx="1.2"/>`;
   }
   const m = x(summary.median).toFixed(1);
   return `<svg class="strip" viewBox="0 0 ${width} 22" role="img" aria-label="${summary.papers} reports from ${fmt(summary.min)} to ${fmt(summary.max)}"><line x1="6" x2="${width - 6}" y1="20" y2="20"/>${dots}<path d="M${m} 1v4"/></svg>`;
@@ -52,7 +56,7 @@ function render() {
   $("rows").innerHTML = list.map(({ key, model, summary }) => {
     // "same" needs at least two papers printing one value; everything else is an "other" report
     const shared = summary.common_papers > 1;
-    const rest = Object.values(summary.reports).filter((value) => !shared || value !== summary.common);
+    const rest = Object.values(summary.reports).filter((value) => !isSame(summary, value));
     const span = rest.length ? (Math.min(...rest) === Math.max(...rest) ? fmt(rest[0]) : `${fmt(Math.min(...rest))}–${fmt(Math.max(...rest))}`) : "";
     const same = shared ? `<span class="same">${fmt(summary.common)} × ${summary.common_papers}</span>` : `<span class="none">–</span>`;
     const other = rest.length && summary.papers > 1 ? `<span class="other">${rest.length} (${span})</span>` : `<span class="none">–</span>`;
@@ -81,7 +85,7 @@ function detail(key) {
   const body = Object.entries(summary.reports).sort((a, b) => b[1] - a[1]).map(([id, value]) => {
     const paper = data.papers[id] || {};
     const tags = (id === model.paper ? `<span class="tag">own paper</span>` : "") + (paper.venue && !/arxiv/i.test(paper.venue) ? `<span class="tag">${esc(paper.venue)}</span>` : "");
-    const cls = summary.common_papers > 1 && value === summary.common ? "same" : "other";
+    const cls = isSame(summary, value) ? "same" : "other";
     return `<tr><td class="num ${cls}">${fmt(value)}</td><td><a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">${esc(paper.title || id)}</a>${tags}</td><td>${esc((paper.date || "").slice(0, 7))}</td></tr>`;
   }).join("");
   $("detail-body").innerHTML = `<p>${summary.papers} papers; median ${fmt(summary.median)}.</p><table><tbody>${body}</tbody></table>`;
@@ -102,7 +106,7 @@ async function main() {
   fillMetrics(params.get("m"));
   if (params.get("n")) $("min-papers").value = params.get("n");
   $("search").value = params.get("q") || "";
-  $("updated").textContent = `${data.papers_read} papers read; updated ${data.generated}.`;
+  $("updated").textContent = `${data.papers_read} of ${data.papers_trusted} trusted papers read so far; updated ${data.generated}.`;
   $("benchmark").addEventListener("change", () => { fillMetrics(); render(); });
   for (const id of ["metric", "min-papers"]) $(id).addEventListener("change", render);
   $("search").addEventListener("input", render);
