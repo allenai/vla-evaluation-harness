@@ -23,8 +23,9 @@ them; its own runs are in [docs/benchmarks.md](../docs/benchmarks.md).
 | What to review next, largest effect first | `scripts/review.py` | no |
 | Static site | `scripts/build.py`, `site/` | no |
 
-The model only points at `[row, column]` cells and the code reads the numbers from them, so every score
-is a value printed in the paper's table (it can still be the wrong cell).
+The model only points at `[row, column]` cells and the code reads the numbers from them, so every
+sub-score is a value printed in the paper's table (it can still be the wrong cell). Where a benchmark
+defines its overall as the mean of sub-scores, the board computes that mean instead of using the paper's.
 A row counts when it is a method's headline result under the benchmark's standard protocol
 (`benchmarks/<key>.md`); ablations and rows the paper says use another setup are stored but not counted.
 
