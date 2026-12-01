@@ -2,6 +2,7 @@
 benchmark: maniskill2
 display_name: ManiSkill2
 paper_url: https://arxiv.org/abs/2302.04659
+paperswithcode: https://paperswithcode.co/benchmark/maniskill2
 metric:
   name: success_rate
   unit: '%'

@@ -18,6 +18,6 @@ Smoke test commands run:
 ```
 
 **Leaderboard data changes:**
-- [ ] `python leaderboard/scripts/validate.py` passes (use `--fix` to auto-sort and format)
+- [ ] `uv run --group leaderboard pytest leaderboard/tests` passes and `uv run leaderboard/scripts/build.py` builds
 
 <!-- Delete whichever section doesn't apply to your PR. -->

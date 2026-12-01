@@ -1,0 +1,3515 @@
+{
+ "agibot2025go1": {
+  "name": "GO-1",
+  "paper": "2503.06669",
+  "names": [
+   "go1"
+  ]
+ },
+ "arps": {
+  "name": "ARPS",
+  "paper": null,
+  "names": [
+   "arps",
+   "defaultarps",
+   "defaultarpsvjepa2"
+  ]
+ },
+ "bachmann2022multimae": {
+  "name": "MultiMAE",
+  "paper": "2204.01678",
+  "names": [
+   "multimae"
+  ]
+ },
+ "bai2025evolvevla": {
+  "name": "EVOLVE-VLA",
+  "paper": "2512.14666",
+  "names": [
+   "evolvevla"
+  ]
+ },
+ "bai2026bridgewa": {
+  "name": "Bridge-WA",
+  "paper": "2607.02195",
+  "names": [
+   "bridgewa"
+  ]
+ },
+ "bai2026laravla": {
+  "name": "LaRA-VLA",
+  "paper": "2602.01166",
+  "names": [
+   "laravla"
+  ]
+ },
+ "bhat20253dcavla": {
+  "name": "3D-CAVLA",
+  "paper": "2505.05800",
+  "names": [
+   "3dcavla"
+  ]
+ },
+ "bi2025motus": {
+  "name": "Motus",
+  "paper": "2512.13030",
+  "names": [
+   "motus"
+  ]
+ },
+ "black2023susie": {
+  "name": "SuSIE",
+  "paper": "2310.10639",
+  "names": [
+   "susie"
+  ]
+ },
+ "black2024pi0": {
+  "name": "π₀",
+  "paper": "2410.24164",
+  "names": [
+   "$\\pi0$",
+   "$\\pi0$baseline",
+   "$\\pi\\{0}$",
+   "$\\pi{0}$",
+   "pi0",
+   "pi0first",
+   "pi{0}"
+  ]
+ },
+ "black2024pi0beta": {
+  "name": "pi0-Beta",
+  "paper": "2410.24164",
+  "names": [
+   "pi0beta"
+  ]
+ },
+ "black2024pi0lpft": {
+  "name": "π₀ (LIBERO-Plus finetuned)",
+  "paper": "2410.24164",
+  "names": [
+   "pi0liberoplusfinetuned"
+  ]
+ },
+ "black2024pi0sft": {
+  "name": "π₀ SFT (CALVIN)",
+  "paper": "2410.24164",
+  "names": [
+   "pi0sft"
+  ]
+ },
+ "black2024pi0uniform": {
+  "name": "pi0-Uniform",
+  "paper": "2410.24164",
+  "names": [
+   "pi0uniform"
+  ]
+ },
+ "black2025rtc": {
+  "name": "RTC",
+  "paper": "2506.07339",
+  "names": [
+   "pi0.5rtc",
+   "rtc"
+  ]
+ },
+ "black2025ttrtc": {
+  "name": "Training-Time RTC",
+  "paper": "2512.05964",
+  "names": [
+   "trainingtimertc"
+  ]
+ },
+ "brohan2022rt1": {
+  "name": "RT-1",
+  "paper": "2212.06817",
+  "names": [
+   "rt1"
+  ]
+ },
+ "bu2024clover": {
+  "name": "CLOVER",
+  "paper": "2409.09016",
+  "names": [
+   "clover"
+  ]
+ },
+ "bu2025univla": {
+  "name": "UniVLA",
+  "paper": "2505.06111",
+  "names": [
+   "univla"
+  ]
+ },
+ "bu2025univlabridge": {
+  "name": "UniVLA (Bridge)",
+  "paper": "2505.06111",
+  "names": [
+   "univlabridge"
+  ]
+ },
+ "cai2026xiaomirobotics0": {
+  "name": "Xiaomi-Robotics-0",
+  "paper": "2602.12684",
+  "names": [
+   "xiaomirobotics0"
+  ]
+ },
+ "caron2021dinov1dp": {
+  "name": "DINOv1 + Diffusion Policy",
+  "paper": "2104.14294",
+  "names": [
+   "dinov1+diffusionpolicy"
+  ]
+ },
+ "cen2025rynnvla002": {
+  "name": "RynnVLA-002",
+  "paper": "2511.17502",
+  "names": [
+   "rynnvla002"
+  ]
+ },
+ "cen2025worldvla": {
+  "name": "WorldVLA",
+  "paper": "2506.21539",
+  "names": [
+   "worldvla",
+   "worldvla512×512"
+  ]
+ },
+ "chen2021mocov3dp": {
+  "name": "MoCov3 + Diffusion Policy",
+  "paper": "2104.02057",
+  "names": [
+   "mocov3+diffusionpolicy"
+  ]
+ },
+ "chen2023polarnet": {
+  "name": "PolarNet",
+  "paper": "2309.15596",
+  "names": [
+   "polarnet"
+  ]
+ },
+ "chen2024fastv50dreamvla": {
+  "name": "FastV (50%) + DreamVLA",
+  "paper": "2403.06764",
+  "names": [
+   "fastv50%+dreamvla"
+  ]
+ },
+ "chen2024fastv70dreamvla": {
+  "name": "FastV (70%) + DreamVLA",
+  "paper": "2403.06764",
+  "names": [
+   "fastv70%+dreamvla"
+  ]
+ },
+ "chen2024moto": {
+  "name": "Moto",
+  "paper": "2412.04445",
+  "names": [
+   "moto",
+   "motogpt"
+  ]
+ },
+ "chen2025internvlam1": {
+  "name": "InternVLA-M1",
+  "paper": "2510.13778",
+  "names": [
+   "internvlam1"
+  ]
+ },
+ "chen2025pi05flowsde": {
+  "name": "π₀.₅ Flow-SDE (CALVIN)",
+  "paper": "2510.25889",
+  "names": [
+   "pi0.5flowsdecalvin"
+  ]
+ },
+ "chen2025udvla": {
+  "name": "UD-VLA",
+  "paper": "2511.01718",
+  "names": [
+   "udvla"
+  ]
+ },
+ "chen2025villax": {
+  "name": "villa-X",
+  "paper": "2507.23682",
+  "names": [
+   "villax"
+  ]
+ },
+ "chen2026abotm05": {
+  "name": "ABot-M0.5",
+  "paper": "2607.00678",
+  "names": [
+   "abotm0.5"
+  ]
+ },
+ "chen2026dfmvlaembed": {
+  "name": "DFM-VLA+Embed",
+  "paper": "2603.26320",
+  "names": [
+   "dfmvla+embed"
+  ]
+ },
+ "chen2026dfmvlahead": {
+  "name": "DFM-VLA+Head",
+  "paper": "2603.26320",
+  "names": [
+   "dfmvla+head"
+  ]
+ },
+ "chen2026dial": {
+  "name": "DIAL",
+  "paper": "2603.29844",
+  "names": [
+   "dial"
+  ]
+ },
+ "chen2026flowmatching3d": {
+  "name": "3D Flow Matching",
+  "paper": "2607.03865",
+  "names": [
+   "3dflowmatching"
+  ]
+ },
+ "chen2026geoalign": {
+  "name": "GeoAlign",
+  "paper": "2606.03240",
+  "names": [
+   "geoalign"
+  ]
+ },
+ "chen2026oasis": {
+  "name": "OASIS",
+  "paper": "2605.25829",
+  "names": [
+   "oasis"
+  ]
+ },
+ "chen2026pointact": {
+  "name": "PointACT",
+  "paper": "2605.21414",
+  "names": [
+   "pointact"
+  ]
+ },
+ "chen2026stmerge": {
+  "name": "ST-Merge",
+  "paper": "2606.29350",
+  "names": [
+   "stmerge"
+  ]
+ },
+ "cheng2024quest": {
+  "name": "QueST",
+  "paper": "2407.07998",
+  "names": [
+   "quest"
+  ]
+ },
+ "cheng2026divprune30dreamvla": {
+  "name": "DivPrune (30%) + DreamVLA",
+  "paper": "2603.22991",
+  "names": [
+   "divprune30%+dreamvla"
+  ]
+ },
+ "cheng2026divprune50dreamvla": {
+  "name": "DivPrune (50%) + DreamVLA",
+  "paper": "2603.22991",
+  "names": [
+   "divprune50%+dreamvla"
+  ]
+ },
+ "cheng2026divprune70dreamvla": {
+  "name": "DivPrune (70%) + DreamVLA",
+  "paper": "2603.22991",
+  "names": [
+   "divprune70%+dreamvla"
+  ]
+ },
+ "cheng2026vlaiap30dreamvla": {
+  "name": "VLA-IAP (30%) + DreamVLA",
+  "paper": "2603.22991",
+  "names": [
+   "vlaiap30%+dreamvla"
+  ]
+ },
+ "cheng2026vlaiap50dreamvla": {
+  "name": "VLA-IAP (50%) + DreamVLA",
+  "paper": "2603.22991",
+  "names": [
+   "vlaiap50%+dreamvla"
+  ]
+ },
+ "cheng2026vlaiap70dreamvla": {
+  "name": "VLA-IAP (70%) + DreamVLA",
+  "paper": "2603.22991",
+  "names": [
+   "vlaiap70%+dreamvla"
+  ]
+ },
+ "chi2023diffusionpolicy": {
+  "name": "Diffusion Policy",
+  "paper": "2303.04137",
+  "names": [
+   "diff.policy",
+   "diffusionpolicy",
+   "diffusionpolicyt",
+   "dp"
+  ]
+ },
+ "chi2023diffusionpolicycnn": {
+  "name": "Diffusion Policy CNN",
+  "paper": "2303.04137",
+  "names": [
+   "diffpcnn",
+   "diffusionpolicycnn"
+  ]
+ },
+ "chung2025slotssm": {
+  "name": "Naive Embodied-SlotSSM",
+  "paper": "2511.11478",
+  "names": [
+   "naiveembodiedslotssm"
+  ]
+ },
+ "chung2025slotvlah1": {
+  "name": "SlotVLA (h=1)",
+  "paper": "2511.11478",
+  "names": [
+   "slotvlah=1"
+  ]
+ },
+ "chung2025slotvlah8": {
+  "name": "SlotVLA (h=8)",
+  "paper": "2511.11478",
+  "names": [
+   "slotvlah=8"
+  ]
+ },
+ "collaboration2023rt1x": {
+  "name": "RT-1-X",
+  "paper": "2310.08864",
+  "names": [
+   "rt1x"
+  ]
+ },
+ "collaboration2023rt2x": {
+  "name": "RT-2-X",
+  "paper": "2310.08864",
+  "names": [
+   "rt2x"
+  ]
+ },
+ "cui2026atvla": {
+  "name": "AtVLA (Full)",
+  "paper": "2608.02197",
+  "names": [
+   "atvlafull"
+  ]
+ },
+ "cui2026pi0cropping": {
+  "name": "π₀ + Cropping",
+  "paper": "2608.02197",
+  "names": [
+   "pi0+cropping"
+  ]
+ },
+ "cui2026pi0registers": {
+  "name": "π₀ + Registers",
+  "paper": "2608.02197",
+  "names": [
+   "pi0+registers"
+  ]
+ },
+ "dai2026pi05pastactions": {
+  "name": "π₀.₅ w/ past actions",
+  "paper": "2603.04639",
+  "names": [
+   "pi0.5w/pastactions"
+  ]
+ },
+ "dai2026skip": {
+  "name": "SkiP (π₀.₅)",
+  "paper": "2605.15536",
+  "names": [
+   "skippi0.5"
+  ]
+ },
+ "dai2026spr": {
+  "name": "SPR",
+  "paper": "2603.09292",
+  "names": [
+   "spr"
+  ]
+ },
+ "deng2026robotdift": {
+  "name": "Robot-DIFT",
+  "paper": "2602.11934",
+  "names": [
+   "robotdift"
+  ]
+ },
+ "ding2026mindvla": {
+  "name": "Mind-VLA",
+  "paper": "2608.04633",
+  "names": [
+   "mindvla"
+  ]
+ },
+ "dogan2025thinkact": {
+  "name": "ThinkAct",
+  "paper": "2507.16815",
+  "names": [
+   "thinkact"
+  ]
+ },
+ "dong2026actioncodecbar": {
+  "name": "ActionCodec-BAR",
+  "paper": "2602.15397",
+  "names": [
+   "actioncodecbar"
+  ]
+ },
+ "dosovitskiy2020vitindp": {
+  "name": "ViT-IN + Diffusion Policy",
+  "paper": "2010.11929",
+  "names": [
+   "vitin+diffusionpolicy"
+  ]
+ },
+ "du2024mdtv": {
+  "name": "MDT-V",
+  "paper": "2401.09674",
+  "names": [
+   "mdtv"
+  ]
+ },
+ "du2025himoevla": {
+  "name": "HiMoE-VLA",
+  "paper": "2512.05693",
+  "names": [
+   "himoevla"
+  ]
+ },
+ "du2026cfvla": {
+  "name": "CF-VLA",
+  "paper": "2604.24622",
+  "names": [
+   "cfvla"
+  ]
+ },
+ "dynaharness": {
+  "name": "DynaHarness",
+  "paper": null,
+  "names": [
+   "dynaharness",
+   "dynaharness,archivedfinal"
+  ]
+ },
+ "emmax": {
+  "name": "Emma-X",
+  "paper": null,
+  "names": [
+   "emmax",
+   "emmax7b"
+  ]
+ },
+ "fan2025dtp": {
+  "name": "DTP",
+  "paper": "2502.10040",
+  "names": [
+   "dtp"
+  ]
+ },
+ "fan2026rtcf": {
+  "name": "RTCF",
+  "paper": "2608.04527",
+  "names": [
+   "rtcf"
+  ]
+ },
+ "fang2025sam2act": {
+  "name": "SAM2Act",
+  "paper": "2501.18564",
+  "names": [
+   "sam2act"
+  ]
+ },
+ "fei2025openvlafull": {
+  "name": "OpenVLA*-Full",
+  "paper": "2511.15605",
+  "names": [
+   "openvlafull"
+  ]
+ },
+ "feng2025vipavla": {
+  "name": "VIPA-VLA",
+  "paper": "2512.13080",
+  "names": [
+   "vipavla"
+  ]
+ },
+ "feng2026uvt": {
+  "name": "UVT",
+  "paper": "2608.03563",
+  "names": [
+   "uvt"
+  ]
+ },
+ "framesamp": {
+  "name": "FrameSamp",
+  "paper": "2603.04639",
+  "names": [
+   "framesamp",
+   "framsamp"
+  ]
+ },
+ "framesamp+modul": {
+  "name": "FrameSamp + Modul",
+  "paper": "2610.04701",
+  "names": [
+   "framesamp+modul",
+   "framesampw/modul"
+  ]
+ },
+ "fu2025mergevlaties": {
+  "name": "MergeVLA_TIES",
+  "paper": "2511.18810",
+  "names": [
+   "mergevlaties"
+  ]
+ },
+ "fu2026capx": {
+  "name": "CaP-Agent0",
+  "paper": null,
+  "names": [
+   "capagent0",
+   "capx"
+  ]
+ },
+ "fu2026capxsam2": {
+  "name": "SAM2-TinyViT-21M-CaP-Agent0",
+  "paper": null,
+  "names": [
+   "sam2tinyvit21mcapagent0"
+  ]
+ },
+ "galanti2026pigey": {
+  "name": "Pigey",
+  "paper": "2607.21725",
+  "names": [
+   "pigey"
+  ]
+ },
+ "gani2026robotales": {
+  "name": "RoboTALES",
+  "paper": "2607.06018",
+  "names": [
+   "robotales"
+  ]
+ },
+ "gervet2023act3d": {
+  "name": "Act3D",
+  "paper": "2306.17817",
+  "names": [
+   "act3d"
+  ]
+ },
+ "goyal2023rvt": {
+  "name": "RVT",
+  "paper": "2306.14896",
+  "names": [
+   "rvt"
+  ]
+ },
+ "goyal2024rvt2": {
+  "name": "RVT-2",
+  "paper": "2406.08545",
+  "names": [
+   "rvt2"
+  ]
+ },
+ "goyal2025vla0": {
+  "name": "VLA-0",
+  "paper": "2510.13054",
+  "names": [
+   "vla0"
+  ]
+ },
+ "goyal2025vla008b": {
+  "name": "VLA-0 (0.8B, from CLAP)",
+  "paper": "2510.13054",
+  "names": [
+   "vla00.8b,fromclap"
+  ]
+ },
+ "goyal2025vla02b": {
+  "name": "VLA-0 (2B, from CLAP)",
+  "paper": "2510.13054",
+  "names": [
+   "vla02b,fromclap"
+  ]
+ },
+ "goyal2025vla04b": {
+  "name": "VLA-0 (4B, from CLAP)",
+  "paper": "2510.13054",
+  "names": [
+   "vla04b,fromclap"
+  ]
+ },
+ "groundsg": {
+  "name": "GroundSG",
+  "paper": "2603.04639",
+  "names": [
+   "groundsg",
+   "groundsg+oracle"
+  ]
+ },
+ "guhur2022hiveformer": {
+  "name": "HiveFormer",
+  "paper": "2209.04899",
+  "names": [
+   "hiveformer"
+  ]
+ },
+ "guo2025glad": {
+  "name": "GLaD",
+  "paper": "2512.09619",
+  "names": [
+   "glad"
+  ]
+ },
+ "guo2025grape": {
+  "name": "GRAPE",
+  "paper": "2501.16664",
+  "names": [
+   "grape"
+  ]
+ },
+ "guo2025vlareasoneroctosmall": {
+  "name": "VLA-Reasoner (Octo-Small)",
+  "paper": "2509.22643",
+  "names": [
+   "vlareasoneroctosmall"
+  ]
+ },
+ "guo2026geact": {
+  "name": "GE-Act",
+  "paper": null,
+  "names": [
+   "geact"
+  ]
+ },
+ "guo2026reflexpi0": {
+  "name": "π₀ + Reflex",
+  "paper": "2607.14695",
+  "names": [
+   "pi0+reflex"
+  ]
+ },
+ "guo2026reflexpi05": {
+  "name": "π₀.₅ + Reflex",
+  "paper": "2607.14695",
+  "names": [
+   "pi0.5+reflex"
+  ]
+ },
+ "guo2026xwam": {
+  "name": "X-WAM",
+  "paper": "2604.26694",
+  "names": [
+   "xwam"
+  ]
+ },
+ "ha2026equivla": {
+  "name": "EquiVLA",
+  "paper": "2606.19784",
+  "names": [
+   "equivla"
+  ]
+ },
+ "ha2026equivlaabs": {
+  "name": "EquiVLA (absolute control)",
+  "paper": "2606.19784",
+  "names": [
+   "equivlaabsolutecontrol"
+  ]
+ },
+ "haldar2024baku": {
+  "name": "BAKU",
+  "paper": "2406.07539",
+  "names": [
+   "baku"
+  ]
+ },
+ "han2024dpvla": {
+  "name": "DP-VLA",
+  "paper": "2410.15549",
+  "names": [
+   "dpvla"
+  ]
+ },
+ "han2026bspdiff": {
+  "name": "Diff. 1X + BSP",
+  "paper": "2607.09648",
+  "names": [
+   "diff.1x+bsp"
+  ]
+ },
+ "han2026bspreg": {
+  "name": "Reg. 1X + BSP",
+  "paper": "2607.09648",
+  "names": [
+   "reg.1x+bsp"
+  ]
+ },
+ "han2026gam": {
+  "name": "GAM",
+  "paper": "2606.17046",
+  "names": [
+   "gam"
+  ]
+ },
+ "hatch2024ghilglue": {
+  "name": "GHIL-Glue (SuSIE)",
+  "paper": "2410.20018",
+  "names": [
+   "ghilglue",
+   "ghilgluesusie"
+  ]
+ },
+ "he2021mae": {
+  "name": "MAE",
+  "paper": "2111.06377",
+  "names": [
+   "mae"
+  ]
+ },
+ "he20253dforesight": {
+  "name": "3D Foresight",
+  "paper": "2502.10028",
+  "names": [
+   "3dforesight"
+  ]
+ },
+ "hejna2025deminf": {
+  "name": "DemInf",
+  "paper": null,
+  "names": [
+   "deminf"
+  ]
+ },
+ "hou2024ditpolicy": {
+  "name": "DiT Policy",
+  "paper": "2410.15959",
+  "names": [
+   "ditpolicy"
+  ]
+ },
+ "hou2025dita": {
+  "name": "Dita",
+  "paper": "2503.19757",
+  "names": [
+   "dita"
+  ]
+ },
+ "hu2024vpp": {
+  "name": "VPP",
+  "paper": "2412.14803",
+  "names": [
+   "vpp"
+  ]
+ },
+ "hu2025pam": {
+  "name": "PAM",
+  "paper": "2512.24638",
+  "names": [
+   "pam"
+  ]
+ },
+ "hu2026behaviorvla": {
+  "name": "BehaviorVLA",
+  "paper": "2605.22671",
+  "names": [
+   "behaviorvla"
+  ]
+ },
+ "huang2025enerverse": {
+  "name": "EnerVerse",
+  "paper": "2501.01895",
+  "names": [
+   "enerverse"
+  ]
+ },
+ "huang2026cogactecovla25va": {
+  "name": "CogACT + EcoVLA (25%, VA)",
+  "paper": "2602.00780",
+  "names": [
+   "cogact+ecovla25%,va"
+  ]
+ },
+ "huang2026crossview": {
+  "name": "Cross-View Action Consistency",
+  "paper": "2608.06965",
+  "names": [
+   "crossviewactionconsistencyproposed,bilateralk=2"
+  ]
+ },
+ "huang2026fastthinkact": {
+  "name": "Fast-ThinkAct",
+  "paper": "2601.09708",
+  "names": [
+   "fastthinkact"
+  ]
+ },
+ "huang2026mint4b": {
+  "name": "MINT-4B",
+  "paper": "2602.08602",
+  "names": [
+   "mint4b"
+  ]
+ },
+ "huang2026roboharness": {
+  "name": "RoboHarness",
+  "paper": "2607.18060",
+  "names": [
+   "roboharness"
+  ]
+ },
+ "hung2025nora": {
+  "name": "NORA",
+  "paper": "2504.19854",
+  "names": [
+   "nora"
+  ]
+ },
+ "intelligence2025pi05": {
+  "name": "π₀.₅",
+  "paper": "2504.16054",
+  "names": [
+   "$\\pi\\{0.5}$",
+   "$\\pi{0.5}$",
+   "pi0.5",
+   "pi0.5base",
+   "pi0.5first",
+   "pi0.5ki",
+   "pi0.5reactivebaseline",
+   "pi0.5vanilla",
+   "pi{0.5}",
+   "pi{0.5}basemodel",
+   "reactivebaseline$\\pi{0.5}^{\\dagger}$"
+  ]
+ },
+ "intelligence2025pi05fewshot": {
+  "name": "π₀.₅ (Few-shot Fine-tuned)",
+  "paper": "2504.16054",
+  "names": [
+   "pi0.5fewshotfinetuned"
+  ]
+ },
+ "intelligence2025pi05full": {
+  "name": "π₀.₅ (Full Fine-tuned)",
+  "paper": "2504.16054",
+  "names": [
+   "pi0.5fullfinetuned"
+  ]
+ },
+ "intelligence2025pi05lerobot": {
+  "name": "π₀.₅ (LeRobot)",
+  "paper": "2504.16054",
+  "names": [
+   "pi0.5lerobot"
+  ]
+ },
+ "intelligence2025pi05lpft": {
+  "name": "π₀.₅ (LIBERO-Plus finetuned)",
+  "paper": "2504.16054",
+  "names": [
+   "pi0.5liberoplusfinetuned"
+  ]
+ },
+ "intelligence2025pi05sft": {
+  "name": "π₀.₅ (SFT)",
+  "paper": "2504.16054",
+  "names": [
+   "pi0.5sft"
+  ]
+ },
+ "islam2026sureflow": {
+  "name": "SUREFlow",
+  "paper": "2607.10504",
+  "names": [
+   "sureflow"
+  ]
+ },
+ "james2021c2farmbc": {
+  "name": "C2F-ARM-BC",
+  "paper": "2106.12534",
+  "names": [
+   "c2farmbc"
+  ]
+ },
+ "jang2025contextvlapi0": {
+  "name": "ContextVLA (pi0)",
+  "paper": "2510.04246",
+  "names": [
+   "contextvlapi0"
+  ]
+ },
+ "jang2025contextvlapi0fast": {
+  "name": "ContextVLA (pi0-FAST)",
+  "paper": "2510.04246",
+  "names": [
+   "contextvlapi0fast"
+  ]
+ },
+ "jawaid2026nac": {
+  "name": "NAC",
+  "paper": "2606.21372",
+  "names": [
+   "nac"
+  ]
+ },
+ "jia2024lift3d": {
+  "name": "Lift3D",
+  "paper": "2411.18623",
+  "names": [
+   "lift3d"
+  ]
+ },
+ "jia2024mail": {
+  "name": "MAIL",
+  "paper": "2406.08234",
+  "names": [
+   "mail"
+  ]
+ },
+ "jia2025pmpxyz": {
+  "name": "PMP-xyz",
+  "paper": "2510.20406",
+  "names": [
+   "pmpxyz"
+  ]
+ },
+ "jia2025pointmappolicy": {
+  "name": "PointMapPolicy",
+  "paper": "2510.20406",
+  "names": [
+   "pointmappolicy"
+  ]
+ },
+ "jiang2025asyncvla": {
+  "name": "AsyncVLA",
+  "paper": "2511.14148",
+  "names": [
+   "asyncvla"
+  ]
+ },
+ "jiang2026memoryvamdit": {
+  "name": "MemoryVAM (DiT)",
+  "paper": "2606.20679",
+  "names": [
+   "memoryvamdit"
+  ]
+ },
+ "jiang2026memoryvamunet": {
+  "name": "MemoryVAM (UNet)",
+  "paper": "2606.20679",
+  "names": [
+   "memoryvamunet"
+  ]
+ },
+ "jiang2026mobilesam2": {
+  "name": "MobileSAM2-23M-CaP-Agent0",
+  "paper": "2607.12297",
+  "names": [
+   "mobilesam223mcapagent0"
+  ]
+ },
+ "jiang2026slp": {
+  "name": "Structural Latent Points",
+  "paper": "2605.21258",
+  "names": [
+   "structurallatentpoints"
+  ]
+ },
+ "ke20243ddiffuseractor": {
+  "name": "3D Diffuser Actor",
+  "paper": "2402.10885",
+  "names": [
+   "3da",
+   "3dda",
+   "3ddiffactor",
+   "3ddiffuser",
+   "3ddiffuseractor",
+   "3ddiffusionactor",
+   "3ddiffusoractor"
+  ]
+ },
+ "kim2024openvla": {
+  "name": "OpenVLA",
+  "paper": "2406.09246",
+  "names": [
+   "openvla"
+  ]
+ },
+ "kim2024openvlastarcosmosreason1": {
+  "name": "Cosmos-Reason1+OpenVLA*",
+  "paper": "2406.09246",
+  "names": [
+   "cosmosreason1+openvla"
+  ]
+ },
+ "kim2024openvlastarllavanextvideo": {
+  "name": "LLaVA-Next-Video+OpenVLA*",
+  "paper": "2406.09246",
+  "names": [
+   "llavanextvideo+openvla"
+  ]
+ },
+ "kim2024openvlastarplanner": {
+  "name": "GPT-4o+OpenVLA*",
+  "paper": "2406.09246",
+  "names": [
+   "gpt4o+openvla"
+  ]
+ },
+ "kim2024openvlastarqwen25vl": {
+  "name": "Qwen2.5-VL+OpenVLA*",
+  "paper": "2406.09246",
+  "names": [
+   "qwen2.5vl+openvla"
+  ]
+ },
+ "kim2024openvlastarrobobrain20": {
+  "name": "RoboBrain-2.0+OpenVLA*",
+  "paper": "2406.09246",
+  "names": [
+   "robobrain2.0+openvla"
+  ]
+ },
+ "kim2024openvlastarvebrain": {
+  "name": "VeBrain+OpenVLA*",
+  "paper": "2406.09246",
+  "names": [
+   "vebrain+openvla"
+  ]
+ },
+ "kim2025openvlaoft": {
+  "name": "OpenVLA-OFT",
+  "paper": "2502.19645",
+  "names": [
+   "openvlaoft",
+   "openvlaoftopenvla+pd&ac,contl1"
+  ]
+ },
+ "kim2025openvlaoftmulti": {
+  "name": "OpenVLA-OFT (multi-view)",
+  "paper": "2502.19645",
+  "names": [
+   "openvlaoftm",
+   "openvlaoftmultiview"
+  ]
+ },
+ "kim2025openvlaoftwrist": {
+  "name": "OpenVLA-OFT (wrist-view)",
+  "paper": "2502.19645",
+  "names": [
+   "openvlaoftw",
+   "openvlaoftwristview"
+  ]
+ },
+ "kim2026cosmospolicy": {
+  "name": "Cosmos Policy",
+  "paper": "2601.16163",
+  "names": [
+   "cosmospolicy"
+  ]
+ },
+ "kim2026qwen25vl7binstruct": {
+  "name": "Qwen2.5VL-7B-Instruct",
+  "paper": "2603.21341",
+  "names": [
+   "qwen2.5vl7binstruct"
+  ]
+ },
+ "kim2026rldx1": {
+  "name": "RLDX-1",
+  "paper": "2605.03269",
+  "names": [
+   "rldx1"
+  ]
+ },
+ "kim2026roboalignworl": {
+  "name": "RoboAlign w/o RL",
+  "paper": "2603.21341",
+  "names": [
+   "roboalignw/orl"
+  ]
+ },
+ "kong2026extoken": {
+  "name": "ExToken",
+  "paper": "2607.12931",
+  "names": [
+   "extoken"
+  ]
+ },
+ "kong2026hiroc": {
+  "name": "HiRoC",
+  "paper": "2608.05999",
+  "names": [
+   "hiroc"
+  ]
+ },
+ "koo2025hamlet": {
+  "name": "HAMLET",
+  "paper": "2510.00695",
+  "names": [
+   "hamlet"
+  ]
+ },
+ "kosmos2": {
+  "name": "KosMos-2",
+  "paper": null,
+  "names": [
+   "kosmos2",
+   "kosmos21.7b"
+  ]
+ },
+ "lee2024vqbet": {
+  "name": "VQ-BeT",
+  "paper": "2403.03181",
+  "names": [
+   "vqbet"
+  ]
+ },
+ "lee2025molmoact7bdfinetuned": {
+  "name": "MolmoAct-7B-D (fine-tuned)",
+  "paper": "2508.07917",
+  "names": [
+   "molmoact7bd"
+  ]
+ },
+ "lee2026cotinyvla": {
+  "name": "CoTinyVLA",
+  "paper": "2607.25487",
+  "names": [
+   "cotinyvla"
+  ]
+ },
+ "lee2026tbdvla": {
+  "name": "TBD-VLA",
+  "paper": "2606.07895",
+  "names": [
+   "tbdvla"
+  ]
+ },
+ "lei2026openspm": {
+  "name": "OpenSPM",
+  "paper": "2606.29936",
+  "names": [
+   "openspm"
+  ]
+ },
+ "li2023chaineddiffuser": {
+  "name": "ChainedDiffuser",
+  "paper": "2311.01797",
+  "names": [
+   "chaineddiffuser"
+  ]
+ },
+ "li2023roboflamingo": {
+  "name": "RoboFlamingo",
+  "paper": "2311.01378",
+  "names": [
+   "roboflamingo"
+  ]
+ },
+ "li2023roboflamingoabcd": {
+  "name": "RoboFlamingo (ABCD→D)",
+  "paper": "2311.01378",
+  "names": [
+   "roboflamingoabcd→d"
+  ]
+ },
+ "li2024a14368": {
+  "name": "GR-MG",
+  "paper": "2408.14368",
+  "names": [
+   "grmg"
+  ]
+ },
+ "li2024coavla": {
+  "name": "CoA-VLA",
+  "paper": "2412.20451",
+  "names": [
+   "coavla"
+  ]
+ },
+ "li2024cogact": {
+  "name": "CogACT",
+  "paper": "2411.19650",
+  "names": [
+   "cogact",
+   "cogactbase"
+  ]
+ },
+ "li2024cogactlarge": {
+  "name": "CogACT-Large",
+  "paper": "2411.19650",
+  "names": [
+   "cogactlarge"
+  ]
+ },
+ "li2024minivla": {
+  "name": "MiniVLA",
+  "paper": "2407.01584",
+  "names": [
+   "minivla"
+  ]
+ },
+ "li2024robovlms": {
+  "name": "RoboVLMs",
+  "paper": "2412.14058",
+  "names": [
+   "kosmosp.h.robovlms",
+   "robovlm",
+   "robovlms"
+  ]
+ },
+ "li2025adpro": {
+  "name": "ADPro",
+  "paper": "2508.06266",
+  "names": [
+   "adpro"
+  ]
+ },
+ "li2025cogvla": {
+  "name": "CogVLA",
+  "paper": "2508.21046",
+  "names": [
+   "cogvla"
+  ]
+ },
+ "li2025cronusvla05b": {
+  "name": "CronusVLA (0.5B)",
+  "paper": "2506.19816",
+  "names": [
+   "cronusvla0.5b"
+  ]
+ },
+ "li2025latbot": {
+  "name": "LatBot",
+  "paper": "2511.23034",
+  "names": [
+   "latbot"
+  ]
+ },
+ "li2025qdepthvlagoogle": {
+  "name": "QDepth-VLA (Google)",
+  "paper": "2510.14836",
+  "names": [
+   "qdepthvlagoogle"
+  ]
+ },
+ "li2025simplevlarl": {
+  "name": "SimpleVLA-RL",
+  "paper": "2509.09674",
+  "names": [
+   "simplevlarl"
+  ]
+ },
+ "li2025spatialforcing": {
+  "name": "Spatial Forcing",
+  "paper": "2510.12276",
+  "names": [
+   "spatialforcing"
+  ]
+ },
+ "li2025spvla": {
+  "name": "SP-VLA",
+  "paper": "2506.12723",
+  "names": [
+   "spvla",
+   "spvlaopenvla"
+  ]
+ },
+ "li2026camvlagroot": {
+  "name": "GR00T N1.7 + CamVLA",
+  "paper": "2607.05396",
+  "names": [
+   "gr00tn1.7+camvla"
+  ]
+ },
+ "li2026dypesvla": {
+  "name": "DyPES-VLA",
+  "paper": "2608.06374",
+  "names": [
+   "dypesvla"
+  ]
+ },
+ "li2026fomovla": {
+  "name": "FoMoVLA",
+  "paper": "2607.14739",
+  "names": [
+   "fomovla"
+  ]
+ },
+ "li2026lingbotva": {
+  "name": "LingBot-VA",
+  "paper": "2601.21998",
+  "names": [
+   "lingbotva"
+  ]
+ },
+ "li2026mola": {
+  "name": "MoLA",
+  "paper": "2605.12167",
+  "names": [
+   "mola"
+  ]
+ },
+ "li2026prigodp": {
+  "name": "PriGo-DP",
+  "paper": "2607.07076",
+  "names": [
+   "prigodp"
+  ]
+ },
+ "li2026revip": {
+  "name": "ReViP",
+  "paper": "2601.16667",
+  "names": [
+   "revip"
+  ]
+ },
+ "li2026soma": {
+  "name": "SOMA",
+  "paper": "2605.22283",
+  "names": [
+   "soma"
+  ]
+ },
+ "li2026spatialvladtp": {
+  "name": "SpatialVLA + DTP",
+  "paper": "2601.16065",
+  "names": [
+   "spatialvla+dtp"
+  ]
+ },
+ "li2026zr0": {
+  "name": "ZR-0",
+  "paper": "2606.30552",
+  "names": [
+   "zr0"
+  ]
+ },
+ "lian2026langforce": {
+  "name": "LangForce",
+  "paper": "2601.15197",
+  "names": [
+   "langforce"
+  ]
+ },
+ "lian2026reflectivevla": {
+  "name": "Reflective VLA",
+  "paper": "2606.25215",
+  "names": [
+   "reflectivevla"
+  ]
+ },
+ "liang2023skilldiffuser": {
+  "name": "SkillDiffuser",
+  "paper": "2312.11598",
+  "names": [
+   "skilldiffuser"
+  ]
+ },
+ "liang2025ddvla": {
+  "name": "DD-VLA",
+  "paper": "2508.20072",
+  "names": [
+   "ddvla"
+  ]
+ },
+ "liang2025mmact": {
+  "name": "MM-ACT",
+  "paper": "2512.00975",
+  "names": [
+   "mmact"
+  ]
+ },
+ "liang2025videopolicy": {
+  "name": "Video Policy",
+  "paper": "2508.00795",
+  "names": [
+   "videopolicy"
+  ]
+ },
+ "liang2026tfp": {
+  "name": "TFP",
+  "paper": "2607.08283",
+  "names": [
+   "tfp"
+  ]
+ },
+ "lin2025evo1": {
+  "name": "Evo-1",
+  "paper": "2511.04555",
+  "names": [
+   "evo1"
+  ]
+ },
+ "lin2025hifvla": {
+  "name": "HiF-VLA",
+  "paper": "2512.09928",
+  "names": [
+   "hifvla"
+  ]
+ },
+ "lin2025physbrain": {
+  "name": "PhysBrain",
+  "paper": "2512.16793",
+  "names": [
+   "physbrain"
+  ]
+ },
+ "lin2025physbrain4b": {
+  "name": "PhysBrain-4B",
+  "paper": "2512.16793",
+  "names": [
+   "physbrain4b"
+  ]
+ },
+ "lin2025physbrain8b": {
+  "name": "PhysBrain-8B",
+  "paper": "2512.16793",
+  "names": [
+   "physbrain8b"
+  ]
+ },
+ "lin2025vote": {
+  "name": "VOTE",
+  "paper": "2507.05116",
+  "names": [
+   "vote"
+  ]
+ },
+ "lin2026fibvla": {
+  "name": "FibVLA",
+  "paper": "2607.29596",
+  "names": [
+   "fibvla"
+  ]
+ },
+ "lin2026holobrain0gd": {
+  "name": "HoloBrain-0-GD",
+  "paper": "2602.12062",
+  "names": [
+   "holobrain0gd"
+  ]
+ },
+ "lin2026holobrain0qw": {
+  "name": "HoloBrain-0-QW",
+  "paper": "2602.12062",
+  "names": [
+   "holobrain0qw"
+  ]
+ },
+ "liu2023bcvilt": {
+  "name": "BC-VILT",
+  "paper": "2310.05905",
+  "names": [
+   "bcvilt"
+  ]
+ },
+ "liu2024rdt": {
+  "name": "RDT-1B",
+  "paper": "2410.07864",
+  "names": [
+   "rdt1b"
+  ]
+ },
+ "liu2024robouniview": {
+  "name": "RoboUniView",
+  "paper": "2406.18977",
+  "names": [
+   "robouniview"
+  ]
+ },
+ "liu2025fastervla": {
+  "name": "FASTerVLA",
+  "paper": "2512.04952",
+  "names": [
+   "fastervla"
+  ]
+ },
+ "liu2025openvlattf": {
+  "name": "OpenVLA + TTF",
+  "paper": "2508.19257",
+  "names": [
+   "openvla+ttf"
+  ]
+ },
+ "liu2025trivla": {
+  "name": "TriVLA",
+  "paper": "2507.01424",
+  "names": [
+   "trivla"
+  ]
+ },
+ "liu2026ivlr": {
+  "name": "IVLR",
+  "paper": "2605.00438",
+  "names": [
+   "ivlr"
+  ]
+ },
+ "liu2026mmadavla": {
+  "name": "MMaDA-VLA",
+  "paper": "2603.25406",
+  "names": [
+   "mmadavla"
+  ]
+ },
+ "liu2026niaf": {
+  "name": "NIAF",
+  "paper": "2603.01766",
+  "names": [
+   "niaf"
+  ]
+ },
+ "liu2026oat": {
+  "name": "OAT",
+  "paper": "2602.04215",
+  "names": [
+   "oat"
+  ]
+ },
+ "liu2026phyagentospi0": {
+  "name": "π₀ + PhyAgentOS",
+  "paper": "2607.16636",
+  "names": [
+   "pi0final,+phyagentos"
+  ]
+ },
+ "liu2026phyagentospi05": {
+  "name": "π₀.₅ + PhyAgentOS",
+  "paper": "2607.16636",
+  "names": [
+   "pi0.5final,+phyagentos"
+  ]
+ },
+ "liu2026phyagentosxvla": {
+  "name": "X-VLA + PhyAgentOS",
+  "paper": "2607.16636",
+  "names": [
+   "xvlafinal,+phyagentos"
+  ]
+ },
+ "liu2026sam3dvla": {
+  "name": "SAM3D-VLA",
+  "paper": "2607.25912",
+  "names": [
+   "sam3dvla"
+  ]
+ },
+ "liu2026tclewm": {
+  "name": "TC-LeWM",
+  "paper": "2607.26924",
+  "names": [
+   "tclewm"
+  ]
+ },
+ "liu2026tclewmunified": {
+  "name": "TC-LeWM (unified 40-task)",
+  "paper": "2607.26924",
+  "names": [
+   "tclewmunified40task"
+  ]
+ },
+ "lopetegui2026sawam": {
+  "name": "SA-WAM",
+  "paper": "2609.02531",
+  "names": [
+   "sawam"
+  ]
+ },
+ "lu2024manigaussian": {
+  "name": "ManiGaussian",
+  "paper": "2403.08321",
+  "names": [
+   "manigaussian"
+  ]
+ },
+ "lu2025vlarl": {
+  "name": "VLA-RL",
+  "paper": "2505.18719",
+  "names": [
+   "vlarl"
+  ]
+ },
+ "lu2026pi05faster": {
+  "name": "π0.5+FASTER",
+  "paper": "2603.19199",
+  "names": [
+   "pi0.5+faster"
+  ]
+ },
+ "luo2026beingh05": {
+  "name": "Being-H0.5",
+  "paper": "2601.12993",
+  "names": [
+   "beingh0.5"
+  ]
+ },
+ "luo2026beingh07": {
+  "name": "Being-H0.7",
+  "paper": "2605.00078",
+  "names": [
+   "beingh0.7"
+  ]
+ },
+ "luo2026coralsimvla": {
+  "name": "CORAL (SimVLA)",
+  "paper": "2603.09298",
+  "names": [
+   "coralsimvla"
+  ]
+ },
+ "luo2026simvla": {
+  "name": "SimVLA",
+  "paper": "2602.18224",
+  "names": [
+   "simvla"
+  ]
+ },
+ "lv2025f1vlapretrained": {
+  "name": "F1-VLA (pretrained)",
+  "paper": "2509.06951",
+  "names": [
+   "f1vla"
+  ]
+ },
+ "lv2026hermitevlach": {
+  "name": "Hermite-VLACH",
+  "paper": "2608.01265",
+  "names": [
+   "hermitevlach"
+  ]
+ },
+ "lv2026hermitevladh": {
+  "name": "Hermite-VLADH",
+  "paper": "2608.01265",
+  "names": [
+   "hermitevladh"
+  ]
+ },
+ "lv2026hermitevlareg": {
+  "name": "Hermite-VLAReg",
+  "paper": "2608.01265",
+  "names": [
+   "hermitevlareg"
+  ]
+ },
+ "lynch2020mcil": {
+  "name": "MCIL",
+  "paper": "2005.07648",
+  "names": [
+   "mcil"
+  ]
+ },
+ "lynch2020mcilabcd": {
+  "name": "MCIL (ABCD→D)",
+  "paper": "2005.07648",
+  "names": [
+   "mcilabcd→d"
+  ]
+ },
+ "lyu2026lda1b": {
+  "name": "LDA-1B",
+  "paper": "2602.12215",
+  "names": [
+   "lda1b"
+  ]
+ },
+ "ma2025vita": {
+  "name": "VITA",
+  "paper": "2511.19859",
+  "names": [
+   "vita"
+  ]
+ },
+ "ma2026dit4dit": {
+  "name": "DiT4DiT",
+  "paper": "2603.10448",
+  "names": [
+   "dit4dit"
+  ]
+ },
+ "ma2026internvlaa15": {
+  "name": "InternVLA-A1.5",
+  "paper": "2607.04988",
+  "names": [
+   "internvlaa1.5"
+  ]
+ },
+ "ma2026pilot": {
+  "name": "PILOT",
+  "paper": "2608.06994",
+  "names": [
+   "pilot"
+  ]
+ },
+ "ma2026qwen3dit": {
+  "name": "Qwen3DiT",
+  "paper": "2603.10448",
+  "names": [
+   "qwen3dit"
+  ]
+ },
+ "ma2026stpi": {
+  "name": "ST-pi",
+  "paper": "2604.17880",
+  "names": [
+   "stpi"
+  ]
+ },
+ "majumdar2023vc1": {
+  "name": "VC-1",
+  "paper": "2303.18240",
+  "names": [
+   "vc1"
+  ]
+ },
+ "majumdar2023vc1l16": {
+  "name": "VC-1 L/16",
+  "paper": "2303.18240",
+  "names": [
+   "vc1l/16"
+  ]
+ },
+ "mees2022gcbc": {
+  "name": "GCBC",
+  "paper": "2204.06252",
+  "names": [
+   "gcbc"
+  ]
+ },
+ "mees2022hulc": {
+  "name": "HULC",
+  "paper": "2204.06252",
+  "names": [
+   "hulc"
+  ]
+ },
+ "nair2022r3m": {
+  "name": "R3M",
+  "paper": "2203.12601",
+  "names": [
+   "r3m"
+  ]
+ },
+ "nair2022r3mdp": {
+  "name": "R3M + Diffusion Policy",
+  "paper": "2203.12601",
+  "names": [
+   "r3m+diffusionpolicy"
+  ]
+ },
+ "nguyen2026pi0clp10libero": {
+  "name": "π₀-CLP (10% LIBERO data)",
+  "paper": "2606.20246",
+  "names": [
+   "pi0clp10%liberodata"
+  ]
+ },
+ "nguyen2026smolvlaclp": {
+  "name": "SmolVLA-CLP",
+  "paper": "2606.20246",
+  "names": [
+   "smolvlaclp"
+  ]
+ },
+ "nvidia2025gr00tn1": {
+  "name": "GR00T-N1",
+  "paper": "2503.14734",
+  "names": [
+   "gr00t",
+   "gr00tn1"
+  ]
+ },
+ "nvidia2025gr00tn15": {
+  "name": "GR00T N1.5",
+  "paper": "2503.14734",
+  "names": [
+   "gr00tn1.5",
+   "gr00tn1.52.1b",
+   "gr00tn1.5standalone"
+  ]
+ },
+ "nvidia2025gr00tn15300demos": {
+  "name": "GR00T N1.5 (300 demos)",
+  "paper": "2503.14734",
+  "names": [
+   "gr00tn1.5300demos"
+  ]
+ },
+ "nvidia2025gr00tn16ftdreamgen": {
+  "name": "GR00T-N1.6-ft + DreamGen",
+  "paper": "2503.14734",
+  "names": [
+   "gr00tn1.6ft+dreamgen"
+  ]
+ },
+ "nvidia2025gr00tn17": {
+  "name": "GR00T-N1.7",
+  "paper": "2503.14734",
+  "names": [
+   "gr00tn1.7"
+  ]
+ },
+ "nvidia2025isaacgr00tn15": {
+  "name": "Isaac-GR00T N1.5",
+  "paper": "2503.14734",
+  "names": [
+   "isaacgr00tn1.5"
+  ]
+ },
+ "nvidia2025isaacgr00tn16": {
+  "name": "Isaac-GR00T N1.6",
+  "paper": "2503.14734",
+  "names": [
+   "gr00tn1.6",
+   "gr00tn1.6base",
+   "isaacgr00tn1.6"
+  ]
+ },
+ "nvidia2025isaacgr00tn16bridge": {
+  "name": "Isaac-GR00T-N1.6-Bridge",
+  "paper": "2503.14734",
+  "names": [
+   "isaacgr00tn1.6bridge"
+  ]
+ },
+ "openvlaoft+": {
+  "name": "OpenVLA-OFT+",
+  "paper": null,
+  "names": [
+   "openvlaoft+",
+   "openvlaoftplus"
+  ]
+ },
+ "oquab2023dinov2": {
+  "name": "DINOv2",
+  "paper": "2304.07193",
+  "names": [
+   "dinov2",
+   "openvlaoft+spatialforcingdinov2target"
+  ]
+ },
+ "oquab2023dinov2dp": {
+  "name": "DINOv2 + Diffusion Policy",
+  "paper": "2304.07193",
+  "names": [
+   "dinov2+diffusionpolicy"
+  ]
+ },
+ "pai2025mimicvideo": {
+  "name": "mimic-video",
+  "paper": "2512.15692",
+  "names": [
+   "mimicvideo"
+  ]
+ },
+ "paligemma1": {
+  "name": "Paligemma-1",
+  "paper": null,
+  "names": [
+   "paligemma1",
+   "paligemma13b"
+  ]
+ },
+ "paligemma2": {
+  "name": "Paligemma-2",
+  "paper": null,
+  "names": [
+   "paligemma2",
+   "paligemma23b"
+  ]
+ },
+ "patel2026bpp": {
+  "name": "Behavior Prompting Policy",
+  "paper": "2606.30457",
+  "names": [
+   "behaviorpromptingpolicy"
+  ]
+ },
+ "peng2026cortex": {
+  "name": "Cortex",
+  "paper": "2607.05377",
+  "names": [
+   "cortex"
+  ]
+ },
+ "pertsch2025pi0fast": {
+  "name": "pi0-FAST",
+  "paper": "2501.09747",
+  "names": [
+   "pi0+fast",
+   "pi0fast",
+   "pi0fast3b",
+   "pi{0}fast"
+  ]
+ },
+ "pertsch2025pi0fastr": {
+  "name": "pi0 FAST-R",
+  "paper": "2501.09747",
+  "names": [
+   "pi0fastr"
+  ]
+ },
+ "qi2025sofar": {
+  "name": "SoFar",
+  "paper": "2502.13143",
+  "names": [
+   "sofar"
+  ]
+ },
+ "qian2022pointnext": {
+  "name": "PointNeXt",
+  "paper": "2206.04670",
+  "names": [
+   "pointnext"
+  ]
+ },
+ "qian2025geopredict": {
+  "name": "GeoPredict",
+  "paper": "2512.16811",
+  "names": [
+   "geopredict"
+  ]
+ },
+ "qian2026wamrl": {
+  "name": "WAM-RL",
+  "paper": "2606.17906",
+  "names": [
+   "wamrl"
+  ]
+ },
+ "qiu2026sdvla": {
+  "name": "SD-VLA",
+  "paper": "2602.03983",
+  "names": [
+   "sdvla"
+  ]
+ },
+ "qu2025eo1": {
+  "name": "EO-1",
+  "paper": "2508.21112",
+  "names": [
+   "eo1"
+  ]
+ },
+ "qu2025spatialvla": {
+  "name": "SpatialVLA",
+  "paper": "2501.15830",
+  "names": [
+   "spatialvla"
+  ]
+ },
+ "qu2026lamemvla": {
+  "name": "LaMem-VLA",
+  "paper": "2607.07608",
+  "names": [
+   "lamemvla"
+  ]
+ },
+ "radford2021clip": {
+  "name": "CLIP",
+  "paper": "2103.00020",
+  "names": [
+   "clip"
+  ]
+ },
+ "radford2021clipdp": {
+  "name": "CLIP + Diffusion Policy",
+  "paper": "2103.00020",
+  "names": [
+   "clip+diffusionpolicy"
+  ]
+ },
+ "reuss2024mdt": {
+  "name": "MDT",
+  "paper": "2305.18254",
+  "names": [
+   "mdt"
+  ]
+ },
+ "sam2act+": {
+  "name": "SAM2Act+",
+  "paper": "2501.18564",
+  "names": [
+   "sam2act+"
+  ]
+ },
+ "sarowar2026gstvla": {
+  "name": "GST-VLA",
+  "paper": "2603.09079",
+  "names": [
+   "gstvla"
+  ]
+ },
+ "sharma2026caip": {
+  "name": "CAIP",
+  "paper": "2606.17256",
+  "names": [
+   "caip"
+  ]
+ },
+ "shi2025memoryvla": {
+  "name": "MemoryVLA",
+  "paper": "2508.19236",
+  "names": [
+   "memoryvla"
+  ]
+ },
+ "shridhar2022imagebccnn": {
+  "name": "Image-BC (CNN)",
+  "paper": "2209.05451",
+  "names": [
+   "imagebccnn"
+  ]
+ },
+ "shridhar2022imagebcvit": {
+  "name": "Image-BC (ViT)",
+  "paper": "2209.05451",
+  "names": [
+   "imagebcvit"
+  ]
+ },
+ "shridhar2022peract": {
+  "name": "PerAct",
+  "paper": "2209.05451",
+  "names": [
+   "peract"
+  ]
+ },
+ "shukor2025smolvla": {
+  "name": "SmolVLA",
+  "paper": "2506.01844",
+  "names": [
+   "smolvla"
+  ]
+ },
+ "song2025hume": {
+  "name": "Hume",
+  "paper": "2505.21432",
+  "names": [
+   "hume"
+  ]
+ },
+ "song2025llavavla": {
+  "name": "LLaVA-VLA",
+  "paper": "2503.02310",
+  "names": [
+   "llavavla"
+  ]
+ },
+ "song2025reconvla": {
+  "name": "ReconVLA",
+  "paper": "2508.10333",
+  "names": [
+   "reconvla"
+  ]
+ },
+ "song2026physgen": {
+  "name": "PhysGen",
+  "paper": "2603.00110",
+  "names": [
+   "physgen"
+  ]
+ },
+ "song2026udvlafastdvla": {
+  "name": "UD-VLA + Fast-dVLA",
+  "paper": "2603.25661",
+  "names": [
+   "udvla+fastdvla"
+  ]
+ },
+ "starvlacommunity2026starvlaoft": {
+  "name": "StarVLA-OFT",
+  "paper": "2604.05014",
+  "names": [
+   "starvlaoft"
+  ]
+ },
+ "sun2025geovla": {
+  "name": "GeoVLA",
+  "paper": "2508.09071",
+  "names": [
+   "geovla"
+  ]
+ },
+ "sun2026atomvla": {
+  "name": "AtomVLA",
+  "paper": "2603.08519",
+  "names": [
+   "atomvla"
+  ]
+ },
+ "sun2026ems": {
+  "name": "EMS",
+  "paper": "2608.06434",
+  "names": [
+   "ems"
+  ]
+ },
+ "sun2026ervla": {
+  "name": "ERVLA",
+  "paper": "2606.03784",
+  "names": [
+   "ervla"
+  ]
+ },
+ "sun2026mirth": {
+  "name": "MIRTH",
+  "paper": "2606.31167",
+  "names": [
+   "mirth"
+  ]
+ },
+ "sun2026vlajepa": {
+  "name": "VLA-JEPA",
+  "paper": "2602.10098",
+  "names": [
+   "vlajepa"
+  ]
+ },
+ "svam": {
+  "name": "S-VAM",
+  "paper": null,
+  "names": [
+   "svam",
+   "svamfull"
+  ]
+ },
+ "tabakov2025cliprt": {
+  "name": "CLIP-RT+",
+  "paper": "2411.00508",
+  "names": [
+   "cliprt"
+  ]
+ },
+ "tan2025riptvla": {
+  "name": "RIPT-VLA",
+  "paper": "2505.17016",
+  "names": [
+   "riptvla"
+  ]
+ },
+ "tang2025vlash": {
+  "name": "VLASH",
+  "paper": "2512.01031",
+  "names": [
+   "vlash"
+  ]
+ },
+ "tang2026onewmvla": {
+  "name": "OneWM-VLA",
+  "paper": "2605.07931",
+  "names": [
+   "onewmvla"
+  ]
+ },
+ "team2024octobase": {
+  "name": "Octo-Base",
+  "paper": "2405.12213",
+  "names": [
+   "octo0.09b",
+   "octobase",
+   "octofinetuned",
+   "octooctomodel"
+  ]
+ },
+ "team2024octosmall": {
+  "name": "Octo-Small",
+  "paper": "2405.12213",
+  "names": [
+   "octosmall"
+  ]
+ },
+ "team2026xiaomirobotics1": {
+  "name": "Xiaomi-Robotics-1",
+  "paper": "2607.15330",
+  "names": [
+   "xiaomirobotics1"
+  ]
+ },
+ "tokendrop+modul": {
+  "name": "TokenDrop + Modul",
+  "paper": "2610.04701",
+  "names": [
+   "tokendrop+modul",
+   "tokendropw/modul"
+  ]
+ },
+ "tur2026rdvla": {
+  "name": "RD-VLA",
+  "paper": "2602.07845",
+  "names": [
+   "rdvla"
+  ]
+ },
+ "vlacache": {
+  "name": "VLA-Cache",
+  "paper": null,
+  "names": [
+   "vlacache",
+   "vlacacheopenvla"
+  ]
+ },
+ "vuong2026gr00tn16ftworld2act": {
+  "name": "GR00T-N1.6-ft + World2Act",
+  "paper": "2603.10422",
+  "names": [
+   "gr00tn1.6ft+world2act"
+  ]
+ },
+ "wang2024gsrl": {
+  "name": "GSRL",
+  "paper": "2404.07950",
+  "names": [
+   "gsrl"
+  ]
+ },
+ "wang2024seerlarge": {
+  "name": "Seer-Large",
+  "paper": "2412.15109",
+  "names": [
+   "seerlarge"
+  ]
+ },
+ "wang2025ellsa": {
+  "name": "ELLSA",
+  "paper": "2510.16756",
+  "names": [
+   "ellsa"
+  ]
+ },
+ "wang2025lola": {
+  "name": "LoLA",
+  "paper": "2512.20166",
+  "names": [
+   "lola"
+  ]
+ },
+ "wang2025vggt": {
+  "name": "OpenVLA-OFT + Spatial Forcing (VGGT target)",
+  "paper": "2503.11651",
+  "names": [
+   "openvlaoft+spatialforcingvggttarget"
+  ]
+ },
+ "wang2025vggtnope": {
+  "name": "OpenVLA-OFT + Spatial Forcing (VGGT w/o PE target)",
+  "paper": "2503.11651",
+  "names": [
+   "openvlaoft+spatialforcingvggtw/opetarget"
+  ]
+ },
+ "wang2025videovla": {
+  "name": "VideoVLA",
+  "paper": "2512.06963",
+  "names": [
+   "videovla"
+  ]
+ },
+ "wang2025vlaadapter": {
+  "name": "VLA-Adapter",
+  "paper": "2509.09372",
+  "names": [
+   "baselinevlaadapter",
+   "vlaadapter"
+  ]
+ },
+ "wang2025vlaadapterfrozen": {
+  "name": "VLA-Adapter [Frozen]",
+  "paper": "2509.09372",
+  "names": [
+   "vlaa"
+  ]
+ },
+ "wang2026affordvla": {
+  "name": "Afford-VLA",
+  "paper": "2605.24203",
+  "names": [
+   "affordvla"
+  ]
+ },
+ "wang2026generalvla2": {
+  "name": "GeneralVLA-2",
+  "paper": "2606.17480",
+  "names": [
+   "generalvla2"
+  ]
+ },
+ "wang2026lamp": {
+  "name": "LaMP",
+  "paper": "2603.25399",
+  "names": [
+   "lamp"
+  ]
+ },
+ "wang2026naiveasync": {
+  "name": "Naive Async",
+  "paper": "2601.20130",
+  "names": [
+   "naiveasync"
+  ]
+ },
+ "wang2026quovla": {
+  "name": "QuoVLA",
+  "paper": "2605.24890",
+  "names": [
+   "quovla"
+  ]
+ },
+ "wang2026rethinkingvla": {
+  "name": "Rethinking VLA (best)",
+  "paper": "2602.09722",
+  "names": [
+   "rethinkingvlabest"
+  ]
+ },
+ "wang2026see2act": {
+  "name": "See2Act",
+  "paper": "2606.23625",
+  "names": [
+   "see2act"
+  ]
+ },
+ "wang2026skillmemouniact": {
+  "name": "UniAct-SkillMemo",
+  "paper": "2608.05970",
+  "names": [
+   "uniactskillmemo"
+  ]
+ },
+ "wang2026skillmemounivla": {
+  "name": "UniVLA-SkillMemo",
+  "paper": "2608.05970",
+  "names": [
+   "univlaskillmemo"
+  ]
+ },
+ "wang2026stwam": {
+  "name": "ST-WAM",
+  "paper": "2607.28993",
+  "names": [
+   "stwam"
+  ]
+ },
+ "wang2026thinkproprio": {
+  "name": "ThinkProprio",
+  "paper": "2602.06575",
+  "names": [
+   "thinkproprio"
+  ]
+ },
+ "wang2026track4action": {
+  "name": "Track4Action",
+  "paper": "2608.03727",
+  "names": [
+   "track4action"
+  ]
+ },
+ "wang2026vlathinker": {
+  "name": "VLA-Thinker",
+  "paper": "2603.14523",
+  "names": [
+   "vlathinker"
+  ]
+ },
+ "wang2026vpvla": {
+  "name": "VP-VLA",
+  "paper": "2603.22003",
+  "names": [
+   "vpvla"
+  ]
+ },
+ "wei2026lac": {
+  "name": "LAC",
+  "paper": "2602.00686",
+  "names": [
+   "lac"
+  ]
+ },
+ "wei2026libravla": {
+  "name": "Libra-VLA",
+  "paper": "2604.24921",
+  "names": [
+   "libravla"
+  ]
+ },
+ "wen2024atmb": {
+  "name": "ATM",
+  "paper": "2401.00025",
+  "names": [
+   "atm"
+  ]
+ },
+ "wen2024vidman": {
+  "name": "VidMan",
+  "paper": "2411.09153",
+  "names": [
+   "vidman"
+  ]
+ },
+ "wen2025lladavla": {
+  "name": "LLaDA-VLA",
+  "paper": "2509.06932",
+  "names": [
+   "lladavla"
+  ]
+ },
+ "wu2023gr1": {
+  "name": "GR-1",
+  "paper": "2312.13139",
+  "names": [
+   "gr1"
+  ]
+ },
+ "wu2023gr1abcd": {
+  "name": "GR-1 (ABCD→D)",
+  "paper": "2312.13139",
+  "names": [
+   "gr1abcd→d"
+  ]
+ },
+ "wu2026mdtvdcqfa": {
+  "name": "MDT-V + DC-QFA (FP8)",
+  "paper": "2604.10170",
+  "names": [
+   "mdtv+dcqfafp8"
+  ]
+ },
+ "wu2026sieve": {
+  "name": "SIEVE",
+  "paper": "2607.06442",
+  "names": [
+   "sieve"
+  ]
+ },
+ "wu2026vlanext": {
+  "name": "VLANeXt",
+  "paper": "2602.18532",
+  "names": [
+   "vlanext"
+  ]
+ },
+ "wu2026vlanextadamw": {
+  "name": "VLANeXt + AdamW",
+  "paper": "2602.18532",
+  "names": [
+   "vlanext+adamw"
+  ]
+ },
+ "wu2026vlanextmuon": {
+  "name": "VLANeXt + Muon",
+  "paper": "2602.18532",
+  "names": [
+   "vlanext+muon"
+  ]
+ },
+ "xia2026mindlpi": {
+  "name": "MindLPI",
+  "paper": "2607.01586",
+  "names": [
+   "mindlpi"
+  ]
+ },
+ "xia2026mindlwpi": {
+  "name": "MindLWPI",
+  "paper": "2607.01586",
+  "names": [
+   "mindlwpi"
+  ]
+ },
+ "xia2026mindpifullpt": {
+  "name": "MindPI (Full PT)",
+  "paper": "2607.01586",
+  "names": [
+   "mindpifullpt"
+  ]
+ },
+ "xia2026mindwpi": {
+  "name": "MindWPI",
+  "paper": "2607.01586",
+  "names": [
+   "mindwpi"
+  ]
+ },
+ "xiao2025avavla": {
+  "name": "AVA-VLA",
+  "paper": "2511.18960",
+  "names": [
+   "avavla"
+  ]
+ },
+ "xiao2025octowpld": {
+  "name": "Octo w/ PLD",
+  "paper": "2511.00091",
+  "names": [
+   "octow/pld"
+  ]
+ },
+ "xiao2025worldenv": {
+  "name": "World-Env",
+  "paper": "2509.24948",
+  "names": [
+   "worldenv"
+  ]
+ },
+ "xie2025dbcogact": {
+  "name": "DB-CogACT",
+  "paper": "2510.23511",
+  "names": [
+   "dbcogact"
+  ]
+ },
+ "xie2025dboft": {
+  "name": "DB-OFT",
+  "paper": "2510.23511",
+  "names": [
+   "dboft"
+  ]
+ },
+ "xie2026s2vla": {
+  "name": "S2-VLA",
+  "paper": "2606.27872",
+  "names": [
+   "s2vla"
+  ]
+ },
+ "xie2026turbovla": {
+  "name": "TurboVLA",
+  "paper": "2607.27205",
+  "names": [
+   "turbovla"
+  ]
+ },
+ "xiong2025hypervla": {
+  "name": "HyperVLA",
+  "paper": "2510.04898",
+  "names": [
+   "hypervla"
+  ]
+ },
+ "xiong2026cacvla": {
+  "name": "CAC-VLA",
+  "paper": "2607.04816",
+  "names": [
+   "cacvla"
+  ]
+ },
+ "xu2025afi": {
+  "name": "π₀.₅-AFI",
+  "paper": "2512.07472",
+  "names": [
+   "pi0.5afi"
+  ]
+ },
+ "xu2025bayesvla": {
+  "name": "BayesVLA",
+  "paper": "2512.11218",
+  "names": [
+   "bayesvla"
+  ]
+ },
+ "xu2025bayesvlar1": {
+  "name": "BayesVLA + R1",
+  "paper": "2512.11218",
+  "names": [
+   "bayesvla+r1"
+  ]
+ },
+ "xu2025cogactvlacache": {
+  "name": "CogACT + VLA-Cache",
+  "paper": "2502.02175",
+  "names": [
+   "cogact+vlacache"
+  ]
+ },
+ "xu2025openvlaoftvlacache": {
+  "name": "OpenVLA-OFT + VLA-Cache",
+  "paper": "2502.02175",
+  "names": [
+   "openvlaoft+vlacache"
+  ]
+ },
+ "xu2025uniact": {
+  "name": "UniACT",
+  "paper": "2501.10105",
+  "names": [
+   "uniact",
+   "uniaction"
+  ]
+ },
+ "xu2026bcp": {
+  "name": "π₀.₅ + BCP",
+  "paper": "2608.03483",
+  "names": [
+   "$\\pi{0.5}$+bcp",
+   "pi0.5+bcp"
+  ]
+ },
+ "xu2026flowervlaedar": {
+  "name": "FLOWER-VLA-EDAR",
+  "paper": "2607.11427",
+  "names": [
+   "flowervlaedar"
+  ]
+ },
+ "xu2026futurevlagt": {
+  "name": "FutureVLA-GT",
+  "paper": "2603.10712",
+  "names": [
+   "futurevlagt"
+  ]
+ },
+ "xu2026futurevlaot": {
+  "name": "FutureVLA-OT",
+  "paper": "2603.10712",
+  "names": [
+   "futurevlaot"
+  ]
+ },
+ "xu2026vlavlm": {
+  "name": "VLA + VLM",
+  "paper": "2604.18000",
+  "names": [
+   "vla+vlm"
+  ]
+ },
+ "yan2024robotronmani": {
+  "name": "RoboTron-Mani",
+  "paper": "2412.07215",
+  "names": [
+   "robotronmani"
+  ]
+ },
+ "yan2026omnistream7b": {
+  "name": "OmniStream-7B",
+  "paper": "2603.12265",
+  "names": [
+   "omnistream7b"
+  ]
+ },
+ "yan2026redflow": {
+  "name": "RedFlow",
+  "paper": "2607.27782",
+  "names": [
+   "redflow"
+  ]
+ },
+ "yan2026robustwamgeact": {
+  "name": "GE-Act + Robust-WAM",
+  "paper": "2608.05903",
+  "names": [
+   "geact+robustwam"
+  ]
+ },
+ "yang2024stp": {
+  "name": "STP",
+  "paper": "2403.05304",
+  "names": [
+   "stp"
+  ]
+ },
+ "yang2024stpl16": {
+  "name": "STP-L/16",
+  "paper": "2403.05304",
+  "names": [
+   "stpl/16"
+  ]
+ },
+ "yang2025como": {
+  "name": "CoMo (Tcl+Td)",
+  "paper": "2505.17006",
+  "names": [
+   "comotcl+td"
+  ]
+ },
+ "yang2025efficientvla": {
+  "name": "EfficientVLA",
+  "paper": "2506.10100",
+  "names": [
+   "efficientvla"
+  ]
+ },
+ "yang2025efficientvlal22t56": {
+  "name": "EfficientVLA (L=22, T=56)",
+  "paper": "2506.10100",
+  "names": [
+   "efficientvlal=22,t=56"
+  ]
+ },
+ "yang2025fpcvla": {
+  "name": "FPC-VLA",
+  "paper": "2509.04018",
+  "names": [
+   "fpcvla"
+  ]
+ },
+ "yang2025magma": {
+  "name": "Magma",
+  "paper": "2502.13130",
+  "names": [
+   "magma",
+   "magma8b"
+  ]
+ },
+ "yang2025mantis": {
+  "name": "Mantis",
+  "paper": "2511.16175",
+  "names": [
+   "mantis"
+  ]
+ },
+ "yang2026abotm0": {
+  "name": "ABot-M0",
+  "paper": "2602.11236",
+  "names": [
+   "abotm0"
+  ]
+ },
+ "yang2026chunkflow": {
+  "name": "ChunkFlow",
+  "paper": "2607.12992",
+  "names": [
+   "chunkflow"
+  ]
+ },
+ "yang2026cowvla": {
+  "name": "CoWVLA",
+  "paper": "2603.03195",
+  "names": [
+   "cowvla"
+  ]
+ },
+ "yang2026gencot": {
+  "name": "Gen-CoT",
+  "paper": "2608.05738",
+  "names": [
+   "gencot"
+  ]
+ },
+ "yang2026lilawam": {
+  "name": "LiLa-WAM",
+  "paper": "2608.03701",
+  "names": [
+   "lilawam"
+  ]
+ },
+ "yang2026mcfproto": {
+  "name": "MCF-Proto",
+  "paper": "2605.11809",
+  "names": [
+   "mcfproto"
+  ]
+ },
+ "yang2026mvucf": {
+  "name": "MVUCF",
+  "paper": "2608.01826",
+  "names": [
+   "mvucf"
+  ]
+ },
+ "yang2026pearlvla": {
+  "name": "PearlVLA",
+  "paper": "2606.17924",
+  "names": [
+   "pearlvla"
+  ]
+ },
+ "yang2026pearlvlacrgprl": {
+  "name": "PearlVLA (K=4) + CRG-PRL",
+  "paper": "2606.17924",
+  "names": [
+   "pearlvla+crgprl"
+  ]
+ },
+ "yang2026rvaf": {
+  "name": "RVAF",
+  "paper": "2607.02845",
+  "names": [
+   "rvaf"
+  ]
+ },
+ "yang2026stdr": {
+  "name": "STDR",
+  "paper": "2606.31377",
+  "names": [
+   "stdr"
+  ]
+ },
+ "yang2026tla": {
+  "name": "TLA",
+  "paper": "2603.03195",
+  "names": [
+   "tla"
+  ]
+ },
+ "yang2026tsmaskvla": {
+  "name": "TS-Mask VLA",
+  "paper": "2607.09818",
+  "names": [
+   "tsmaskvla"
+  ]
+ },
+ "yang2026uaor": {
+  "name": "UaOR (LLaVA-VLA)",
+  "paper": "2602.18020",
+  "names": [
+   "uaorllavavla"
+  ]
+ },
+ "yang2026vlatalker": {
+  "name": "VLA-Talker",
+  "paper": "2608.05738",
+  "names": [
+   "vlatalker"
+  ]
+ },
+ "ye2024lapa": {
+  "name": "LAPA",
+  "paper": "2410.11758",
+  "names": [
+   "lapa"
+  ]
+ },
+ "ye2025actdistillcogactva": {
+  "name": "ActDistill (CogACT VA)",
+  "paper": "2511.18082",
+  "names": [
+   "actdistillcogactva"
+  ]
+ },
+ "ye2025seil": {
+  "name": "SEIL",
+  "paper": "2509.19460",
+  "names": [
+   "seil"
+  ]
+ },
+ "yin2025deepthinkvla": {
+  "name": "DeepThinkVLA",
+  "paper": "2511.15669",
+  "names": [
+   "deepthinkvla"
+  ]
+ },
+ "yu2026qwen3vl4b3dmixgr00tstyle": {
+  "name": "Qwen3-VL-4B + 3D-Mix (GR00T-style)",
+  "paper": "2603.24393",
+  "names": [
+   "qwen3vl4b+3dmixgr00tstyle"
+  ]
+ },
+ "yu2026robobrain258b3dmixgr00tstyle": {
+  "name": "RoboBrain2.5-8B + 3D-Mix (GR00T-style)",
+  "paper": "2603.24393",
+  "names": [
+   "robobrain2.58b+3dmixgr00tstyle"
+  ]
+ },
+ "yu2026twinbrainvlaqwen25": {
+  "name": "TwinBrainVLA (Qwen2.5-VL-3B)",
+  "paper": "2601.14133",
+  "names": [
+   "twinbrainvlaqwen2.5vl3b"
+  ]
+ },
+ "yu2026twinbrainvlaqwen3": {
+  "name": "TwinBrainVLA (Qwen3-VL-4B)",
+  "paper": "2601.14133",
+  "names": [
+   "twinbrainvlaqwen3vl4b"
+  ]
+ },
+ "yuan2025depthvla": {
+  "name": "DepthVLA",
+  "paper": "2510.13375",
+  "names": [
+   "depthvla"
+  ]
+ },
+ "yuan2026dreamwam": {
+  "name": "DreamWAM",
+  "paper": "2608.04996",
+  "names": [
+   "dreamwam"
+  ]
+ },
+ "yuan2026dreamwamuncond": {
+  "name": "DreamWAM-uncond",
+  "paper": "2608.04996",
+  "names": [
+   "dreamwamuncond"
+  ]
+ },
+ "yuan2026embodiedr15vla": {
+  "name": "Embodied-R1.5-VLA",
+  "paper": "2606.11324",
+  "names": [
+   "embodiedr1.5vla"
+  ]
+ },
+ "yuan2026fastwam": {
+  "name": "Fast-WAM",
+  "paper": "2603.16666",
+  "names": [
+   "fastwam"
+  ]
+ },
+ "yuan2026fastwamjoint": {
+  "name": "Fast-WAM-Joint",
+  "paper": "2603.16666",
+  "names": [
+   "fastwamjoint"
+  ]
+ },
+ "yuan2026qwenrobotmanip": {
+  "name": "Qwen-RobotManip",
+  "paper": null,
+  "names": [
+   "qwenrobotmanip"
+  ]
+ },
+ "yuan2026qwenrobotmanipcontext": {
+  "name": "Qwen-RobotManip-Context",
+  "paper": null,
+  "names": [
+   "qwenrobotmanipcontext"
+  ]
+ },
+ "yue2024deervla": {
+  "name": "DeeR-VLA",
+  "paper": "2411.02359",
+  "names": [
+   "deer",
+   "deervla"
+  ]
+ },
+ "zariquiey2025qwenoft": {
+  "name": "QwenOFT",
+  "paper": "2501.01811",
+  "names": [
+   "qwenoft"
+  ]
+ },
+ "zawalski2024ecotrobomonkey": {
+  "name": "E-CoT + RoboMonkey",
+  "paper": "2407.08693",
+  "names": [
+   "ecot+robomonkey"
+  ]
+ },
+ "ze2023gnfactor": {
+  "name": "GNFactor",
+  "paper": "2308.16891",
+  "names": [
+   "gnfactor"
+  ]
+ },
+ "ze2024dp3": {
+  "name": "DP3",
+  "paper": "2403.03954",
+  "names": [
+   "3ddiffusionpolicy",
+   "dp3"
+  ]
+ },
+ "zeng2026enfold": {
+  "name": "Enfold",
+  "paper": "2607.26657",
+  "names": [
+   "enfold"
+  ]
+ },
+ "zeng2026enfoldflash": {
+  "name": "Enfold-Flash",
+  "paper": "2607.26657",
+  "names": [
+   "enfoldflash"
+  ]
+ },
+ "zhai2023siglip": {
+  "name": "OpenVLA-OFT + Spatial Forcing (SigLIP target)",
+  "paper": "2303.15343",
+  "names": [
+   "openvlaoft+spatialforcingsigliptarget"
+  ]
+ },
+ "zhan2025e0": {
+  "name": "E0",
+  "paper": "2511.21542",
+  "names": [
+   "e0"
+  ]
+ },
+ "zhan2026seam": {
+  "name": "SEAM",
+  "paper": "2607.04609",
+  "names": [
+   "seam"
+  ]
+ },
+ "zhang2023sgr": {
+  "name": "SGR",
+  "paper": "2306.10474",
+  "names": [
+   "sgr"
+  ]
+ },
+ "zhang2024sgrv2": {
+  "name": "SGRv2",
+  "paper": "2406.10615",
+  "names": [
+   "sgrv2"
+  ]
+ },
+ "zhang2024sparsevlm50dreamvla": {
+  "name": "SparseVLM (50%) + DreamVLA",
+  "paper": "2410.04417",
+  "names": [
+   "sparsevlm50%+dreamvla"
+  ]
+ },
+ "zhang2024sparsevlm70dreamvla": {
+  "name": "SparseVLM (70%) + DreamVLA",
+  "paper": "2410.04417",
+  "names": [
+   "sparsevlm70%+dreamvla"
+  ]
+ },
+ "zhang2024upvla": {
+  "name": "UP-VLA",
+  "paper": "2412.18194",
+  "names": [
+   "upvla"
+  ]
+ },
+ "zhang2024vktgeneral": {
+  "name": "VKT (general)",
+  "paper": "2406.07837",
+  "names": [
+   "vktgeneral"
+  ]
+ },
+ "zhang20254dvla": {
+  "name": "4D-VLA",
+  "paper": "2506.22242",
+  "names": [
+   "4dvla"
+  ]
+ },
+ "zhang2025dreamvla": {
+  "name": "DreamVLA",
+  "paper": "2507.04447",
+  "names": [
+   "dreamvlavanilla"
+  ]
+ },
+ "zhang2025falcon": {
+  "name": "FALCON",
+  "paper": "2510.17439",
+  "names": [
+   "falcon"
+  ]
+ },
+ "zhang2025motionvla3b": {
+  "name": "Motion-VLA (3B)",
+  "paper": "2512.08548",
+  "names": [
+   "motionvla3b"
+  ]
+ },
+ "zhang2025scizor": {
+  "name": "SCIZOR",
+  "paper": null,
+  "names": [
+   "scizor"
+  ]
+ },
+ "zhang2026a1": {
+  "name": "A1",
+  "paper": "2604.05672",
+  "names": [
+   "a1"
+  ]
+ },
+ "zhang2026agenticopenvla": {
+  "name": "OpenVLA w/ Agentic",
+  "paper": "2607.13818",
+  "names": [
+   "openvlaw/agentic"
+  ]
+ },
+ "zhang2026atomicvla": {
+  "name": "AtomicVLA*",
+  "paper": "2603.07648",
+  "names": [
+   "atomicvla"
+  ]
+ },
+ "zhang2026cofactvla": {
+  "name": "CofactVLA",
+  "paper": "2608.04396",
+  "names": [
+   "cofactvla"
+  ]
+ },
+ "zhang2026corevla": {
+  "name": "CoRE-VLA",
+  "paper": "2607.03693",
+  "names": [
+   "corevla"
+  ]
+ },
+ "zhang2026deva": {
+  "name": "DeVA",
+  "paper": "2607.24159",
+  "names": [
+   "deva"
+  ]
+ },
+ "zhang2026gaussiandream": {
+  "name": "GaussianDream",
+  "paper": "2605.20752",
+  "names": [
+   "gaussiandream"
+  ]
+ },
+ "zhang2026gearvla": {
+  "name": "GEAR-VLA",
+  "paper": "2606.08530",
+  "names": [
+   "gearvla"
+  ]
+ },
+ "zhang2026geomola": {
+  "name": "GeoMoLa",
+  "paper": "2607.04714",
+  "names": [
+   "geomola"
+  ]
+ },
+ "zhang2026imagewam": {
+  "name": "ImageWAM",
+  "paper": "2606.19531",
+  "names": [
+   "imagewam",
+   "imagewamflux.24b"
+  ]
+ },
+ "zhang2026imagewamflux9b": {
+  "name": "ImageWAM (FLUX.2 9B)",
+  "paper": "2606.19531",
+  "names": [
+   "imagewamflux.29b"
+  ]
+ },
+ "zhang2026imagewamomnigen2": {
+  "name": "ImageWAM (OmniGen2)",
+  "paper": "2606.19531",
+  "names": [
+   "imagewamomnigen2"
+  ]
+ },
+ "zhang2026imagewamovisu1": {
+  "name": "ImageWAM (Ovis-U1)",
+  "paper": "2606.19531",
+  "names": [
+   "imagewamovisu1"
+  ]
+ },
+ "zhang2026litemvs": {
+  "name": "OpenVLA-OFT + Spatial Forcing (LiteMVS target)",
+  "paper": "2608.03851",
+  "names": [
+   "openvlaoft+spatialforcinglitemvstarget"
+  ]
+ },
+ "zhang2026nora15": {
+  "name": "NORA-1.5",
+  "paper": "2603.28740",
+  "names": [
+   "nora1.5"
+  ]
+ },
+ "zhang2026prunepi05aggressive": {
+  "name": "Ours-Aggressive (pruned π₀.₅)",
+  "paper": "2606.31382",
+  "names": [
+   "aggressiveprunedpi0.5"
+  ]
+ },
+ "zhang2026prunepi05light": {
+  "name": "Ours-Light (pruned π₀.₅)",
+  "paper": "2606.31382",
+  "names": [
+   "lightprunedpi0.5"
+  ]
+ },
+ "zhang2026prunepi05moderate": {
+  "name": "Ours-Moderate (pruned π₀.₅)",
+  "paper": "2606.31382",
+  "names": [
+   "moderateprunedpi0.5"
+  ]
+ },
+ "zhang2026ptr": {
+  "name": "PTR",
+  "paper": "2603.16542",
+  "names": [
+   "ptr"
+  ]
+ },
+ "zhang2026qwen25vl7b": {
+  "name": "Qwen2.5VL-7B (VLM4VLA)",
+  "paper": "2601.03309",
+  "names": [
+   "qwen2.5vl7bvlm4vla"
+  ]
+ },
+ "zhang2026qwen3pi": {
+  "name": "Qwen3+PI",
+  "paper": null,
+  "names": [
+   "qwen3+pi"
+  ]
+ },
+ "zhang2026rats": {
+  "name": "RATs",
+  "paper": "2606.19419",
+  "names": [
+   "rats"
+  ]
+ },
+ "zhang2026sftbelief": {
+  "name": "SFT+Belief",
+  "paper": "2603.16542",
+  "names": [
+   "sft+belief"
+  ]
+ },
+ "zhang2026ttp": {
+  "name": "TTP",
+  "paper": "2607.01067",
+  "names": [
+   "ttp"
+  ]
+ },
+ "zhang2026vlaadapteridr": {
+  "name": "VLA-Adapter + IDR",
+  "paper": "2607.25516",
+  "names": [
+   "vlaadapter+idr"
+  ]
+ },
+ "zhang2026vlaadapterpro": {
+  "name": "VLA-Adapter-Pro",
+  "paper": "2603.28740",
+  "names": [
+   "vlaadapterpro"
+  ]
+ },
+ "zhao2023act": {
+  "name": "ACT",
+  "paper": "2304.13705",
+  "names": [
+   "act"
+  ]
+ },
+ "zhao2023actte": {
+  "name": "ACT-TE",
+  "paper": "2304.13705",
+  "names": [
+   "actte"
+  ]
+ },
+ "zhao2025cotvla": {
+  "name": "CoT-VLA",
+  "paper": "2503.22020",
+  "names": [
+   "cotvla",
+   "cotvla7b"
+  ]
+ },
+ "zhao2025vlacache50dreamvla": {
+  "name": "VLA-Cache (50%) + DreamVLA",
+  "paper": "2502.12384",
+  "names": [
+   "vlacache50%+dreamvla"
+  ]
+ },
+ "zhao2025vlacache70dreamvla": {
+  "name": "VLA-Cache (70%) + DreamVLA",
+  "paper": "2502.12384",
+  "names": [
+   "vlacache70%+dreamvla"
+  ]
+ },
+ "zhao2026atlasvla": {
+  "name": "AtlasVLA",
+  "paper": "2608.06729",
+  "names": [
+   "atlasvla"
+  ]
+ },
+ "zhao2026geoboncosmos": {
+  "name": "Cosmos Policy + GeoBoN (N=8)",
+  "paper": "2607.17454",
+  "names": [
+   "cosmospolicy+geobonn=8"
+  ]
+ },
+ "zhao2026geobonlingbot": {
+  "name": "LingBot-VA + GeoBoN (N=8)",
+  "paper": "2607.17454",
+  "names": [
+   "lingbotva+geobonn=8"
+  ]
+ },
+ "zhao2026jointwam": {
+  "name": "Joint-WAM",
+  "paper": "2608.04404",
+  "names": [
+   "jointwam"
+  ]
+ },
+ "zhen20243dvla": {
+  "name": "3D-VLA",
+  "paper": "2403.09631",
+  "names": [
+   "3dvla"
+  ]
+ },
+ "zheng2024tracevla": {
+  "name": "TraceVLA",
+  "paper": "2412.10345",
+  "names": [
+   "tracevla",
+   "tracevla7b",
+   "travcevla"
+  ]
+ },
+ "zheng2025flare": {
+  "name": "FLARE",
+  "paper": "2505.15659",
+  "names": [
+   "flare"
+  ]
+ },
+ "zheng2025xvla": {
+  "name": "X-VLA",
+  "paper": "2510.10274",
+  "names": [
+   "xvla",
+   "xvlafirst"
+  ]
+ },
+ "zhong2025flowvla": {
+  "name": "FlowVLA",
+  "paper": "2508.18269",
+  "names": [
+   "flowvla"
+  ]
+ },
+ "zhong2026acotvla": {
+  "name": "ACoT-VLA (frozen)",
+  "paper": "2601.11404",
+  "names": [
+   "acotvla"
+  ]
+ },
+ "zhong2026dualcotvla": {
+  "name": "DualCoT-VLA",
+  "paper": "2603.22280",
+  "names": [
+   "dualcotvla"
+  ]
+ },
+ "zhong2026resvla": {
+  "name": "ResVLA",
+  "paper": "2604.21391",
+  "names": [
+   "resvla"
+  ]
+ },
+ "zhou2023spil": {
+  "name": "SPIL",
+  "paper": "2305.19075",
+  "names": [
+   "spil"
+  ]
+ },
+ "zhou2025beastf": {
+  "name": "BEAST-F",
+  "paper": "2506.06072",
+  "names": [
+   "beast",
+   "beastf"
+  ]
+ },
+ "zhou2025gr00tn15flare": {
+  "name": "GR00T-N1.5 + FLARE",
+  "paper": "2501.04300",
+  "names": [
+   "gr00tn1.5+flare"
+  ]
+ },
+ "zhou2026patchpolicydp": {
+  "name": "WebSSL Patch — Diffusion Policy",
+  "paper": "2607.18236",
+  "names": [
+   "websslpatchdiffusionpolicy"
+  ]
+ },
+ "zhou2026patchpolicyvqbet": {
+  "name": "WebSSL Patch — VQ-BeT",
+  "paper": "2607.18236",
+  "names": [
+   "websslpatchvqbet"
+  ]
+ },
+ "zhu2023ponderv2": {
+  "name": "PonderV2",
+  "paper": "2310.08586",
+  "names": [
+   "ponderv2"
+  ]
+ },
+ "zhu2024spa": {
+  "name": "SPA",
+  "paper": "2410.08208",
+  "names": [
+   "spa"
+  ]
+ },
+ "zhu2026nsvla": {
+  "name": "NS-VLA",
+  "paper": "2603.09542",
+  "names": [
+   "nsvla"
+  ]
+ }
+}

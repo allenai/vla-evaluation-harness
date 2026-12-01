@@ -2,6 +2,7 @@
 benchmark: libero_pro
 display_name: LIBERO-Pro
 paper_url: https://arxiv.org/abs/2510.03827
+paperswithcode: https://paperswithcode.co/benchmark/libero-pro
 metric:
   name: success_rate
   unit: '%'

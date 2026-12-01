@@ -2,6 +2,7 @@
 benchmark: calvin
 display_name: CALVIN
 paper_url: https://arxiv.org/abs/2112.03227
+paperswithcode: https://paperswithcode.co/benchmark/calvin-abc-d
 metric:
   name: avg_len
   unit: subtasks

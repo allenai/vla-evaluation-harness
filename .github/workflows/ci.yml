@@ -47,8 +47,7 @@ jobs:
         # --no-install-project so we don't pull vla_eval's runtime
         # (anyio, websockets, numpy, …) for tests that only touch
         # leaderboard/scripts/*.py. --group leaderboard gets the
-        # uv-script-level deps (typer, bs4, markdownify); --dev gets
-        # pytest + jsonschema.
+        # uv-script-level deps (bs4, lxml, pyyaml); --dev gets pytest.
         run: uv sync --python 3.11 --no-install-project --dev --group leaderboard
       - name: Run pytest
         run: uv run pytest leaderboard/tests/

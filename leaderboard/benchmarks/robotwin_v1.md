@@ -2,6 +2,7 @@
 benchmark: robotwin_v1
 display_name: RoboTwin 1.0
 paper_url: https://arxiv.org/abs/2409.02920
+paperswithcode: https://paperswithcode.co/benchmark/robotwin
 metric:
   name: success_rate
   unit: '%'

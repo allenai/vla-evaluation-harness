@@ -2,6 +2,7 @@
 benchmark: simpler_env
 display_name: SimplerEnv
 paper_url: https://arxiv.org/abs/2405.05941
+paperswithcode: https://paperswithcode.co/task/robotics
 metric:
   name: success_rate
   unit: '%'

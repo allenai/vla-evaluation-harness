@@ -2,6 +2,7 @@
 benchmark: rlbench
 display_name: RLBench
 paper_url: https://arxiv.org/abs/1909.12271
+paperswithcode: https://paperswithcode.co/benchmark/rlbench
 metric:
   name: success_rate
   unit: '%'

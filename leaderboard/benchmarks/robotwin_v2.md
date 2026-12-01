@@ -2,6 +2,7 @@
 benchmark: robotwin_v2
 display_name: RoboTwin 2.0
 paper_url: https://arxiv.org/abs/2506.18088
+paperswithcode: https://paperswithcode.co/benchmark/robotwin-2-0-hard-50-tasks
 metric:
   name: success_rate
   unit: '%'
