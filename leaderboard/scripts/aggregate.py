@@ -32,6 +32,9 @@ _DROP = [
     r"\[[^\]]*\]|\(\s*\d+(?:\s*[,;–-]\s*\d+)*\s*\)",  # numeric citations: "[ 23 ]", "( 22 )"
     r"\((?:[^()]*\b(?:19|20)\d\d[a-z]?[^()]*)\)",  # author-year citations: "( Kim et al., 2024 )"
     r"\((?:ours?|fine-?tuned|ft|scratch|reproduced?|reported|official|baseline|pre-?trained|zero-?shot)\)",
+    # venue tags some tables append to baselines: "GR-1 ( ICLR'24 )", "UniVLA (RSS)", "NORA (ArXiv)"
+    r"\(\s*(?:arxiv|iclr|icml|neurips|neruips|nips|corl|rss|cvpr|iccv|eccv|icra|iros|ra-?l|aaai|t-?ro|ijrr|tmlr|tpami)\b[^()]*\)",
+    r"footnotemark:?",
     r"[†‡*§¶✓]",
     r"\b(?:ours?)\b",
     r"\b[A-Z][\w'-]+ et al\.?.*$",  # bare author citations: "X-VLA Zheng et al."
@@ -83,6 +86,8 @@ def _fractions(values: list[float]) -> bool:
 
 # Labels that name a role in one paper's table, not a model the next paper could mean too.
 _GENERIC = re.compile(r"(baseline|base|vanilla|default|full(model)?|original|none|w/o?.*|[+].*|variant.*|ablation.*)")
+# Labels that describe a setting of some method rather than name one: "DP (w/o act. pretraining)", "N=90".
+_SETTING = re.compile(r"w/o|without|\bonly\b|=|\bno[ -]|ablat|^[^a-z]*$|^.{0,2}$", re.I)
 
 
 def score_keys(meta: dict) -> set[str]:
@@ -147,11 +152,14 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             if o["variant"] or o["deviation"] or not model:
                 stats["skipped (variant, other protocol or unnamed)"] += 1
                 continue
-            if model not in models and (_GENERIC.fullmatch(model) or not (o["cites"] or o["own_method"])):
+            unnamed = _GENERIC.fullmatch(model) or _SETTING.search(o["label"]) or not (o["cites"] or o["own_method"])
+            if model not in models and unnamed:
                 stats["skipped (label does not identify a model)"] += 1
                 continue
             shown = re.sub(r"\(\s*ours?\s*\)", "", o["label"], flags=re.I)
-            shown = re.sub(_DROP[1], "", re.sub(_DROP[0], "", shown))  # the label without its citation
+            for i in (0, 1, 3, 4, 7):  # the label without its citation, venue tag or footnote marks
+                shown = re.sub(_DROP[i], "", shown, flags=0 if "A-Z" in _DROP[i] else re.I)
+            shown = re.sub(r"[†‡*§¶]", "", shown)
             labels[model][" ".join(shown.split()) or o["label"]] += 1
             if o["own_method"]:
                 claimed[model].add(result["paper"])

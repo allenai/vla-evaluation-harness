@@ -99,6 +99,8 @@ def test_normalize_strips_citations_and_tags():
         assert aggregate.normalize(label) == "pi0"
     assert aggregate.normalize("OpenVLA-OFT (ours)") == "openvlaoft"
     assert aggregate.normalize("RoboFlamingo++") == "roboflamingo++"  # a different model from RoboFlamingo
+    for label in ["GR-1 ( ICLR’24 )", "GR-1 (ICLR)", "GR-1 † (ArXiv)", "GR-1 ( 22 )"]:
+        assert aggregate.normalize(label) == "gr1"
 
 
 def _observation(label, score, **overrides):
@@ -140,6 +142,8 @@ def test_aggregate_pools_only_identifiable_models():
             "paper": f"240{n}.0000{n}",
             "observations": [
                 _observation("Baseline", 2.0),
+                _observation("NewNet w/o memory", 1.0, own_method=True),
+                _observation("K=3", 1.5, own_method=True),
                 _observation("NewNet (7B)", 3.0, own_method=n == 1, cites=[] if n == 1 else ["bib.bib1"]),
                 _observation("NewNet (ours)", 4.0, own_method=True),
             ],
@@ -149,6 +153,7 @@ def test_aggregate_pools_only_identifiable_models():
     models = {"a2024newnet": {"name": "NewNet", "paper": "2401.00001", "names": ["newnet"]}}
     calvin = aggregate.aggregate(results, {"newnet": "a2024newnet"}, models)[0]["calvin"]
     assert "baseline" not in calvin  # a role in each paper's table, not one shared policy
+    assert not any("w/o" in key or "k=3" in key for key in calvin)  # settings, not models
     assert calvin["newnet7b"]["metrics"]["overall"]["papers"] == 2  # a named variant stays its own model
     assert calvin["newnet7b"]["name"] == "NewNet (7B)"
     assert calvin["a2024newnet"]["metrics"]["overall"]["reports"] == {"2401.00001": 4.0, "2402.00002": 4.0}
