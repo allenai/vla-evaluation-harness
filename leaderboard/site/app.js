@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (text) => String(text ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const fmt = (value) => (value == null ? "–" : String(Math.round(value * 100) / 100));
-const state = { sort: "papers", ascending: false };
+const state = { sort: "median", ascending: false };
 let data;
 
 function label(metric) {
@@ -61,7 +61,7 @@ function render() {
     return `<tr data-key="${esc(key)}" tabindex="0"><td class="model">${esc(model.name)}</td><td class="num median">${fmt(summary.median)}</td><td class="num">${summary.papers}</td><td>${same}</td><td>${other}</td><td class="num">${fmt(summary.first_party)}</td><td class="strip-cell">${strip(summary, domain)}</td></tr>`;
   }).join("");
   const reports = list.reduce((n, row) => n + row.summary.papers, 0);
-  $("summary").textContent = `${list.length} models, ${reports} reports. ${benchmark.unit === "%" ? "Success rate in %." : ""} Click a row for the papers.`;
+  $("summary").textContent = `${list.length} models, ${reports} reports. Click a row for the papers.`;
   for (const button of document.querySelectorAll("th button")) {
     if (button.dataset.sort === state.sort) button.setAttribute("aria-sort", state.ascending ? "ascending" : "descending");
     else button.removeAttribute("aria-sort");
@@ -104,7 +104,7 @@ async function main() {
   fillMetrics(params.get("m"));
   if (params.get("n")) $("min-papers").value = params.get("n");
   $("search").value = params.get("q") || "";
-  $("updated").textContent = `${data.papers_read} of ${data.papers_trusted} trusted papers read so far; updated ${data.generated}.`;
+  $("updated").textContent = `${data.papers_read} of ${data.papers_trusted} trusted papers read; ${data.generated}.`;
   $("benchmark").addEventListener("change", () => { fillMetrics(); render(); });
   for (const id of ["metric", "min-papers"]) $(id).addEventListener("change", render);
   $("search").addEventListener("input", render);

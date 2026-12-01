@@ -3,23 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="What the literature reports for each robot policy, pooled across papers." />
-    <title>VLA benchmark consensus</title>
+    <meta name="description" content="Robot policy benchmark scores, pooled across the papers that report them." />
+    <title>vla-eval leaderboard</title>
     <link rel="stylesheet" href="style.css" />
     <script defer src="app.js"></script>
   </head>
   <body>
     <header class="masthead">
-      <a href="./" class="brand">vla-eval <span>/ benchmark consensus</span></a>
+      <a href="./" class="brand">vla-eval</a>
       <a href="https://github.com/allenai/vla-evaluation-harness/tree/main/leaderboard">How this is built ↗</a>
     </header>
     <main>
       <div class="intro">
-        <h1>What do papers report for each model?</h1>
+        <h1>Which score can you trust?</h1>
         <p>
-          One paper's number is a claim. Here every model gets the scores that the trusted papers we have read
-          print for it, so you can see the value the field has settled on and how many papers measured something
-          else.
+          A score in one paper is a claim. A score that many papers print, or that others measured again, is
+          evidence. Each row pools what trusted papers report for one model.
         </p>
       </div>
       <div class="controls">
@@ -53,12 +52,9 @@
       <p id="error" role="alert" hidden></p>
       <footer>
         <p>
-          <strong>Trusted papers</strong>: published at a peer-reviewed venue, or cited at least twice a month since
-          appearing on arXiv. <strong>Counted rows</strong>: a method's headline result under the benchmark's standard
-          protocol; ablations and rows the paper says use another setup are left out. A paper counts once per model.
-        </p>
-        <p>
-          Scores are read from the papers' tables, not re-run by vla-eval. For the newest single-paper claims see
+          <strong>Trusted</strong>: peer-reviewed, or cited twice a month since arXiv.
+          <strong>Counted</strong>: headline results under the standard protocol, once per paper.
+          Read from the papers' tables, not re-run. Single-paper claims:
           <a href="https://paperswithcode.co/task/robotics">Papers with Code</a>. <span id="updated"></span>
         </p>
       </footer>

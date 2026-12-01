@@ -1,4 +1,4 @@
-# VLA benchmark consensus
+# vla-eval leaderboard
 
 **Site: https://allenai.github.io/vla-evaluation-harness/leaderboard/**
 
