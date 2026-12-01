@@ -26,16 +26,14 @@ function rows() {
   return out.sort((a, b) => sign * (a.summary[state.sort] - b.summary[state.sort]) || b.summary.papers - a.summary.papers);
 }
 
-const isSame = (summary, value) => summary.common_papers > 1 && Number(value.toFixed(summary.digits)) === summary.common;
-
 // Every report on a shared score axis; the pile at the most printed value is highlighted.
 function strip(summary, domain) {
   const [lo, hi] = domain, width = 240, x = (v) => 6 + ((Math.min(Math.max(v, lo), hi) - lo) / (hi - lo)) * (width - 12);
   // one bar per 3px bucket; height grows with the log of how many papers land there, so none are dropped
-  const piles = new Map();
-  for (const value of Object.values(summary.reports)) {
+  const piles = new Map(), same = new Set(summary.same);
+  for (const [paper, value] of Object.entries(summary.reports)) {
     const slot = Math.round(x(value) / 3), pile = piles.get(slot) || { count: 0, same: false };
-    piles.set(slot, { count: pile.count + 1, same: pile.same || isSame(summary, value) });
+    piles.set(slot, { count: pile.count + 1, same: pile.same || same.has(paper) });
   }
   let dots = "";
   for (const [slot, pile] of piles) {
@@ -56,7 +54,7 @@ function render() {
   $("rows").innerHTML = list.map(({ key, model, summary }) => {
     // "same" needs at least two papers printing one value; everything else is an "other" report
     const shared = summary.common_papers > 1;
-    const rest = Object.values(summary.reports).filter((value) => !isSame(summary, value));
+    const rest = Object.entries(summary.reports).filter(([paper]) => !summary.same.includes(paper)).map(([, value]) => value);
     const span = rest.length ? (Math.min(...rest) === Math.max(...rest) ? fmt(rest[0]) : `${fmt(Math.min(...rest))}–${fmt(Math.max(...rest))}`) : "";
     const same = shared ? `<span class="same">${fmt(summary.common)} × ${summary.common_papers}</span>` : `<span class="none">–</span>`;
     const other = rest.length && summary.papers > 1 ? `<span class="other">${rest.length} (${span})</span>` : `<span class="none">–</span>`;
@@ -85,7 +83,7 @@ function detail(key) {
   const body = Object.entries(summary.reports).sort((a, b) => b[1] - a[1]).map(([id, value]) => {
     const paper = data.papers[id] || {};
     const tags = (id === model.paper ? `<span class="tag">own paper</span>` : "") + (paper.venue && !/arxiv/i.test(paper.venue) ? `<span class="tag">${esc(paper.venue)}</span>` : "");
-    const cls = isSame(summary, value) ? "same" : "other";
+    const cls = summary.same.includes(id) ? "same" : "other";
     return `<tr><td class="num ${cls}">${fmt(value)}</td><td><a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">${esc(paper.title || id)}</a>${tags}</td><td>${esc((paper.date || "").slice(0, 7))}</td></tr>`;
   }).join("");
   $("detail-body").innerHTML = `<p>${summary.papers} papers; median ${fmt(summary.median)}.</p><table><tbody>${body}</tbody></table>`;

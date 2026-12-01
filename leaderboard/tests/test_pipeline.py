@@ -24,7 +24,7 @@ HTML = """
 </table></figure>
 <figure class="ltx_table" id="S4.T2"><figcaption>Table 2: built from spans.</figcaption>
 <span class="ltx_tabular">
-<span class="ltx_tr"><span class="ltx_td ltx_rowspan ltx_rowspan_2">Ours</span><span class="ltx_td">clean</span><span class="ltx_td">97.1</span></span>
+<span class="ltx_tr"><span class="ltx_td ltx_rowspan ltx_rowspan_2">Ours <cite>[<a href="#bib.bib7">7</a>]</cite></span><span class="ltx_td">clean</span><span class="ltx_td">97.1</span></span>
 <span class="ltx_tr"><span class="ltx_td">noisy</span><span class="ltx_td">90.0</span></span>
 </span></figure>
 <ul><li class="ltx_bibitem" id="bib.bib7">[7] Kim et al. OpenVLA. arXiv:2406.09246.</li></ul>
@@ -58,7 +58,8 @@ def test_parse_reads_table_and_span_markup():
     assert first.grid[0] == ["Method", "Suites", "Suites", "Avg"]  # colspan repeats the header
     assert first.grid[1][1:] == ["84.7", "88.4± 0.8", "86.55"]  # math is read from its TeX source
     assert first.cites == {"1,0": ["bib.bib7"]}
-    assert second.grid == [["Ours", "clean", "97.1"], ["Ours", "noisy", "90.0"]]  # rowspan carried down
+    assert second.grid == [["Ours [ 7 ]", "clean", "97.1"], ["Ours [ 7 ]", "noisy", "90.0"]]  # rowspan carried down
+    assert second.cites == {"0,0": ["bib.bib7"], "1,0": ["bib.bib7"]}
     assert "2406.09246" in bibliography["bib.bib7"]
     assert "[TABLE S4.T2]" in tables.paper_text(HTML)
 
@@ -97,6 +98,7 @@ def test_normalize_strips_citations_and_tags():
     for label in ["π_0 (fine-tuned) [ 3 ]", "π₀ ( Black et al., 2024 )", "pi0 Black et al.", "Pi0†"]:
         assert aggregate.normalize(label) == "pi0"
     assert aggregate.normalize("OpenVLA-OFT (ours)") == "openvlaoft"
+    assert aggregate.normalize("RoboFlamingo++") == "roboflamingo++"  # a different model from RoboFlamingo
 
 
 def _observation(label, score, **overrides):
@@ -116,6 +118,7 @@ def test_aggregate_counts_each_paper_once_and_separates_copies():
     summary = distributions["calvin"]["wu2023gr1"]["metrics"]["overall"]
     assert summary["reports"] == {"2401.00001": 3.06, "2402.00002": 3.06, "2403.00003": 3.3}
     assert (summary["common"], summary["common_papers"]) == (3.06, 2)  # 3.3 is not folded into the copies
+    assert summary["same"] == ["2401.00001", "2402.00002"]
     assert summary["median"] == 3.06 and summary["first_party"] == 3.06
 
 
@@ -126,6 +129,9 @@ def test_aggregate_resolves_ours_and_fraction_rates():
     metrics = aggregate.aggregate(results, {"gr1": "wu2023gr1"}, models)[0]["calvin"]["wu2023gr1"]["metrics"]
     assert metrics["overall"]["first_party"] == 3.06  # average length is not a rate and stays as printed
     assert metrics["1_task"]["reports"] == {"2401.00001": 90.0}
+    results[0]["observations"] = [_observation("Ours", 3.0, own_method=True, scores={"1_task": 0.5}, percent=True)]
+    metrics = aggregate.aggregate(results, {"gr1": "wu2023gr1"}, models)[0]["calvin"]["wu2023gr1"]["metrics"]
+    assert metrics["1_task"]["reports"] == {"2401.00001": 0.5}  # "0.5%" stays 0.5
 
 
 def test_aggregate_pools_only_identifiable_models():

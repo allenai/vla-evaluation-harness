@@ -181,7 +181,7 @@ def verify(record: dict, table: Table, meta: dict) -> tuple[dict | None, str]:
         return None, "method cell is empty or numeric"
     lo, hi = meta["metric"]["range"]
     label_row, label_col = record["method_cell"]
-    values = {}
+    values, percent = {}, False
     pointers = [item for item in record["scores"] if item["key"] in score_keys(meta)]  # drop keys we do not track
     if record["overall_cell"]:
         pointers.append({"key": "overall", "cell": record["overall_cell"]})
@@ -202,6 +202,7 @@ def verify(record: dict, table: Table, meta: dict) -> tuple[dict | None, str]:
         ):
             return None, f"{item['key']}: cell {item['cell']} is not on the method's row or column"
         values[item["key"]] = value
+        percent = percent or "%" in text
     if not values:
         return None, "no scores"
     overall = values.pop("overall", None)
@@ -219,6 +220,7 @@ def verify(record: dict, table: Table, meta: dict) -> tuple[dict | None, str]:
         "variant": record["variant"],
         "deviation": record["deviation"],
         "scores": values,
+        "percent": percent,  # a pointed cell carries "%", so a value like 0.5 is not a fraction
         "overall": overall,  # as printed in the paper; may be weighted differently from `mean`
         "mean": mean,  # the benchmark's own aggregate, when every part is reported
     }, ""

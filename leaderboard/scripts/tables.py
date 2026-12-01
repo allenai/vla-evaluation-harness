@@ -116,17 +116,19 @@ def _grid(tabular: Tag) -> tuple[list[list[str]], dict[str, list[str]]]:
     rows = [tr for tr in tabular.find_all(class_="ltx_tr") if _inside(tr, "ltx_tabular") is tabular]
     grid: list[list[str]] = []
     cites: dict[str, list[str]] = {}
-    carry: dict[int, tuple[int, str]] = {}  # column -> (rows left, text) for rowspans
+    carry: dict[int, tuple[int, str, list[str]]] = {}  # column -> (rows left, text, cited refs) for rowspans
     for r, tr in enumerate(rows):
         row: list[str] = []
         cells = [cell for cell in tr.find_all(class_=["ltx_td", "ltx_th"]) if _inside(cell, "ltx_tr") is tr]
         c = 0
         for cell in cells + [None]:
             while c in carry:
-                left, text = carry.pop(c)
+                left, text, refs = carry.pop(c)
                 row.append(text)
+                if refs:
+                    cites[f"{r},{c}"] = refs
                 if left > 1:
-                    carry[c] = (left - 1, text)
+                    carry[c] = (left - 1, text, refs)
                 c += 1
             if cell is None:
                 break
@@ -138,7 +140,7 @@ def _grid(tabular: Tag) -> tuple[list[list[str]], dict[str, list[str]]]:
                 if refs:
                     cites[f"{r},{c}"] = refs
                 if rowspan > 1:
-                    carry[c] = (rowspan - 1, text)
+                    carry[c] = (rowspan - 1, text, refs)
                 c += 1
         grid.append(row)
     width = max((len(row) for row in grid), default=0)

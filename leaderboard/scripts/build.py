@@ -50,7 +50,7 @@ def build(output: Path) -> dict:
         }
     data = {
         "generated": today.isoformat(),
-        "papers_read": len(results),
+        "papers_read": sum(result["status"] == "ok" for result in results),
         "papers_trusted": sum(trusted(i, paper, today) for i, paper in papers.items()),
         "benchmarks": dict(sorted(benchmarks.items(), key=lambda kv: str(kv[1]["name"]).lower())),
         "models": distributions,

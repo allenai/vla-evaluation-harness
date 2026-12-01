@@ -44,7 +44,7 @@ def normalize(label: str) -> str:
     for pattern in _DROP:
         text = re.sub(pattern, " ", text, flags=0 if "A-Z" in pattern else re.I)
     text = text.lower().replace("π", "pi").replace("_", "")
-    return re.sub(r"[\s\-–—]+", "", text).strip("()+:,. ")
+    return re.sub(r"[\s\-–—]+", "", text).strip("():,. ")
 
 
 def load_models(path: Path) -> tuple[dict[str, str], dict[str, dict]]:
@@ -67,6 +67,8 @@ def percent_scale(observations: list[dict], metas: dict) -> None:
         overall_is_rate = metas[benchmark]["metric"]["range"][1] == 100
         if overall_is_rate:
             rates, totals = rates + totals, rates + totals
+        if any(o.get("percent") for o in group):
+            continue  # the cells say "%": the numbers are already percentages, however small
         for o in group:
             if _fractions(rates):
                 o["scores"] = {k: v * 100 for k, v in o["scores"].items()}
@@ -114,7 +116,7 @@ def summarise(reports: dict[str, float], own_paper: str | None, digits: int) -> 
         "papers": len(scores),
         "common": common,
         "common_papers": count,
-        "digits": digits,
+        "same": [paper for paper, score in reports.items() if count > 1 and round(score, digits) == common],
         "first_party": reports.get(own_paper) if own_paper else None,
         "reports": reports,
     }
