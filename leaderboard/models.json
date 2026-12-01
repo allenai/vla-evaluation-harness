@@ -64,7 +64,7 @@
    "$\\pi\\{0}$",
    "$\\pi{0}$",
    "pi0",
-   "pi0(first",
+   "pi0first",
    "pi{0}"
   ]
  },
@@ -79,14 +79,14 @@
   "name": "π₀ (LIBERO-Plus finetuned)",
   "paper": "2410.24164",
   "names": [
-   "pi0(liberoplusfinetuned"
+   "pi0liberoplusfinetuned"
   ]
  },
  "black2024pi0sft": {
   "name": "π₀ SFT (CALVIN)",
   "paper": "2410.24164",
   "names": [
-   "pi0(sft"
+   "pi0sft"
   ]
  },
  "black2024pi0uniform": {
@@ -136,7 +136,7 @@
   "name": "UniVLA (Bridge)",
   "paper": "2505.06111",
   "names": [
-   "univla(bridge"
+   "univlabridge"
   ]
  },
  "cai2026xiaomirobotics0": {
@@ -185,14 +185,14 @@
   "name": "FastV (50%) + DreamVLA",
   "paper": "2403.06764",
   "names": [
-   "fastv(50%)+dreamvla"
+   "fastv50%+dreamvla"
   ]
  },
  "chen2024fastv70dreamvla": {
   "name": "FastV (70%) + DreamVLA",
   "paper": "2403.06764",
   "names": [
-   "fastv(70%)+dreamvla"
+   "fastv70%+dreamvla"
   ]
  },
  "chen2024moto": {
@@ -213,7 +213,7 @@
   "name": "π₀.₅ Flow-SDE (CALVIN)",
   "paper": "2510.25889",
   "names": [
-   "pi0.5flowsde(calvin"
+   "pi0.5flowsdecalvin"
   ]
  },
  "chen2025udvla": {
@@ -304,42 +304,42 @@
   "name": "DivPrune (30%) + DreamVLA",
   "paper": "2603.22991",
   "names": [
-   "divprune(30%)+dreamvla"
+   "divprune30%+dreamvla"
   ]
  },
  "cheng2026divprune50dreamvla": {
   "name": "DivPrune (50%) + DreamVLA",
   "paper": "2603.22991",
   "names": [
-   "divprune(50%)+dreamvla"
+   "divprune50%+dreamvla"
   ]
  },
  "cheng2026divprune70dreamvla": {
   "name": "DivPrune (70%) + DreamVLA",
   "paper": "2603.22991",
   "names": [
-   "divprune(70%)+dreamvla"
+   "divprune70%+dreamvla"
   ]
  },
  "cheng2026vlaiap30dreamvla": {
   "name": "VLA-IAP (30%) + DreamVLA",
   "paper": "2603.22991",
   "names": [
-   "vlaiap(30%)+dreamvla"
+   "vlaiap30%+dreamvla"
   ]
  },
  "cheng2026vlaiap50dreamvla": {
   "name": "VLA-IAP (50%) + DreamVLA",
   "paper": "2603.22991",
   "names": [
-   "vlaiap(50%)+dreamvla"
+   "vlaiap50%+dreamvla"
   ]
  },
  "cheng2026vlaiap70dreamvla": {
   "name": "VLA-IAP (70%) + DreamVLA",
   "paper": "2603.22991",
   "names": [
-   "vlaiap(70%)+dreamvla"
+   "vlaiap70%+dreamvla"
   ]
  },
  "chi2023diffusionpolicy": {
@@ -370,14 +370,14 @@
   "name": "SlotVLA (h=1)",
   "paper": "2511.11478",
   "names": [
-   "slotvla(h=1"
+   "slotvlah=1"
   ]
  },
  "chung2025slotvlah8": {
   "name": "SlotVLA (h=8)",
   "paper": "2511.11478",
   "names": [
-   "slotvla(h=8"
+   "slotvlah=8"
   ]
  },
  "collaboration2023rt1x": {
@@ -398,7 +398,7 @@
   "name": "AtVLA (Full)",
   "paper": "2608.02197",
   "names": [
-   "atvla(full"
+   "atvlafull"
   ]
  },
  "cui2026pi0cropping": {
@@ -426,7 +426,7 @@
   "name": "SkiP (π₀.₅)",
   "paper": "2605.15536",
   "names": [
-   "skip(pi0.5"
+   "skippi0.5"
   ]
  },
  "dai2026spr": {
@@ -602,21 +602,21 @@
   "name": "VLA-0 (0.8B, from CLAP)",
   "paper": "2510.13054",
   "names": [
-   "vla0(0.8b,fromclap"
+   "vla00.8b,fromclap"
   ]
  },
  "goyal2025vla02b": {
   "name": "VLA-0 (2B, from CLAP)",
   "paper": "2510.13054",
   "names": [
-   "vla0(2b,fromclap"
+   "vla02b,fromclap"
   ]
  },
  "goyal2025vla04b": {
   "name": "VLA-0 (4B, from CLAP)",
   "paper": "2510.13054",
   "names": [
-   "vla0(4b,fromclap"
+   "vla04b,fromclap"
   ]
  },
  "guhur2022hiveformer": {
@@ -644,7 +644,7 @@
   "name": "VLA-Reasoner (Octo-Small)",
   "paper": "2509.22643",
   "names": [
-   "vlareasoner(octosmall"
+   "vlareasoneroctosmall"
   ]
  },
  "guo2026geact": {
@@ -686,7 +686,7 @@
   "name": "EquiVLA (absolute control)",
   "paper": "2606.19784",
   "names": [
-   "equivla(absolutecontrol"
+   "equivlaabsolutecontrol"
   ]
  },
  "haldar2024baku": {
@@ -729,7 +729,7 @@
   "paper": "2410.20018",
   "names": [
    "ghilglue",
-   "ghilglue(susie"
+   "ghilgluesusie"
   ]
  },
  "he2021mae": {
@@ -799,14 +799,14 @@
   "name": "CogACT + EcoVLA (25%, VA)",
   "paper": "2602.00780",
   "names": [
-   "cogact+ecovla(25%,va"
+   "cogact+ecovla25%,va"
   ]
  },
  "huang2026crossview": {
   "name": "Cross-View Action Consistency",
   "paper": "2608.06965",
   "names": [
-   "crossviewactionconsistency(proposed,bilateralk=2"
+   "crossviewactionconsistencyproposed,bilateralk=2"
   ]
  },
  "huang2026fastthinkact": {
@@ -844,13 +844,13 @@
    "$\\pi\\{0.5}$",
    "$\\pi{0.5}$",
    "pi0.5",
-   "pi0.5(first",
-   "pi0.5(reactivebaseline",
-   "pi0.5(vanilla",
    "pi0.5base",
+   "pi0.5first",
    "pi0.5ki",
+   "pi0.5reactivebaseline",
+   "pi0.5vanilla",
    "pi{0.5}",
-   "pi{0.5}(basemodel",
+   "pi{0.5}basemodel",
    "reactivebaseline$\\pi{0.5}^{\\dagger}$"
   ]
  },
@@ -858,35 +858,35 @@
   "name": "π₀.₅ (Few-shot Fine-tuned)",
   "paper": "2504.16054",
   "names": [
-   "pi0.5(fewshotfinetuned"
+   "pi0.5fewshotfinetuned"
   ]
  },
  "intelligence2025pi05full": {
   "name": "π₀.₅ (Full Fine-tuned)",
   "paper": "2504.16054",
   "names": [
-   "pi0.5(fullfinetuned"
+   "pi0.5fullfinetuned"
   ]
  },
  "intelligence2025pi05lerobot": {
   "name": "π₀.₅ (LeRobot)",
   "paper": "2504.16054",
   "names": [
-   "pi0.5(lerobot"
+   "pi0.5lerobot"
   ]
  },
  "intelligence2025pi05lpft": {
   "name": "π₀.₅ (LIBERO-Plus finetuned)",
   "paper": "2504.16054",
   "names": [
-   "pi0.5(liberoplusfinetuned"
+   "pi0.5liberoplusfinetuned"
   ]
  },
  "intelligence2025pi05sft": {
   "name": "π₀.₅ (SFT)",
   "paper": "2504.16054",
   "names": [
-   "pi0.5(sft"
+   "pi0.5sft"
   ]
  },
  "islam2026sureflow": {
@@ -907,14 +907,14 @@
   "name": "ContextVLA (pi0)",
   "paper": "2510.04246",
   "names": [
-   "contextvla(pi0"
+   "contextvlapi0"
   ]
  },
  "jang2025contextvlapi0fast": {
   "name": "ContextVLA (pi0-FAST)",
   "paper": "2510.04246",
   "names": [
-   "contextvla(pi0fast"
+   "contextvlapi0fast"
   ]
  },
  "jawaid2026nac": {
@@ -963,14 +963,14 @@
   "name": "MemoryVAM (DiT)",
   "paper": "2606.20679",
   "names": [
-   "memoryvam(dit"
+   "memoryvamdit"
   ]
  },
  "jiang2026memoryvamunet": {
   "name": "MemoryVAM (UNet)",
   "paper": "2606.20679",
   "names": [
-   "memoryvam(unet"
+   "memoryvamunet"
   ]
  },
  "jiang2026mobilesam2": {
@@ -1056,16 +1056,16 @@
   "name": "OpenVLA-OFT (multi-view)",
   "paper": "2502.19645",
   "names": [
-   "openvlaoft(multiview",
-   "openvlaoftm"
+   "openvlaoftm",
+   "openvlaoftmultiview"
   ]
  },
  "kim2025openvlaoftwrist": {
   "name": "OpenVLA-OFT (wrist-view)",
   "paper": "2502.19645",
   "names": [
-   "openvlaoft(wristview",
-   "openvlaoftw"
+   "openvlaoftw",
+   "openvlaoftwristview"
   ]
  },
  "kim2026cosmospolicy": {
@@ -1170,7 +1170,7 @@
   "name": "RoboFlamingo (ABCD→D)",
   "paper": "2311.01378",
   "names": [
-   "roboflamingo(abcd→d"
+   "roboflamingoabcd→d"
   ]
  },
  "li2024a14368": {
@@ -1240,7 +1240,7 @@
   "name": "CronusVLA (0.5B)",
   "paper": "2506.19816",
   "names": [
-   "cronusvla(0.5b"
+   "cronusvla0.5b"
   ]
  },
  "li2025latbot": {
@@ -1254,7 +1254,7 @@
   "name": "QDepth-VLA (Google)",
   "paper": "2510.14836",
   "names": [
-   "qdepthvla(google"
+   "qdepthvlagoogle"
   ]
  },
  "li2025simplevlarl": {
@@ -1534,21 +1534,21 @@
   "name": "π₀ + PhyAgentOS",
   "paper": "2607.16636",
   "names": [
-   "pi0(final,+phyagentos"
+   "pi0final,+phyagentos"
   ]
  },
  "liu2026phyagentospi05": {
   "name": "π₀.₅ + PhyAgentOS",
   "paper": "2607.16636",
   "names": [
-   "pi0.5(final,+phyagentos"
+   "pi0.5final,+phyagentos"
   ]
  },
  "liu2026phyagentosxvla": {
   "name": "X-VLA + PhyAgentOS",
   "paper": "2607.16636",
   "names": [
-   "xvla(final,+phyagentos"
+   "xvlafinal,+phyagentos"
   ]
  },
  "liu2026sam3dvla": {
@@ -1569,7 +1569,7 @@
   "name": "TC-LeWM (unified 40-task)",
   "paper": "2607.26924",
   "names": [
-   "tclewm(unified40task"
+   "tclewmunified40task"
   ]
  },
  "lopetegui2026sawam": {
@@ -1618,7 +1618,7 @@
   "name": "CORAL (SimVLA)",
   "paper": "2603.09298",
   "names": [
-   "coral(simvla"
+   "coralsimvla"
   ]
  },
  "luo2026simvla": {
@@ -1667,7 +1667,7 @@
   "name": "MCIL (ABCD→D)",
   "paper": "2005.07648",
   "names": [
-   "mcil(abcd→d"
+   "mcilabcd→d"
   ]
  },
  "lyu2026lda1b": {
@@ -1765,7 +1765,7 @@
   "name": "π₀-CLP (10% LIBERO data)",
   "paper": "2606.20246",
   "names": [
-   "pi0clp(10%liberodata"
+   "pi0clp10%liberodata"
   ]
  },
  "nguyen2026smolvlaclp": {
@@ -1788,21 +1788,21 @@
   "paper": "2503.14734",
   "names": [
    "gr00tn1.5",
-   "gr00tn1.5(standalone"
+   "gr00tn1.5standalone"
   ]
  },
  "nvidia2025gr00tn15300demos": {
   "name": "GR00T N1.5 (300 demos)",
   "paper": "2503.14734",
   "names": [
-   "gr00tn1.5(300demos"
+   "gr00tn1.5300demos"
   ]
  },
  "nvidia2025gr00tn16": {
   "name": "GR00T-N1.6",
   "paper": "2503.14734",
   "names": [
-   "gr00tn1.6(base"
+   "gr00tn1.6base"
   ]
  },
  "nvidia2025gr00tn16ftdreamgen": {
@@ -1845,7 +1845,7 @@
   "paper": "2304.07193",
   "names": [
    "dinov2",
-   "openvlaoft+spatialforcing(dinov2target"
+   "openvlaoft+spatialforcingdinov2target"
   ]
  },
  "oquab2023dinov2dp": {
@@ -1994,14 +1994,14 @@
   "name": "Image-BC (CNN)",
   "paper": "2209.05451",
   "names": [
-   "imagebc(cnn"
+   "imagebccnn"
   ]
  },
  "shridhar2022imagebcvit": {
   "name": "Image-BC (ViT)",
   "paper": "2209.05451",
   "names": [
-   "imagebc(vit"
+   "imagebcvit"
   ]
  },
  "shridhar2022peract": {
@@ -2198,14 +2198,14 @@
   "name": "OpenVLA-OFT + Spatial Forcing (VGGT target)",
   "paper": "2503.11651",
   "names": [
-   "openvlaoft+spatialforcing(vggttarget"
+   "openvlaoft+spatialforcingvggttarget"
   ]
  },
  "wang2025vggtnope": {
   "name": "OpenVLA-OFT + Spatial Forcing (VGGT w/o PE target)",
   "paper": "2503.11651",
   "names": [
-   "openvlaoft+spatialforcing(vggtw/opetarget"
+   "openvlaoft+spatialforcingvggtw/opetarget"
   ]
  },
  "wang2025videovla": {
@@ -2219,7 +2219,7 @@
   "name": "VLA-Adapter",
   "paper": "2509.09372",
   "names": [
-   "baseline(vlaadapter",
+   "baselinevlaadapter",
    "vlaadapter"
   ]
  },
@@ -2269,7 +2269,7 @@
   "name": "Rethinking VLA (best)",
   "paper": "2602.09722",
   "names": [
-   "rethinkingvla(best"
+   "rethinkingvlabest"
   ]
  },
  "wang2026see2act": {
@@ -2374,14 +2374,14 @@
   "name": "GR-1 (ABCD→D)",
   "paper": "2312.13139",
   "names": [
-   "gr1(abcd→d"
+   "gr1abcd→d"
   ]
  },
  "wu2026mdtvdcqfa": {
   "name": "MDT-V + DC-QFA (FP8)",
   "paper": "2604.10170",
   "names": [
-   "mdtv+dcqfa(fp8"
+   "mdtv+dcqfafp8"
   ]
  },
  "wu2026sieve": {
@@ -2430,7 +2430,7 @@
   "name": "MindPI (Full PT)",
   "paper": "2607.01586",
   "names": [
-   "mindpi(fullpt"
+   "mindpifullpt"
   ]
  },
  "xia2026mindwpi": {
@@ -2627,7 +2627,7 @@
   "name": "CoMo (Tcl+Td)",
   "paper": "2505.17006",
   "names": [
-   "como(tcl+td"
+   "comotcl+td"
   ]
  },
  "yang2025efficientvla": {
@@ -2641,7 +2641,7 @@
   "name": "EfficientVLA (L=22, T=56)",
   "paper": "2506.10100",
   "names": [
-   "efficientvla(l=22,t=56"
+   "efficientvlal=22,t=56"
   ]
  },
  "yang2025fpcvla": {
@@ -2760,7 +2760,7 @@
   "name": "UaOR (LLaVA-VLA)",
   "paper": "2602.18020",
   "names": [
-   "uaor(llavavla"
+   "uaorllavavla"
   ]
  },
  "yang2026vlatalker": {
@@ -2781,7 +2781,7 @@
   "name": "ActDistill (CogACT VA)",
   "paper": "2511.18082",
   "names": [
-   "actdistill(cogactva"
+   "actdistillcogactva"
   ]
  },
  "ye2025seil": {
@@ -2802,28 +2802,28 @@
   "name": "Qwen3-VL-4B + 3D-Mix (GR00T-style)",
   "paper": "2603.24393",
   "names": [
-   "qwen3vl4b+3dmix(gr00tstyle"
+   "qwen3vl4b+3dmixgr00tstyle"
   ]
  },
  "yu2026robobrain258b3dmixgr00tstyle": {
   "name": "RoboBrain2.5-8B + 3D-Mix (GR00T-style)",
   "paper": "2603.24393",
   "names": [
-   "robobrain2.58b+3dmix(gr00tstyle"
+   "robobrain2.58b+3dmixgr00tstyle"
   ]
  },
  "yu2026twinbrainvlaqwen25": {
   "name": "TwinBrainVLA (Qwen2.5-VL-3B)",
   "paper": "2601.14133",
   "names": [
-   "twinbrainvla(qwen2.5vl3b"
+   "twinbrainvlaqwen2.5vl3b"
   ]
  },
  "yu2026twinbrainvlaqwen3": {
   "name": "TwinBrainVLA (Qwen3-VL-4B)",
   "paper": "2601.14133",
   "names": [
-   "twinbrainvla(qwen3vl4b"
+   "twinbrainvlaqwen3vl4b"
   ]
  },
  "yuan2025depthvla": {
@@ -2937,7 +2937,7 @@
   "name": "OpenVLA-OFT + Spatial Forcing (SigLIP target)",
   "paper": "2303.15343",
   "names": [
-   "openvlaoft+spatialforcing(sigliptarget"
+   "openvlaoft+spatialforcingsigliptarget"
   ]
  },
  "zhan2025e0": {
@@ -2972,14 +2972,14 @@
   "name": "SparseVLM (50%) + DreamVLA",
   "paper": "2410.04417",
   "names": [
-   "sparsevlm(50%)+dreamvla"
+   "sparsevlm50%+dreamvla"
   ]
  },
  "zhang2024sparsevlm70dreamvla": {
   "name": "SparseVLM (70%) + DreamVLA",
   "paper": "2410.04417",
   "names": [
-   "sparsevlm(70%)+dreamvla"
+   "sparsevlm70%+dreamvla"
   ]
  },
  "zhang2024upvla": {
@@ -2993,7 +2993,7 @@
   "name": "VKT (general)",
   "paper": "2406.07837",
   "names": [
-   "vkt(general"
+   "vktgeneral"
   ]
  },
  "zhang20254dvla": {
@@ -3007,7 +3007,7 @@
   "name": "DreamVLA",
   "paper": "2507.04447",
   "names": [
-   "dreamvla(vanilla"
+   "dreamvlavanilla"
   ]
  },
  "zhang2025falcon": {
@@ -3021,7 +3021,7 @@
   "name": "Motion-VLA (3B)",
   "paper": "2512.08548",
   "names": [
-   "motionvla(3b"
+   "motionvla3b"
   ]
  },
  "zhang2025scizor": {
@@ -3099,35 +3099,35 @@
   "paper": "2606.19531",
   "names": [
    "imagewam",
-   "imagewam(flux.24b"
+   "imagewamflux.24b"
   ]
  },
  "zhang2026imagewamflux9b": {
   "name": "ImageWAM (FLUX.2 9B)",
   "paper": "2606.19531",
   "names": [
-   "imagewam(flux.29b"
+   "imagewamflux.29b"
   ]
  },
  "zhang2026imagewamomnigen2": {
   "name": "ImageWAM (OmniGen2)",
   "paper": "2606.19531",
   "names": [
-   "imagewam(omnigen2"
+   "imagewamomnigen2"
   ]
  },
  "zhang2026imagewamovisu1": {
   "name": "ImageWAM (Ovis-U1)",
   "paper": "2606.19531",
   "names": [
-   "imagewam(ovisu1"
+   "imagewamovisu1"
   ]
  },
  "zhang2026litemvs": {
   "name": "OpenVLA-OFT + Spatial Forcing (LiteMVS target)",
   "paper": "2608.03851",
   "names": [
-   "openvlaoft+spatialforcing(litemvstarget"
+   "openvlaoft+spatialforcinglitemvstarget"
   ]
  },
  "zhang2026nora15": {
@@ -3141,21 +3141,21 @@
   "name": "Ours-Aggressive (pruned π₀.₅)",
   "paper": "2606.31382",
   "names": [
-   "aggressive(prunedpi0.5"
+   "aggressiveprunedpi0.5"
   ]
  },
  "zhang2026prunepi05light": {
   "name": "Ours-Light (pruned π₀.₅)",
   "paper": "2606.31382",
   "names": [
-   "light(prunedpi0.5"
+   "lightprunedpi0.5"
   ]
  },
  "zhang2026prunepi05moderate": {
   "name": "Ours-Moderate (pruned π₀.₅)",
   "paper": "2606.31382",
   "names": [
-   "moderate(prunedpi0.5"
+   "moderateprunedpi0.5"
   ]
  },
  "zhang2026ptr": {
@@ -3169,7 +3169,7 @@
   "name": "Qwen2.5VL-7B (VLM4VLA)",
   "paper": "2601.03309",
   "names": [
-   "qwen2.5vl7b(vlm4vla"
+   "qwen2.5vl7bvlm4vla"
   ]
  },
  "zhang2026qwen3pi": {
@@ -3239,14 +3239,14 @@
   "name": "VLA-Cache (50%) + DreamVLA",
   "paper": "2502.12384",
   "names": [
-   "vlacache(50%)+dreamvla"
+   "vlacache50%+dreamvla"
   ]
  },
  "zhao2025vlacache70dreamvla": {
   "name": "VLA-Cache (70%) + DreamVLA",
   "paper": "2502.12384",
   "names": [
-   "vlacache(70%)+dreamvla"
+   "vlacache70%+dreamvla"
   ]
  },
  "zhao2026atlasvla": {
@@ -3260,14 +3260,14 @@
   "name": "Cosmos Policy + GeoBoN (N=8)",
   "paper": "2607.17454",
   "names": [
-   "cosmospolicy+geobon(n=8"
+   "cosmospolicy+geobonn=8"
   ]
  },
  "zhao2026geobonlingbot": {
   "name": "LingBot-VA + GeoBoN (N=8)",
   "paper": "2607.17454",
   "names": [
-   "lingbotva+geobon(n=8"
+   "lingbotva+geobonn=8"
   ]
  },
  "zhao2026jointwam": {
@@ -3303,7 +3303,7 @@
   "paper": "2510.10274",
   "names": [
    "xvla",
-   "xvla(first"
+   "xvlafirst"
   ]
  },
  "zhong2025flowvla": {

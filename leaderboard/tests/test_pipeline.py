@@ -149,7 +149,8 @@ def test_aggregate_pools_only_identifiable_models():
     models = {"a2024newnet": {"name": "NewNet", "paper": "2401.00001", "names": ["newnet"]}}
     calvin = aggregate.aggregate(results, {"newnet": "a2024newnet"}, models)[0]["calvin"]
     assert "baseline" not in calvin  # a role in each paper's table, not one shared policy
-    assert calvin["newnet(7b"]["metrics"]["overall"]["papers"] == 2  # a named variant stays its own model
+    assert calvin["newnet7b"]["metrics"]["overall"]["papers"] == 2  # a named variant stays its own model
+    assert calvin["newnet7b"]["name"] == "NewNet (7B)"
     assert calvin["a2024newnet"]["metrics"]["overall"]["reports"] == {"2401.00001": 4.0, "2402.00002": 4.0}
 
 

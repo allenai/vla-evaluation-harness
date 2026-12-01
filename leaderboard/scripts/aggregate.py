@@ -44,7 +44,7 @@ def normalize(label: str) -> str:
     for pattern in _DROP:
         text = re.sub(pattern, " ", text, flags=0 if "A-Z" in pattern else re.I)
     text = text.lower().replace("π", "pi").replace("_", "")
-    return re.sub(r"[\s\-–—]+", "", text).strip("():,. ")
+    return re.sub(r"[\s\-–—]+", "", text).replace("(", "").replace(")", "").strip(":,. ")
 
 
 def load_models(path: Path) -> tuple[dict[str, str], dict[str, dict]]:
@@ -150,7 +150,8 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             if model not in models and (_GENERIC.fullmatch(model) or not (o["cites"] or o["own_method"])):
                 stats["skipped (label does not identify a model)"] += 1
                 continue
-            labels[model][re.sub(r"\s*[\[(].*$", "", o["label"]).strip() or o["label"]] += 1
+            shown = re.sub(_DROP[1], "", re.sub(_DROP[0], "", o["label"]))  # the label without its citation
+            labels[model][" ".join(shown.split()) or o["label"]] += 1
             if o["own_method"]:
                 claimed[model].add(result["paper"])
             meta = metas[o["benchmark"]]
