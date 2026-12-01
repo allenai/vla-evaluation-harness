@@ -82,7 +82,9 @@ function detail(key) {
   $("detail-title").textContent = `${model.name} · ${data.benchmarks[$("benchmark").value].name} · ${label($("metric").value)}`;
   const body = Object.entries(summary.reports).sort((a, b) => b[1] - a[1]).map(([id, value]) => {
     const paper = data.papers[id] || {};
-    const tags = (id === model.paper ? `<span class="tag">own paper</span>` : "") + (paper.venue && !/arxiv/i.test(paper.venue) ? `<span class="tag">${esc(paper.venue)}</span>` : "");
+    const venue = paper.venue && !/arxiv/i.test(paper.venue) ? `<span class="tag">${esc(paper.venue)}</span>` : "";
+    const cited = paper.citations != null ? `<span class="tag">${paper.citations} citations</span>` : "";
+    const tags = (id === model.paper ? `<span class="tag">own paper</span>` : "") + venue + cited;
     const cls = summary.same.includes(id) ? "same" : "other";
     return `<tr><td class="num ${cls}">${fmt(value)}</td><td><a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">${esc(paper.title || id)}</a>${tags}</td><td>${esc((paper.date || "").slice(0, 7))}</td></tr>`;
   }).join("");
@@ -104,7 +106,7 @@ async function main() {
   fillMetrics(params.get("m"));
   if (params.get("n")) $("min-papers").value = params.get("n");
   $("search").value = params.get("q") || "";
-  $("updated").textContent = `${data.papers_read} of ${data.papers_trusted} eligible papers processed; ${data.generated}.`;
+  $("updated").textContent = `${data.papers_read} of ${data.papers_trusted} eligible papers processed so far. Updated ${data.generated}.`;
   $("benchmark").addEventListener("change", () => { fillMetrics(); render(); });
   for (const id of ["metric", "min-papers"]) $(id).addEventListener("change", render);
   $("search").addEventListener("input", render);

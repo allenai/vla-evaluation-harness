@@ -24,7 +24,11 @@ button, input, select { font: inherit; }
 .brand span { font-weight: 400; color: var(--muted); margin-left: 8px; }
 h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 650; letter-spacing: -0.03em; margin: 8px 0 10px; }
 p { line-height: 1.55; }
-.intro p { max-width: 68ch; color: var(--muted); margin: 0 0 20px; }
+.intro p { max-width: 72ch; margin: 0 0 18px; }
+.method { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.method div { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.method h2 { font-size: 0.78rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); margin: 0 0 6px; }
+.method p { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.5; }
 .controls { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
 .controls label { display: grid; gap: 4px; font-size: 0.78rem; color: var(--muted); }
 .controls select, .controls input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); min-width: 170px; }

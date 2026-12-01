@@ -55,7 +55,7 @@ def build(output: Path) -> dict:
         "benchmarks": dict(sorted(benchmarks.items(), key=lambda kv: str(kv[1]["name"]).lower())),
         "models": distributions,
         "papers": {
-            i: {k: papers[i][k] for k in ("title", "venue", "date")} if i in papers else {"title": None}
+            i: {k: papers[i][k] for k in ("title", "venue", "date", "citations")} if i in papers else {"title": None}
             for i in sorted(used)
         },
     }

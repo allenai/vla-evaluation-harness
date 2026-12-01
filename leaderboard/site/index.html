@@ -17,11 +17,36 @@
       <div class="intro">
         <h1>Reported scores per model</h1>
         <p>
-          Papers often report different scores for the same model on the same benchmark. Each row collects the
-          scores reported for one model across papers: the median, the most frequently reported value, and the
-          number of papers reporting a different one.
+          A benchmark score reported in a single paper is hard to verify from outside, and papers often report
+          different scores for the same model. This page collects, for each model, the scores reported across
+          papers, so that agreement and disagreement between papers are visible.
         </p>
       </div>
+      <section class="method" aria-label="Method">
+        <div>
+          <h2>Which papers</h2>
+          <p>
+            Papers that cite the benchmark and are either published at a peer-reviewed venue or cited at least
+            twice a month since their arXiv posting. Both are proxies for the scrutiny a paper has received;
+            neither guarantees a correct score.
+          </p>
+        </div>
+        <div>
+          <h2>Which scores</h2>
+          <p>
+            Main results under the benchmark's standard protocol. Ablations and rows a paper marks as a different
+            setup are excluded. One value per paper and model, the highest if a paper lists several.
+          </p>
+        </div>
+        <div>
+          <h2>Caveats</h2>
+          <p>
+            Scores are extracted automatically from the papers' tables and may contain errors. Identical values in
+            different papers may be one result cited again rather than separate measurements. Nothing is re-run
+            here.
+          </p>
+        </div>
+      </section>
       <div class="controls">
         <label>Benchmark<select id="benchmark"></select></label>
         <label>Score<select id="metric"></select></label>
@@ -52,12 +77,7 @@
       </div>
       <p id="error" role="alert" hidden></p>
       <footer>
-        <p>
-          <strong>Included papers</strong>: peer-reviewed venue, or at least 2 citations per month since arXiv
-          posting (Semantic Scholar). <strong>Included rows</strong>: main results under the benchmark's standard
-          protocol; one value per paper and model (the highest if several). Scores are extracted automatically
-          from the papers' tables and may contain errors; none are re-run here. <span id="updated"></span>
-        </p>
+        <p id="updated"></p>
       </footer>
     </main>
     <dialog id="detail">
