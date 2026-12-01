@@ -111,7 +111,9 @@ async function main() {
     return;
   }
   const params = new URLSearchParams(location.search);
-  $("benchmark").innerHTML = Object.entries(data.benchmarks).map(([key, b]) => `<option value="${esc(key)}">${esc(b.name)}</option>`).join("");
+  const group = (label, external) => `<optgroup label="${label}">` + Object.entries(data.benchmarks).filter(([, b]) => b.external === external)
+    .map(([key, b]) => `<option value="${esc(key)}">${esc(b.name)}${external ? " ↗" : ""}</option>`).join("") + "</optgroup>";
+  $("benchmark").innerHTML = group("Scores collected here", false) + group("Official leaderboard only", true);
   $("benchmark").value = params.get("b") in data.benchmarks ? params.get("b") : "libero" in data.benchmarks ? "libero" : $("benchmark").value;
   fillMetrics(params.get("m"));
   if (params.get("n")) $("min-papers").value = params.get("n");
