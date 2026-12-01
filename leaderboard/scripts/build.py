@@ -35,7 +35,7 @@ def build(output: Path) -> dict:
         for m in models.values()
         for x in m["metrics"].values()
         for paper in x["reports"]
-    }
+    } | {model["paper"] for models in distributions.values() for model in models.values() if model["paper"]}
     benchmarks = {}
     for path in sorted((ROOT / "benchmarks").glob("*.md")):
         key = path.stem

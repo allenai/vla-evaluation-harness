@@ -44,7 +44,9 @@ th button[aria-sort="ascending"]::after { content: " ↑"; }
 tbody tr { cursor: pointer; }
 tbody tr:hover { background: var(--wash); }
 tbody tr:last-child td { border-bottom: 0; }
-.model { font-weight: 600; white-space: normal; min-width: 150px; }
+.model { font-weight: 600; white-space: normal; min-width: 220px; max-width: 420px; }
+.model small { display: block; font-weight: 400; font-size: 0.76rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+.model small a { color: var(--muted); }
 .median { font-weight: 650; }
 .same { color: var(--accent); }
 .other { color: var(--other); }

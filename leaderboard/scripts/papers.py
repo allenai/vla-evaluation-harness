@@ -74,8 +74,27 @@ def citing(arxiv_id: str) -> dict[str, dict]:
         time.sleep(1.5)
 
 
+def lookup(arxiv_ids: list[str]) -> dict[str, dict]:
+    """Metadata for specific papers (the benchmarks' own papers do not cite themselves)."""
+    url = f"https://api.semanticscholar.org/graph/v1/paper/batch?fields={FIELDS}"
+    body = json.dumps({"ids": [f"ARXIV:{i}" for i in arxiv_ids]}).encode()
+    request = urllib.request.Request(url, body, {"Content-Type": "application/json", "User-Agent": "python-urllib"})
+    found = json.load(urllib.request.urlopen(request, timeout=60))
+    return {
+        i: {
+            "title": p.get("title"),
+            "venue": p.get("venue") or "",
+            "citations": p.get("citationCount") or 0,
+            "date": p.get("publicationDate"),
+        }
+        for i, p in zip(arxiv_ids, found)
+        if p
+    }
+
+
 def refresh() -> dict[str, dict]:
     papers: dict[str, dict] = {}
+    own: dict[str, list[str]] = {}
     for path in sorted((ROOT / "benchmarks").glob("*.md")):
         if path.stem == "_global":
             continue
@@ -83,10 +102,14 @@ def refresh() -> dict[str, dict]:
         match = re.search(r"arxiv\.org/abs/(\d{4}\.\d{4,5})", meta.get("paper_url") or "")
         if meta.get("external_only") or not match:
             continue
+        own.setdefault(match.group(1), []).append(path.stem)
         found = citing(match.group(1))
         print(f"{path.stem:14s} cited by {len(found)} arXiv papers", flush=True)
         for citing_id, paper in found.items():
             papers.setdefault(citing_id, {**paper, "cites": []})["cites"].append(path.stem)
+    for arxiv_id, paper in lookup(sorted(own)).items():  # each benchmark's paper reports its own baselines
+        entry = papers.setdefault(arxiv_id, {**paper, "cites": []})
+        entry["cites"] = sorted({*entry["cites"], *own[arxiv_id]})
     return dict(sorted(papers.items()))
 
 

@@ -534,6 +534,14 @@
    "uvt"
   ]
  },
+ "framesamp+modul": {
+  "name": "FrameSamp + Modul",
+  "paper": "2610.04701",
+  "names": [
+   "framesamp+modul",
+   "framesampw/modul"
+  ]
+ },
  "fu2025mergevlaties": {
   "name": "MergeVLA_TIES",
   "paper": "2511.18810",
@@ -2150,6 +2158,14 @@
   "paper": "2607.15330",
   "names": [
    "xiaomirobotics1"
+  ]
+ },
+ "tokendrop+modul": {
+  "name": "TokenDrop + Modul",
+  "paper": "2610.04701",
+  "names": [
+   "tokendrop+modul",
+   "tokendropw/modul"
   ]
  },
  "tur2026rdvla": {

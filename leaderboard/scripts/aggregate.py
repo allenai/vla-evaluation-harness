@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 
 _DROP = [
-    r"\[[^\]]*\]",  # numeric citations: "[ 23 ]"
+    r"\[[^\]]*\]|\(\s*\d+(?:\s*[,;–-]\s*\d+)*\s*\)",  # numeric citations: "[ 23 ]", "( 22 )"
     r"\((?:[^()]*\b(?:19|20)\d\d[a-z]?[^()]*)\)",  # author-year citations: "( Kim et al., 2024 )"
     r"\((?:ours?|fine-?tuned|ft|scratch|reproduced?|reported|official|baseline|pre-?trained|zero-?shot)\)",
     r"[†‡*§¶✓]",
@@ -150,7 +150,8 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             if model not in models and (_GENERIC.fullmatch(model) or not (o["cites"] or o["own_method"])):
                 stats["skipped (label does not identify a model)"] += 1
                 continue
-            shown = re.sub(_DROP[1], "", re.sub(_DROP[0], "", o["label"]))  # the label without its citation
+            shown = re.sub(r"\(\s*ours?\s*\)", "", o["label"], flags=re.I)
+            shown = re.sub(_DROP[1], "", re.sub(_DROP[0], "", shown))  # the label without its citation
             labels[model][" ".join(shown.split()) or o["label"]] += 1
             if o["own_method"]:
                 claimed[model].add(result["paper"])

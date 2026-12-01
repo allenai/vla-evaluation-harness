@@ -72,7 +72,14 @@ function render() {
     const span = rest.length ? (Math.min(...rest) === Math.max(...rest) ? fmt(rest[0]) : `${fmt(Math.min(...rest))}–${fmt(Math.max(...rest))}`) : "";
     const same = shared ? `<span class="same">${fmt(summary.common)} × ${summary.common_papers}</span>` : `<span class="none">–</span>`;
     const other = rest.length && summary.papers > 1 ? `<span class="other">${rest.length} (${span})</span>` : `<span class="none">–</span>`;
-    return `<tr data-key="${esc(key)}" tabindex="0"><td class="model">${esc(model.name)}</td><td class="num median">${fmt(summary.median)}</td><td class="num">${summary.papers}</td><td>${same}</td><td>${other}</td><td class="num">${fmt(summary.first_party)}</td><td class="strip-cell">${strip(summary, domain)}</td></tr>`;
+    // where the row comes from: the paper that introduced the model, and the one paper reporting it if only one does
+    const title = (id) => esc((data.papers[id] || {}).title || `arXiv:${id}`);
+    const link = (id) => `<a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">${title(id)}</a>`;
+    const only = summary.papers === 1 ? Object.keys(summary.reports)[0] : null;
+    const origin = model.paper ? `From ${link(model.paper)}` : "";
+    const source = only && only !== model.paper ? `Reported in ${link(only)}` : "";
+    const where = [origin, source].filter(Boolean).join(" · ");
+    return `<tr data-key="${esc(key)}" tabindex="0"><td class="model">${esc(model.name)}${where ? `<small>${where}</small>` : ""}</td><td class="num median">${fmt(summary.median)}</td><td class="num">${summary.papers}</td><td>${same}</td><td>${other}</td><td class="num">${fmt(summary.first_party)}</td><td class="strip-cell">${strip(summary, domain)}</td></tr>`;
   }).join("");
   const reports = list.reduce((n, row) => n + row.summary.papers, 0);
   $("summary").textContent = `${list.length} models, ${reports} reports. Click a row for the papers.`;
@@ -133,7 +140,7 @@ async function main() {
       render();
     });
   }
-  $("rows").addEventListener("click", (event) => { const row = event.target.closest("tr"); if (row) detail(row.dataset.key); });
+  $("rows").addEventListener("click", (event) => { const row = event.target.closest("tr"); if (row && !event.target.closest("a")) detail(row.dataset.key); });
   $("rows").addEventListener("keydown", (event) => { if (event.key === "Enter") detail(event.target.dataset.key); });
   $("close-detail").addEventListener("click", () => $("detail").close());
   $("detail").addEventListener("click", (event) => { if (event.target === $("detail")) $("detail").close(); });
