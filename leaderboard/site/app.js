@@ -46,6 +46,16 @@ function strip(summary, domain) {
 
 function render() {
   const benchmark = data.benchmarks[$("benchmark").value];
+  const links = [benchmark.official && ["Official leaderboard", benchmark.official], benchmark.paper && ["Benchmark paper", benchmark.paper]];
+  $("links").innerHTML = links.filter(Boolean).map(([text, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${text} ↗</a>`).join(" · ");
+  // benchmarks whose authors keep a fixed-protocol leaderboard are linked, not collected here
+  $("board").hidden = benchmark.external;
+  for (const id of ["metric", "min-papers", "search"]) $(id).disabled = benchmark.external;
+  if (benchmark.external) {
+    $("summary").textContent = `Results for ${benchmark.name} are kept on its official leaderboard and are not collected here.`;
+    history.replaceState(null, "", `?${new URLSearchParams({ b: $("benchmark").value })}`);
+    return;
+  }
   const list = rows();
   // every strip shares the span of the rows on screen, so dots are comparable down the column
   const lo = Math.min(...list.map((row) => row.summary.min)), hi = Math.max(...list.map((row) => row.summary.max));

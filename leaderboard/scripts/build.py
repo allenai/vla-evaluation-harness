@@ -37,14 +37,20 @@ def build(output: Path) -> dict:
         for paper in x["reports"]
     }
     benchmarks = {}
-    for key in distributions:
-        meta = yaml.safe_load((ROOT / "benchmarks" / f"{key}.md").read_text().split("---", 2)[1])
-        seen = {metric for model in distributions[key].values() for metric in model["metrics"]}
+    for path in sorted((ROOT / "benchmarks").glob("*.md")):
+        key = path.stem
+        if key == "_global":
+            continue
+        meta = yaml.safe_load(path.read_text().split("---", 2)[1])
+        if key not in distributions and not meta.get("external_only"):
+            continue
+        seen = {metric for model in distributions.get(key, {}).values() for metric in model["metrics"]}
         declared = ["overall", *(meta.get("suites") or []), *(meta.get("tasks") or [])]
         benchmarks[key] = {
             "name": meta["display_name"],
             "paper": meta.get("paper_url"),
-            "unit": meta["metric"].get("unit", ""),
+            "official": meta.get("official_leaderboard"),  # results kept by the benchmark's authors
+            "external": bool(meta.get("external_only")),  # we link out instead of collecting rows
             "range": meta["metric"]["range"],
             "metrics": [m for m in dict.fromkeys(declared) if m in seen] + sorted(seen - set(declared)),
         }
