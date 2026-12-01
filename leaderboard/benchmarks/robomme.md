@@ -2,6 +2,7 @@
 benchmark: robomme
 display_name: RoboMME
 paper_url: https://arxiv.org/abs/2603.04639
+paperswithcode: https://paperswithcode.co/benchmark/robomme
 metric:
   name: success_rate
   unit: '%'

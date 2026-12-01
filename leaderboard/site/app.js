@@ -46,8 +46,12 @@ function strip(summary, domain) {
 
 function render() {
   const benchmark = data.benchmarks[$("benchmark").value];
-  const links = [benchmark.official && ["Official leaderboard", benchmark.official], benchmark.paper && ["Benchmark paper", benchmark.paper]];
-  $("links").innerHTML = links.filter(Boolean).map(([text, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${text} ↗</a>`).join(" · ");
+  const links = [
+    benchmark.official && ["Official leaderboard", benchmark.official, "Kept by the benchmark's authors"],
+    benchmark.paperswithcode && ["Papers with Code", benchmark.paperswithcode, "Each paper's own reported result, kept by Hugging Face"],
+    benchmark.paper && ["Benchmark paper", benchmark.paper, ""],
+  ];
+  $("links").innerHTML = links.filter(Boolean).map(([text, url, title]) => `<a href="${esc(url)}" title="${title}" target="_blank" rel="noopener">${text} ↗</a>`).join(" · ");
   // benchmarks whose authors keep a fixed-protocol leaderboard are linked, not collected here
   $("board").hidden = benchmark.external;
   for (const id of ["metric", "min-papers", "search"]) $(id).disabled = benchmark.external;

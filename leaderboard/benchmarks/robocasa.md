@@ -2,6 +2,7 @@
 benchmark: robocasa
 display_name: RoboCasa
 paper_url: https://arxiv.org/abs/2406.02523
+paperswithcode: https://paperswithcode.co/benchmark/robocasa
 metric:
   name: success_rate
   unit: '%'

@@ -2,6 +2,7 @@
 benchmark: vlabench
 display_name: VLABench
 paper_url: https://arxiv.org/abs/2412.18194
+paperswithcode: https://paperswithcode.co/benchmark/vlabench
 metric:
   name: success_rate
   unit: '%'

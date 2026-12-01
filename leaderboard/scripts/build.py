@@ -50,6 +50,7 @@ def build(output: Path) -> dict:
             "name": meta["display_name"],
             "paper": meta.get("paper_url"),
             "official": meta.get("official_leaderboard"),  # results kept by the benchmark's authors
+            "paperswithcode": meta.get("paperswithcode"),  # per-paper results, kept by Hugging Face
             "external": bool(meta.get("external_only")),  # we link out instead of collecting rows
             "range": meta["metric"]["range"],
             "metrics": [m for m in dict.fromkeys(declared) if m in seen] + sorted(seen - set(declared)),

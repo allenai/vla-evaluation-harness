@@ -2,6 +2,7 @@
 benchmark: robocasa365
 display_name: RoboCasa365
 paper_url: https://arxiv.org/abs/2603.04356
+paperswithcode: https://paperswithcode.co/task/robotics
 metric:
   name: success_rate
   unit: '%'

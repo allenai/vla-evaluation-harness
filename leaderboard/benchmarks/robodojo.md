@@ -2,6 +2,7 @@
 benchmark: robodojo
 display_name: RoboDojo
 paper_url: https://arxiv.org/abs/2607.04434
+paperswithcode: https://paperswithcode.co/benchmark/robodojo
 metric:
   name: score
   unit: pts
