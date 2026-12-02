@@ -89,6 +89,8 @@ pick_coke_can, pick_object, close_drawer reproduced (100%). move_near within
 insufficient). place_in_closed_drawer 0% vs 14.5% is within 24-episode variance.
 
 State input verified identical to reference GoogleFractalEnv (diff = 0.0).
+The current Google Robot config uses 256 × 320 images (height × width),
+matching [NVIDIA's GoogleFractalEnv](https://github.com/NVIDIA/Isaac-GR00T/blob/ead52833afbbf4243f8cd5e7664f48a94de03b19/gr00t/eval/sim/SimplerEnv/simpler_env.py#L228). The scores above predate this change.
 
 ### RoboCasa365
 
