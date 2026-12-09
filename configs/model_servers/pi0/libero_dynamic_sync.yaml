@@ -1,0 +1,5 @@
+# π₀.₅ (pi05_libero) on LIBERO-Dynamic: sync hold, K=10, frozen latency 60.294 ms applied as held-arm physics time
+extends: libero_dynamic_async.yaml
+args:
+  control: sync
+  chunk_size: 10

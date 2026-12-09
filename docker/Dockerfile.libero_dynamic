@@ -1,0 +1,58 @@
+ARG BASE_IMAGE=ghcr.io/allenai/vla-evaluation-harness/base:latest
+FROM ${BASE_IMAGE}
+
+# LIBERO-Dynamic (https://github.com/renshaojie233/LIBERO-Dynamic) is MIT-licensed, inherited from LIBERO:
+#   Copyright (c) 2023 Lifelong Robot Learning
+# Its LICENSE is kept in the image at /app/LIBERO-Dynamic/LICENSE.
+
+# ── Conda environment ──────────────────────────────────────────────
+RUN conda create -n libero python=3.11 pip -y && conda clean -afy
+SHELL ["conda", "run", "-n", "libero", "/bin/bash", "-c"]
+
+# ── CPU-only PyTorch (LIBERO's benchmark module imports it; init states are torch-saved) ──
+RUN uv pip install --no-cache-dir "torch==2.1.0" --torch-backend cpu
+
+# ── Python dependencies ───────────────────────────────────────────
+# MuJoCo 2.3.7 and robosuite 1.4.0 are the authors' pins (requirements.txt): the targets move only through contact
+# friction, so the physics engine version is part of the protocol.  numpy 1.24.4 instead of their 1.22.4 (no cp311
+# wheel), as the LIBERO image.
+RUN uv pip install --no-cache-dir \
+        numpy==1.24.4 numba==0.58.1 scipy==1.10.1 mujoco==2.3.7 robosuite==1.4.0 bddl==1.0.1 \
+        Pillow pyyaml termcolor future easydict hydra-core==1.2.0 cloudpickle \
+        gym==0.25.2 matplotlib "imageio>=2.31,<3" \
+    && rm -rf ~/.cache/pip ~/.cache/uv
+
+# ── LIBERO-Dynamic and its evaluation package ─────────────────────
+# The package (docs/assets/code/evaluation/libero_dynamic_eval_supplement.zip, code/) defines the scene setup,
+# motion physics, latency advance and diagnostics; only its code/ is kept.
+ARG LIBERO_DYNAMIC_REF=fd45961603cc50debaa959be52116626bc0fda1f
+ARG EVAL_SUPPLEMENT_SHA256=50f534e95e321f6d4d1d6c4d5f7e679bd121d630450bc659ac17408061c0cb2b
+RUN mkdir -p /app/LIBERO-Dynamic \
+    && cd /app/LIBERO-Dynamic \
+    && git init -q \
+    && git remote add origin https://github.com/renshaojie233/LIBERO-Dynamic.git \
+    && git fetch -q --depth 1 origin "${LIBERO_DYNAMIC_REF}" \
+    && git checkout -q FETCH_HEAD \
+    && echo "${EVAL_SUPPLEMENT_SHA256}  docs/assets/code/evaluation/libero_dynamic_eval_supplement.zip" | sha256sum -c - \
+    && unzip -q docs/assets/code/evaluation/libero_dynamic_eval_supplement.zip \
+        'libero_dynamic_eval_supplement/code/*' 'libero_dynamic_eval_supplement/README.md' -d /app \
+    && uv pip install --no-cache-dir --config-setting editable_mode=compat -e . \
+    && rm -rf /app/LIBERO-Dynamic/.git /app/LIBERO-Dynamic/docs /app/LIBERO-Dynamic/images \
+        /app/LIBERO-Dynamic/notebooks /app/LIBERO-Dynamic/supplementary /app/LIBERO-Dynamic/results ~/.cache/uv
+
+# The repo's own config.yaml points at its bddl/init/asset directories (relative paths).
+ENV LIBERO_CONFIG_PATH=/app/LIBERO-Dynamic/libero/libero/configs \
+    LIBERO_DYNAMIC_EVAL_CODE=/app/libero_dynamic_eval_supplement/code \
+    LIBERO_DYNAMIC_CONFIG_DIR=/app/LIBERO-Dynamic/libero/libero/dynamic_configs \
+    LIBERO_DYNAMIC_AUTO_FINALIZE=false
+
+WORKDIR /workspace
+COPY pyproject.toml README.md ./
+COPY src/ src/
+ARG HARNESS_VERSION=0.0.0
+ENV SETUPTOOLS_SCM_PRETEND_VERSION=${HARNESS_VERSION}
+RUN uv pip install --no-cache-dir -e .
+COPY configs/ configs/
+
+ENTRYPOINT ["conda", "run", "--no-capture-output", "-n", "libero", "vla-eval"]
+CMD ["run", "--config", "/workspace/configs/benchmarks/libero_dynamic/smoke_test.yaml"]

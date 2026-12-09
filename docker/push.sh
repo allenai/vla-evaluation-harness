@@ -37,11 +37,11 @@ if [[ "$TAG" == "latest" && "$FORCE" != true ]]; then
   UPDATE_LATEST=false  # already pushing as latest, no need to double-tag
 fi
 
-IMAGES=(base simpler simpler_groot simpler_xvla libero libero_pro libero_plus libero_mem robocerebra maniskill2 calvin mikasa_robo vlabench robotwin robocasa robocasa365 kinetix robomme molmospaces behavior1k duobench robodojo ladder_simpler ladder_robot_arena ladder_robolab)
+IMAGES=(base simpler simpler_groot simpler_xvla libero libero_pro libero_plus libero_mem libero_dynamic robocerebra maniskill2 calvin mikasa_robo vlabench robotwin robocasa robocasa365 kinetix robomme molmospaces behavior1k duobench robodojo ladder_simpler ladder_robot_arena ladder_robolab)
 # Images excluded from registry pushes — build locally only.
 NO_REDIST=(behavior1k robodojo ladder_robolab)
 # Community-supported images: pushed only when named explicitly (see README "Docker Images").
-COMMUNITY=(duobench robocerebra maniskill2 kinetix libero_mem mikasa_robo vlabench ladder_simpler ladder_robot_arena ladder_robolab behavior1k)
+COMMUNITY=(duobench robocerebra maniskill2 kinetix libero_mem libero_dynamic mikasa_robo vlabench ladder_simpler ladder_robot_arena ladder_robolab behavior1k)
 
 is_no_redist() {
   local n="$1"

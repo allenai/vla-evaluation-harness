@@ -142,7 +142,9 @@ ModelServer (ABC)            ← async callbacks: on_episode_start / on_observat
 ```
 
 Execution policies are loops on these primitives, not core classes: continuous inference is a few lines of
-`run` (see `DaemonModelServer`'s docstring); RTC streaming is [an example](../examples/live_servers/rtc.py).
+`run` (see `DaemonModelServer`'s docstring); RTC streaming is [an example](../examples/live_servers/rtc.py); action
+chunks under a frozen simulated latency (sync hold, async queue, RTC queue, on the sim clock) are
+`ChunkControlServer` (`model_servers/chunk_control.py`).
 
 Every running episode is a **row** of the model server (a connection's episode, or a vector slot); `row.id` keys
 per-episode state. Hooks and options: see [CONTRIBUTING.md](../CONTRIBUTING.md#adding-a-model-server).

@@ -62,6 +62,66 @@ def _droid_jointpos_config() -> Any:
     return dataclasses.replace(base, name="pi05_droid_jointpos", data=data)
 
 
+def load_openpi_policy(config_name: str, checkpoint: str | None = None) -> Any:
+    """An OpenPI policy for ``config_name`` (default checkpoint: ``gs://openpi-assets/checkpoints/<config_name>``)."""
+    from openpi.policies import policy_config
+    from openpi.training import config as _config
+
+    logger.info("Loading OpenPI config: %s", config_name)
+    cfg = _droid_jointpos_config() if config_name == "pi05_droid_jointpos" else _config.get_config(config_name)
+    ckpt = checkpoint if checkpoint is not None else f"gs://openpi-assets/checkpoints/{config_name}"
+    logger.info("Loading policy from checkpoint: %s", ckpt)
+    policy = policy_config.create_trained_policy(cfg, ckpt)
+    logger.info("π₀ policy loaded successfully.")
+    return policy
+
+
+def _resize(img: np.ndarray, resolution: int | None) -> np.ndarray:
+    """Bilinear resize to ``resolution`` square if set and the size differs."""
+    if resolution is None or img.shape[:2] == (resolution, resolution):
+        return img
+    from PIL import Image
+
+    pil = Image.fromarray(img).resize((resolution, resolution), Image.Resampling.BILINEAR)
+    return np.asarray(pil)
+
+
+def openpi_observation(
+    obs: Observation,
+    *,
+    image_key: str,
+    wrist_image_key: str | None,
+    state_key: str | None,
+    gripper_key: str | None = None,
+    state_dim: int = 8,
+    image_resolution: int | None = None,
+) -> dict[str, Any]:
+    """A vla-eval observation as an OpenPI policy input: the first image, the second as wrist, prompt and state."""
+    openpi_obs: dict[str, Any] = {}
+
+    images_dict = obs.get("images", {})
+    img_list = list(images_dict.values()) if isinstance(images_dict, dict) else []
+    base_img = np.asarray(img_list[0], dtype=np.uint8) if img_list else np.zeros((256, 256, 3), dtype=np.uint8)
+    base_img = _resize(base_img, image_resolution)
+    openpi_obs[image_key] = base_img
+
+    if wrist_image_key:
+        wrist_img = np.asarray(img_list[1], dtype=np.uint8) if len(img_list) > 1 else np.zeros_like(base_img)
+        openpi_obs[wrist_image_key] = _resize(wrist_img, image_resolution)
+
+    openpi_obs["prompt"] = obs.get("task_description", "")
+
+    # LIBERO sends "states" (plural), other benchmarks may use "state" (singular)
+    if state_key:
+        raw_state = obs.get("states", obs.get("state"))
+        state = np.asarray(raw_state, dtype=np.float64) if raw_state is not None else np.zeros(state_dim, np.float64)
+        if gripper_key:  # DROID: the gripper is its own input, the last state dim
+            openpi_obs[state_key], openpi_obs[gripper_key] = state[:-1], state[-1:]
+        else:
+            openpi_obs[state_key] = state
+    return openpi_obs
+
+
 class Pi0ModelServer(PredictModelServer):
     """π₀ / π₀-FAST model server using OpenPI direct inference."""
 
@@ -90,29 +150,10 @@ class Pi0ModelServer(PredictModelServer):
         self.state_dim = state_dim
         self.image_resolution = image_resolution
 
-        from openpi.policies import policy_config
-        from openpi.training import config as _config
-
-        logger.info("Loading OpenPI config: %s", self.config_name)
-        _cfg = (
-            _droid_jointpos_config()
-            if self.config_name == "pi05_droid_jointpos"
-            else _config.get_config(self.config_name)
-        )
-        ckpt = checkpoint if checkpoint is not None else f"gs://openpi-assets/checkpoints/{self.config_name}"
-        logger.info("Loading policy from checkpoint: %s", ckpt)
-        self._policy = policy_config.create_trained_policy(_cfg, ckpt)
-        logger.info("π₀ policy loaded successfully.")
+        self._policy = load_openpi_policy(config_name, checkpoint)
 
     def _maybe_resize(self, img: np.ndarray) -> np.ndarray:
-        """Resize image to ``image_resolution`` if set and size differs."""
-        if self.image_resolution is None or img.shape[:2] == (self.image_resolution, self.image_resolution):
-            return img
-        from PIL import Image
-
-        pil = Image.fromarray(img)
-        pil = pil.resize((self.image_resolution, self.image_resolution), Image.Resampling.BILINEAR)
-        return np.asarray(pil)
+        return _resize(img, self.image_resolution)
 
     def get_observation_params(self) -> dict[str, Any]:
         params: dict[str, Any] = {}
@@ -133,34 +174,17 @@ class Pi0ModelServer(PredictModelServer):
         return spec
 
     def predict(self, obs: Observation, row: Row) -> Action:
-        openpi_obs: dict[str, Any] = {}
-
-        images_dict = obs.get("images", {})
-        img_list = list(images_dict.values()) if isinstance(images_dict, dict) else []
-        base_img = np.asarray(img_list[0], dtype=np.uint8) if img_list else np.zeros((256, 256, 3), dtype=np.uint8)
-        base_img = self._maybe_resize(base_img)
-        openpi_obs[self.image_key] = base_img
-
-        if self.wrist_image_key:
-            wrist_img = np.asarray(img_list[1], dtype=np.uint8) if len(img_list) > 1 else np.zeros_like(base_img)
-            wrist_img = self._maybe_resize(wrist_img)
-            openpi_obs[self.wrist_image_key] = wrist_img
-
-        openpi_obs["prompt"] = obs.get("task_description", "")
-
-        # LIBERO sends "states" (plural), other benchmarks may use "state" (singular)
-        if self.state_key:
-            raw_state = obs.get("states", obs.get("state"))
-            if raw_state is not None:
-                state = np.asarray(raw_state, dtype=np.float64)
-            else:
-                state = np.zeros(self.state_dim, dtype=np.float64)
-            if self.gripper_key:  # DROID: the gripper is its own input, the last state dim
-                openpi_obs[self.state_key], openpi_obs[self.gripper_key] = state[:-1], state[-1:]
-            else:
-                openpi_obs[self.state_key] = state
-
-        result = self._policy.infer(openpi_obs)
+        result = self._policy.infer(
+            openpi_observation(
+                obs,
+                image_key=self.image_key,
+                wrist_image_key=self.wrist_image_key,
+                state_key=self.state_key,
+                gripper_key=self.gripper_key,
+                state_dim=self.state_dim,
+                image_resolution=self.image_resolution,
+            )
+        )
         return {"actions": result["actions"]}
 
 

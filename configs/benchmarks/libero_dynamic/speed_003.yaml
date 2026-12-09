@@ -1,0 +1,16 @@
+# LIBERO-Dynamic at 0.03 m/s: 40 tasks × 3 motion families × 5 trajectories = 600 episodes
+server:
+  url: "ws://localhost:8000"
+
+docker:
+  image: vla-eval/libero-dynamic:latest
+
+output_dir: "./results"
+
+benchmarks:
+  - benchmark: "vla_eval.benchmarks.libero_dynamic.benchmark:LIBERODynamicBenchmark"
+    subname: speed_003
+    episodes_per_task: 1
+    params:
+      speed_mps: 0.03
+      seed: 0

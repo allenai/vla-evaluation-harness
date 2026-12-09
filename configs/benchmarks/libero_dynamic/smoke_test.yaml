@@ -1,0 +1,18 @@
+# Minimal smoke test: 2 items (libero_10 task 0, linear family, trajectories 0-1) at 0.06 m/s
+server:
+  url: "ws://localhost:8000"
+
+docker:
+  image: vla-eval/libero-dynamic:latest
+
+output_dir: "./results"
+
+benchmarks:
+  - benchmark: "vla_eval.benchmarks.libero_dynamic.benchmark:LIBERODynamicBenchmark"
+    episodes_per_task: 1
+    max_tasks: 2
+    params:
+      speed_mps: 0.06
+      seed: 0
+      levels: [l1]
+      traj_indices: [0, 1]

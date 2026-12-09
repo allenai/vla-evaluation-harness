@@ -28,10 +28,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-BENCHMARKS=(simpler libero libero_pro libero_plus libero_mem robocerebra maniskill2 calvin mikasa_robo vlabench robotwin robocasa robocasa365 kinetix robomme molmospaces behavior1k duobench robodojo ladder_simpler ladder_robot_arena ladder_robolab)
+BENCHMARKS=(simpler libero libero_pro libero_plus libero_mem libero_dynamic robocerebra maniskill2 calvin mikasa_robo vlabench robotwin robocasa robocasa365 kinetix robomme molmospaces behavior1k duobench robodojo ladder_simpler ladder_robot_arena ladder_robolab)
 
 # Community-supported images: kept buildable by name, skipped when building all (see README "Docker Images").
-COMMUNITY=(duobench robocerebra maniskill2 kinetix libero_mem mikasa_robo vlabench ladder_simpler ladder_robot_arena ladder_robolab behavior1k)
+COMMUNITY=(duobench robocerebra maniskill2 kinetix libero_mem libero_dynamic mikasa_robo vlabench ladder_simpler ladder_robot_arena ladder_robolab behavior1k)
 
 # Derived images that extend a benchmark image instead of base
 DERIVED_BENCHMARKS=(simpler_groot simpler_xvla)

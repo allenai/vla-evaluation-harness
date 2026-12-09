@@ -1,0 +1,11 @@
+# π₀.₅ (pi05_libero) on LIBERO-Dynamic: async queue, K=4, frozen latency 60.294 ms (the authors' RTX 5090 median)
+# Latency sweep: --arg latency_s=0.12 etc.; sync hold: libero_dynamic_sync.yaml.
+script: "src/vla_eval/model_servers/pi0_realtime.py"
+args:
+  config_name: pi05_libero
+  image_resolution: 224
+  control: async
+  chunk_size: 4
+  latency_s: 0.06029443149964209
+  threshold: 0.5
+  port: 8000
