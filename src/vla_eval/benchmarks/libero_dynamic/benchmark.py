@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -96,7 +97,8 @@ class LIBERODynamicBenchmark(StepBenchmark):
       while objects move (the authors' ``--freeze-robot-on-underflow``, applied on empty-queue steps).
 
     Metrics: ``success`` (BDDL), ``diagnostics_ok`` (the authors' physical checks, reported separately and never
-    used to filter success), held steps before / after the first model action (startup / steady underflow) and the
+    used to filter success), ``hold_robot`` steps before / after the first other step (the authors' startup / steady
+    underflow when the server holds on every empty-queue step, as ``ChunkControlServer`` does by default) and the
     total held-arm latency.
 
     Args:
@@ -225,6 +227,9 @@ class LIBERODynamicBenchmark(StepBenchmark):
 
     def cleanup(self) -> None:
         self._close_env()
+        if self._scratch is not None:
+            shutil.rmtree(self._scratch, ignore_errors=True)
+            self._scratch, self._args = None, None
 
     def _close_env(self) -> None:
         if self._env is not None:
@@ -335,8 +340,8 @@ class LIBERODynamicBenchmark(StepBenchmark):
         return {
             "success": self._success,
             "diagnostics_ok": bool(diag.get("ok", False)),
-            "startup_underflow_steps": self._held["startup"],
-            "steady_underflow_steps": self._held["steady"],
+            "startup_hold_steps": self._held["startup"],
+            "steady_hold_steps": self._held["steady"],
             "sync_latency_s": round(self._wait_total, 6),
         }
 
@@ -344,8 +349,8 @@ class LIBERODynamicBenchmark(StepBenchmark):
         return {
             "success": "mean",
             "diagnostics_ok": "mean",
-            "startup_underflow_steps": "mean",
-            "steady_underflow_steps": "sum",
+            "startup_hold_steps": "mean",
+            "steady_hold_steps": "sum",
             "sync_latency_s": "mean",
         }
 

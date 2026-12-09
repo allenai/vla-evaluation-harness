@@ -147,3 +147,9 @@ async def test_rtc_without_conditioning_fails_the_start(free_port):
 
     with pytest.raises(Exception, match="RTC"):
         await _run(Plain(control="rtc", chunk_size=4, latency_s=0.06), free_port, 2)
+
+
+@pytest.mark.anyio
+async def test_rtc_whose_delay_covers_the_chunk_fails_instead_of_never_acting(free_port):
+    with pytest.raises(Exception, match="chunk_size 2 is too short"):
+        await _run(Chunker(control="rtc", chunk_size=2, latency_s=0.06), free_port, 2)

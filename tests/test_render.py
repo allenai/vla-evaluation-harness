@@ -36,6 +36,7 @@ MUJOCO_CPU_BENCHMARKS = [
     "vla_eval.benchmarks.libero_pro.benchmark:LIBEROProBenchmark",
     "vla_eval.benchmarks.libero_plus.benchmark:LIBEROPlusBenchmark",
     "vla_eval.benchmarks.libero_mem.benchmark:LIBEROMemBenchmark",
+    "vla_eval.benchmarks.libero_dynamic.benchmark:LIBERODynamicBenchmark",
     "vla_eval.benchmarks.robocerebra.benchmark:RoboCerebraBenchmark",
     "vla_eval.benchmarks.vlabench.benchmark:VLABenchBenchmark",
     "vla_eval.benchmarks.molmospaces.benchmark:MolmoSpacesBenchmark",

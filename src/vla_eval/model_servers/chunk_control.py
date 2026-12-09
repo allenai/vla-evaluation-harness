@@ -206,6 +206,10 @@ class ChunkControlServer(DaemonModelServer):
         if ep.step_dt is None:
             raise RuntimeError("step_dt unknown: the benchmark declares none and the server sets none")
         delay = math.ceil(self.latency_s * (1.0 / ep.step_dt))  # the authors' ceil(latency * control_freq)
+        if self.control == "rtc" and delay >= self.chunk_size:
+            raise ValueError(
+                f"RTC drops the first {delay} actions of each chunk: chunk_size {self.chunk_size} is too short"
+            )
         trigger = 0 if self.control == "sync" else math.ceil(self.threshold * self.chunk_size)
         queue = ChunkQueue(self.action_dim)
         pending: _Request | None = None
