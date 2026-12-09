@@ -200,8 +200,8 @@ Sharding and batching multiply together (DB-CogACT 7B, LIBERO Spatial, 1× H100-
 Each benchmark runs in its own image, `ghcr.io/allenai/vla-evaluation-harness/<image>`. Tiers set what each release maintains; [docs/benchmarks.md](docs/benchmarks.md) describes every benchmark.
 
 - **1-tier**, published every release; upstream tracked, protocol fixes and reproductions first: LIBERO, LIBERO-Pro, LIBERO-Plus, RoboCasa, RoboCasa365, RoboTwin 2.0, RoboDojo 🔒
-- **2-tier**, published every release after a smoke test: SimplerEnv, CALVIN, RoboMME, VLABench, MolmoSpaces-Bench
-- **Community**, Dockerfile only; build with `docker/build.sh <name>`: LIBERO-Mem, RoboCerebra, MIKASA-Robo, ManiSkill2, DuoBench, Kinetix, LADDER, BEHAVIOR-1K 🔒
+- **2-tier**, published every release after a smoke test: SimplerEnv, CALVIN, RoboMME, MolmoSpaces-Bench
+- **Community**, Dockerfile only; build with `docker/build.sh <name>`: LIBERO-Mem, RoboCerebra, MIKASA-Robo, ManiSkill2, VLABench, DuoBench, Kinetix, LADDER, BEHAVIOR-1K 🔒
 
 <sub>🔒 = licence-gated: build locally with `docker/build.sh <name> --accept-license <name>`; never published to ghcr.io.</sub>
 

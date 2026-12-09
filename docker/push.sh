@@ -41,7 +41,7 @@ IMAGES=(base simpler simpler_groot simpler_xvla libero libero_pro libero_plus li
 # Images excluded from registry pushes — build locally only.
 NO_REDIST=(behavior1k robodojo ladder_robolab)
 # Community-supported images: pushed only when named explicitly (see README "Docker Images").
-COMMUNITY=(duobench robocerebra maniskill2 kinetix libero_mem mikasa_robo ladder_simpler ladder_robot_arena ladder_robolab behavior1k)
+COMMUNITY=(duobench robocerebra maniskill2 kinetix libero_mem mikasa_robo vlabench ladder_simpler ladder_robot_arena ladder_robolab behavior1k)
 
 is_no_redist() {
   local n="$1"
