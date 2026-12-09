@@ -57,5 +57,8 @@ vla-eval serve -c configs/model_servers/pi0/libero_dynamic_async.yaml
 vla-eval run -c configs/benchmarks/libero_dynamic/all.yaml
 ```
 
+π₀.₅ (async, K = 4, 60.294 ms) scores 60.3% over the 1,800 episodes, against 59.3% for the authors' own evaluator on
+the same setting and 57.8% in the paper: [reproduction report](../../../docs/reproductions/libero_dynamic.md).
+
 Run one environment per process (shards): several EGL contexts in one process fail on some drivers. When the model
 server shares the GPU, set `XLA_PYTHON_CLIENT_PREALLOCATE=false` so rendering keeps framebuffer memory.

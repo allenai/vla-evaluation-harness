@@ -38,6 +38,7 @@ checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions
 | C | [ManiSkill2](../configs/benchmarks/maniskill2/) | Generalizable manipulation skills | SAPIEN 2 | [2302.04659](https://arxiv.org/abs/2302.04659) | `maniskill2` | |
 | C | [VLABench](../configs/benchmarks/vlabench/) | Language-conditioned manipulation with long-horizon reasoning | MuJoCo (dm_control) | [2412.18194](https://arxiv.org/abs/2412.18194) | `vlabench` | |
 | C | [DuoBench](../configs/benchmarks/duobench/) | Bimanual coordination on a Franka FR3 Duo, 11 tasks | MuJoCo | [2606.11901](https://arxiv.org/abs/2606.11901) | `duobench` | |
+| C | [LIBERO-Dynamic](#libero-dynamic) | LIBERO with moving targets: inference latency and action-chunk execution at 3 speeds | MuJoCo | [2610.24579](https://arxiv.org/abs/2610.24579) | `libero-dynamic` | ✅ |
 | C | [Kinetix](#kinetix) | 2D physics control, the 12 levels of the RTC paper | JAX | [2410.23208](https://arxiv.org/abs/2410.23208) | `kinetix` | ↑ |
 | C | [LADDER](../configs/benchmarks/ladder/) | Long horizon at fixed scenes, 1 to 10 subgoals, 3 suites | SAPIEN 3, Genesis, Isaac Lab | [2610.18053](https://arxiv.org/abs/2610.18053) | `ladder-simpler`, `ladder-robot-arena`, `ladder-robolab` 🔒 | |
 | C | [BEHAVIOR-1K](../configs/benchmarks/behavior1k/) | Household activities, BEHAVIOR Challenge 2026 protocol | OmniGibson (Isaac Sim) | [2403.09227](https://arxiv.org/abs/2403.09227) | `behavior1k` 🔒 | |
@@ -206,6 +207,18 @@ aggregation (VA).
 ¹ Pick-and-place only (`FrankaPickandPlaceHardBench`, 200 episodes); other task types not reproduced.
 
 ## Community
+
+### LIBERO-Dynamic
+
+[Configs](../configs/benchmarks/libero_dynamic/): 40 tasks × 3 motion families × 5 trajectories at 0.03, 0.06 and
+0.09 m/s (1,800 episodes).
+
+| Model | Codebase | Ours / reported | Status | Details |
+|---|---|---|:--:|---|
+| π₀.₅ (async, K = 4, 60.294 ms) | [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi) | **60.3%** / 57.8% (paper) ¹ | ✅ | [libero_dynamic.md](reproductions/libero_dynamic.md) |
+
+¹ The authors' own evaluator, run by us on the same checkpoint and setting, gives 59.3%; per speed vla-eval is 67.7,
+60.2 and 53.0% against its 65.2, 60.3 and 52.3%.
 
 ### Kinetix
 

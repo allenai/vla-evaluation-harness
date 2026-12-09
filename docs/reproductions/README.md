@@ -9,6 +9,7 @@ live in [docs/benchmarks.md](../benchmarks.md); this directory holds the per-cod
 - [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi): [openpi.md](openpi.md)
 - [moojink/openvla-oft](https://github.com/moojink/openvla-oft): [oft.md](oft.md)
 - [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T): [groot.md](groot.md)
+- [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi) on LIBERO-Dynamic: [libero_dynamic.md](libero_dynamic.md)
 - [Physical-Intelligence/rtc](https://github.com/Physical-Intelligence/real-time-chunking-kinetix): [rtc.md](rtc.md)
 - [2toinf/X-VLA](https://github.com/2toinf/X-VLA): [xvla.md](xvla.md)
 - [Dexmal/dexbotic](https://github.com/Dexmal/dexbotic): [dexbotic.md](dexbotic.md)
