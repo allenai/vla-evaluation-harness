@@ -7,7 +7,7 @@ smoke_config: eval.yaml
 Language-conditioned manipulation with long-horizon reasoning (MuJoCo / dm_control).
 [Paper](https://arxiv.org/abs/2412.18194) | [GitHub](https://github.com/OpenMOSS/VLABench)
 
-**Docker image:** `ghcr.io/allenai/vla-evaluation-harness/vlabench:latest`
+**Docker image:** `vla-eval/vlabench:latest`, built locally with `docker/build.sh vlabench` (community tier, not published).
 
 ## Configs
 

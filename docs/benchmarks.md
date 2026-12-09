@@ -31,12 +31,12 @@ checkpoint. Per-codebase details, raw results and pitfalls are in [reproductions
 | 2 | [SimplerEnv](#simplerenv) | Real-to-sim evaluation, WidowX (Bridge) and Google Robot | SAPIEN 2 | [2405.05941](https://arxiv.org/abs/2405.05941) | `simpler` | ✅ |
 | 2 | [CALVIN](#calvin) | Long-horizon chains of 5 language-conditioned subtasks | PyBullet | [2112.03227](https://arxiv.org/abs/2112.03227) | `calvin` | ✅ |
 | 2 | [RoboMME](#robomme) | Memory: counting, permanence, reference, imitation | SAPIEN 3 | [2603.04639](https://arxiv.org/abs/2603.04639) | `robomme` | ✅ |
-| 2 | [VLABench](#vlabench) | Language-conditioned manipulation with long-horizon reasoning | MuJoCo (dm_control) | [2412.18194](https://arxiv.org/abs/2412.18194) | `vlabench` | |
 | 2 | [MolmoSpaces-Bench](#molmospaces-bench) | Manipulation across diverse scenes and objects | MuJoCo | [2602.11337](https://arxiv.org/abs/2602.11337) | `molmospaces` | ✅ |
 | C | [LIBERO-Mem](../configs/benchmarks/libero_mem/) | LIBERO tasks that need episodic memory | MuJoCo | [GitHub](https://github.com/libero-mem/libero-mem) | `libero-mem` | |
 | C | [RoboCerebra](../configs/benchmarks/robocerebra/) | Long-horizon manipulation that needs planning | MuJoCo | [2506.06677](https://arxiv.org/abs/2506.06677) | `robocerebra` | |
 | C | [MIKASA-Robo](../configs/benchmarks/mikasa/) | Memory-dependent tabletop manipulation | SAPIEN 3 | [2502.10550](https://arxiv.org/abs/2502.10550) | `mikasa-robo` | |
 | C | [ManiSkill2](../configs/benchmarks/maniskill2/) | Generalizable manipulation skills | SAPIEN 2 | [2302.04659](https://arxiv.org/abs/2302.04659) | `maniskill2` | |
+| C | [VLABench](../configs/benchmarks/vlabench/) | Language-conditioned manipulation with long-horizon reasoning | MuJoCo (dm_control) | [2412.18194](https://arxiv.org/abs/2412.18194) | `vlabench` | |
 | C | [DuoBench](../configs/benchmarks/duobench/) | Bimanual coordination on a Franka FR3 Duo, 11 tasks | MuJoCo | [2606.11901](https://arxiv.org/abs/2606.11901) | `duobench` | |
 | C | [Kinetix](#kinetix) | 2D physics control, the 12 levels of the RTC paper | JAX | [2410.23208](https://arxiv.org/abs/2410.23208) | `kinetix` | ↑ |
 | C | [LADDER](../configs/benchmarks/ladder/) | Long horizon at fixed scenes, 1 to 10 subgoals, 3 suites | SAPIEN 3, Genesis, Isaac Lab | [2610.18053](https://arxiv.org/abs/2610.18053) | `ladder-simpler`, `ladder-robot-arena`, `ladder-robolab` 🔒 | |
@@ -194,10 +194,6 @@ aggregation (VA).
 | MME-VLA π₀.₅ | [RoboMME/robomme_policy_learning](https://github.com/RoboMME/robomme_policy_learning) | **25.5%** / [22.7%](https://huggingface.co/Yinpei/pi05_baseline) ¹ | ✅ | [robomme.md](reproductions/robomme.md) |
 
 ¹ Counting suite only (4 of 16 tasks); the full 4-suite evaluation is pending.
-
-### VLABench
-
-[Configs](../configs/benchmarks/vlabench/): 100 tasks × 20 episodes. Not reproduced yet.
 
 ### MolmoSpaces-Bench
 
