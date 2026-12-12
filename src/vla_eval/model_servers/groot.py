@@ -68,7 +68,7 @@ class GR00TModelServer(PredictModelServer):
         video_key: str | None = None,
         action_keys: list[str] | None = None,
         invert_gripper: bool = False,
-        image_resolution: int | None = None,
+        image_resolution: int | tuple[int, int] | None = None,
         bridge_rotation: bool = False,
         observation_params: str | dict | None = None,
         *,
@@ -84,7 +84,9 @@ class GR00TModelServer(PredictModelServer):
         self.video_key = video_key  # None = auto-detect from modality config
         self.action_keys = action_keys
         self.invert_gripper = invert_gripper
-        self.image_resolution = image_resolution
+        if isinstance(image_resolution, int):
+            image_resolution = (image_resolution, image_resolution) if image_resolution else None
+        self.image_resolution = image_resolution  # (height, width)
         self.bridge_rotation = bridge_rotation
         self._extra_obs_params: dict[str, Any] = {}
         if observation_params:
@@ -212,7 +214,8 @@ class GR00TModelServer(PredictModelServer):
         obs_batch = columns.split(obs, len(rows))
         B = len(obs_batch)
 
-        if self.image_resolution:
+        size = self.image_resolution
+        if size:
             import cv2
 
         from vla_eval.rotation import quat_wxyz_to_xyzw
@@ -235,8 +238,8 @@ class GR00TModelServer(PredictModelServer):
                 raise RuntimeError(f"{self.embodiment_tag} needs views {video_keys}, got {len(img_values)} image(s)")
             for idx, vk in enumerate(video_keys):
                 img = np.asarray(img_values[idx], dtype=np.uint8)
-                if self.image_resolution and img.shape[:2] != (self.image_resolution, self.image_resolution):
-                    img = cv2.resize(img, (self.image_resolution, self.image_resolution))
+                if size and img.shape[:2] != size:
+                    img = cv2.resize(img, (size[1], size[0]))
                 if img.ndim == 3:
                     img = img[np.newaxis, ...]  # (T=1, H, W, C)
                 per_key_imgs[vk].append(img)
