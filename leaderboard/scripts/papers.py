@@ -98,7 +98,7 @@ def refresh() -> dict[str, dict]:
     for path in sorted((ROOT / "benchmarks").glob("*.md")):
         if path.stem == "_global":
             continue
-        meta = yaml.safe_load(path.read_text().split("---", 2)[1])
+        meta = yaml.safe_load(path.read_text(encoding="utf-8").split("---", 2)[1])
         match = re.search(r"arxiv\.org/abs/(\d{4}\.\d{4,5})", meta.get("paper_url") or "")
         if meta.get("external_only") or not match:
             continue
@@ -116,7 +116,7 @@ def refresh() -> dict[str, dict]:
 def main() -> None:
     papers = refresh()
     lines = [f"{json.dumps(key)}: {json.dumps(paper, ensure_ascii=False)}" for key, paper in papers.items()]
-    PAPERS.write_text("{\n" + ",\n".join(lines) + "\n}\n")  # one paper per line keeps diffs readable
+    PAPERS.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")  # one paper per line keeps diffs readable
     today = datetime.date.today()
     print(f"{len(papers)} papers, {sum(trusted(i, p, today) for i, p in papers.items())} pass the trust gate")
 

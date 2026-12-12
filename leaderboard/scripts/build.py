@@ -27,7 +27,7 @@ from papers import trusted
 def build(output: Path) -> dict:
     results = trusted_results(DATA / "observations.jsonl", DATA / "papers.json")
     distributions, _ = aggregate(results, *load_models(ROOT / "models.json"))
-    papers = json.loads((DATA / "papers.json").read_text())
+    papers = json.loads((DATA / "papers.json").read_text(encoding="utf-8"))
     today = datetime.date.today()
     used = {
         paper
@@ -41,7 +41,7 @@ def build(output: Path) -> dict:
         key = path.stem
         if key == "_global":
             continue
-        meta = yaml.safe_load(path.read_text().split("---", 2)[1])
+        meta = yaml.safe_load(path.read_text(encoding="utf-8").split("---", 2)[1])
         if key not in distributions and not meta.get("external_only"):
             continue
         seen = {metric for model in distributions.get(key, {}).values() for metric in model["metrics"]}
@@ -69,7 +69,7 @@ def build(output: Path) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     for path in (ROOT / "site").iterdir():
         shutil.copy(path, output / path.name)
-    (output / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    (output / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return data
 
 

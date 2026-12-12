@@ -118,7 +118,7 @@ def benchmarks() -> dict[str, dict]:
     for path in sorted((ROOT / "benchmarks").glob("*.md")):
         if path.stem == "_global":
             continue
-        meta = yaml.safe_load(path.read_text().split("---", 2)[1])
+        meta = yaml.safe_load(path.read_text(encoding="utf-8").split("---", 2)[1])
         if not meta.get("external_only"):
             out[path.stem] = meta
     return out
@@ -132,7 +132,7 @@ def aggregation_keys(meta: dict) -> list[str]:
 def definitions(metas: dict[str, dict]) -> str:
     out = []
     for key, meta in metas.items():
-        body = (ROOT / "benchmarks" / f"{key}.md").read_text().split("---", 2)[2]
+        body = (ROOT / "benchmarks" / f"{key}.md").read_text(encoding="utf-8").split("---", 2)[2]
         standard = re.search(r"\*\*Standard\*\*:?(.*?)(?:\n## |\Z)", body, re.S)
         keys = list(dict.fromkeys([*(meta.get("suites") or []), *(meta.get("tasks") or []), *aggregation_keys(meta)]))
         out.append(
@@ -148,7 +148,7 @@ def ask(prompt: str, model: str = MODEL, effort: str = "low", timeout: int = 120
     """One structured answer from `codex exec`; returns (answer, usage)."""
     with tempfile.TemporaryDirectory() as tmp:
         schema, out = Path(tmp, "schema.json"), Path(tmp, "out.json")
-        schema.write_text(json.dumps(SCHEMA))
+        schema.write_text(json.dumps(SCHEMA), encoding="utf-8")
         command = ["codex", "exec", "-m", model, "-c", f"model_reasoning_effort={effort}", "-s", "read-only"]
         command += [
             "--skip-git-repo-check",
@@ -161,14 +161,14 @@ def ask(prompt: str, model: str = MODEL, effort: str = "low", timeout: int = 120
             "-",
         ]
         started = time.time()
-        run = subprocess.run(command, input=prompt, capture_output=True, text=True, timeout=timeout, cwd=tmp)
+        run = subprocess.run(command, input=prompt, capture_output=True, encoding="utf-8", timeout=timeout, cwd=tmp)
         usage = {"seconds": round(time.time() - started, 1)}
         for line in run.stdout.splitlines():
             if '"usage"' in line:
                 usage.update(json.loads(line).get("usage") or {})
         if run.returncode or not out.exists():
             raise RuntimeError(f"codex failed: {run.stderr[-400:] or run.stdout[-400:]}")
-        return json.loads(out.read_text()), usage
+        return json.loads(out.read_text(encoding="utf-8")), usage
 
 
 def verify(record: dict, table: Table, meta: dict) -> tuple[dict | None, str]:
@@ -237,7 +237,7 @@ def extract(arxiv_id: str, model: str = MODEL, effort: str = "low") -> dict:
     path = fetch(arxiv_id)
     if path is None:
         return result | {"status": "no_html"}
-    html = path.read_text(errors="replace")
+    html = path.read_text(encoding="utf-8", errors="replace")
     parsed, bibliography = parse(html)
     tables = {table.id: table for table in parsed}
     metas = benchmarks()
@@ -270,14 +270,14 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="stop after this many papers")
     args = parser.parse_args()
     done = (
-        {r["paper"]: r for r in map(json.loads, OBSERVATIONS.read_text().splitlines())}
+        {r["paper"]: r for r in map(json.loads, OBSERVATIONS.read_text(encoding="utf-8").splitlines())}
         if OBSERVATIONS.exists()
         else {}
     )
     ids = args.arxiv_ids
     if not ids:
         today = datetime.date.today()
-        papers = json.loads(PAPERS.read_text())
+        papers = json.loads(PAPERS.read_text(encoding="utf-8"))
         ids = [i for i, paper in papers.items() if i not in done and trusted(i, paper, today)]
     cache = ROOT / ".cache" / "observations"
     cache.mkdir(parents=True, exist_ok=True)
@@ -285,7 +285,7 @@ def main() -> None:
     def one(arxiv_id: str) -> dict | None:
         path = cache / f"{arxiv_id}.json"  # survives an interrupted batch
         if path.exists() and arxiv_id not in args.arxiv_ids:
-            return json.loads(path.read_text())
+            return json.loads(path.read_text(encoding="utf-8"))
         try:
             result = extract(arxiv_id, args.model, args.effort)
         except Exception as e:  # keep the batch going; the paper is retried on the next run
@@ -296,7 +296,7 @@ def main() -> None:
             return None
         record = {k: result[k] for k in ("paper", "status", "observations", "references")}
         record["rejected"] = len(result["rejected"])
-        path.write_text(json.dumps(record, ensure_ascii=False))
+        path.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
         return record
 
     ids = ids[: args.limit]
@@ -304,7 +304,7 @@ def main() -> None:
         records = list(pool.map(one, ids))
     done.update({record["paper"]: record for record in records if record})
     lines = [json.dumps(done[k], ensure_ascii=False, separators=(",", ":")) for k in sorted(done)]
-    OBSERVATIONS.write_text("".join(line + "\n" for line in lines))
+    OBSERVATIONS.write_text("".join(line + "\n" for line in lines), encoding="utf-8")
     if failed := [arxiv_id for arxiv_id, record in zip(ids, records) if record is None]:
         raise SystemExit(f"{len(failed)} of {len(ids)} papers failed: {' '.join(failed[:20])}")
 

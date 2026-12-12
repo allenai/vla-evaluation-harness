@@ -52,7 +52,7 @@ def normalize(label: str) -> str:
 
 def load_models(path: Path) -> tuple[dict[str, str], dict[str, dict]]:
     """models.json -> (normalized name -> model key, model key -> {name, paper})."""
-    models = json.loads(path.read_text()) if path.exists() else {}
+    models = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     return {name: key for key, model in models.items() for name in model["names"]}, models
 
 
@@ -130,7 +130,7 @@ def summarise(reports: dict[str, float], own_paper: str | None, digits: int) -> 
 def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict]) -> tuple[dict, Counter]:
     own_papers = {key: model.get("paper") for key, model in models.items()}
     metas = {
-        p.stem: yaml.safe_load(p.read_text().split("---", 2)[1])
+        p.stem: yaml.safe_load(p.read_text(encoding="utf-8").split("---", 2)[1])
         for p in (ROOT / "benchmarks").glob("*.md")
         if p.stem != "_global"
     }
@@ -200,7 +200,7 @@ def apply_corrections(results: list[dict], path: Path) -> list[str]:
         return []
     by_paper = {result["paper"]: result for result in results}
     stale = []
-    for line in filter(None, path.read_text().splitlines()):
+    for line in filter(None, path.read_text(encoding="utf-8").splitlines()):
         fix = json.loads(line)
         rows = [
             o
@@ -219,8 +219,8 @@ def apply_corrections(results: list[dict], path: Path) -> list[str]:
 
 def trusted_results(observations: Path, papers: Path) -> list[dict]:
     """Committed extractions whose paper still passes the trust gate on today's citation data."""
-    listed, today = json.loads(papers.read_text()), datetime.date.today()
-    results = [json.loads(line) for line in observations.read_text().splitlines()]
+    listed, today = json.loads(papers.read_text(encoding="utf-8")), datetime.date.today()
+    results = [json.loads(line) for line in observations.read_text(encoding="utf-8").splitlines()]
     for stale in apply_corrections(results, DATA / "corrections.jsonl"):
         print(f"correction matches no row (paper re-extracted?): {stale}")
     return [r for r in results if r["paper"] in listed and trusted(r["paper"], listed[r["paper"]], today)]
@@ -233,7 +233,7 @@ def main() -> None:
     args = parser.parse_args()
     results = trusted_results(args.observations, DATA / "papers.json")
     distributions, stats = aggregate(results, *load_models(ROOT / "models.json"))
-    args.output.write_text(json.dumps(distributions, ensure_ascii=False, separators=(",", ":")))
+    args.output.write_text(json.dumps(distributions, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(dict(stats))
     for benchmark, models in distributions.items():
         multi = sum(1 for m in models.values() if max(x["papers"] for x in m["metrics"].values()) >= 2)

@@ -209,7 +209,7 @@ def main() -> None:
     path = fetch(args.arxiv_id)
     if path is None:
         raise SystemExit("no arXiv HTML")
-    tables, bibliography = parse(path.read_text(errors="replace"))
+    tables, bibliography = parse(path.read_text(encoding="utf-8", errors="replace"))
     for table in tables:
         if args.show == table.id:
             print(table.caption, table.render(), json.dumps(asdict(table)["cites"]), sep="\n")
