@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import datetime
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -189,3 +191,22 @@ def test_corrections_override_the_extraction(tmp_path):
     stale = aggregate.apply_corrections(results, path)
     assert [(o["label"], o["deviation"]) for o in results[0]["observations"]] == [("A", ""), ("B", "")]
     assert stale == ["2401.00001 T9 '*'"]
+
+
+def test_build_reads_and_writes_utf8(tmp_path):
+    script = Path(aggregate.__file__).with_name("build.py")
+    subprocess.run(
+        [
+            sys.executable,
+            "-X",
+            "warn_default_encoding",
+            "-W",
+            "error::EncodingWarning",
+            str(script),
+            "-o",
+            str(tmp_path),
+        ],
+        check=True,
+    )
+    data = json.loads((tmp_path / "data.json").read_text(encoding="utf-8"))
+    assert isinstance(data["models"], dict)
