@@ -168,11 +168,11 @@ aggregation (VA).
 | starVLA Q2.5-FAST | [starVLA/starVLA](https://github.com/starVLA/starVLA) | WidowX VM | **64.6%** / [58.6%](https://huggingface.co/StarVLA/Qwen-FAST-Bridge-RT-1) | ✅ | [starvla.md](reproductions/starvla.md) |
 | starVLA Qwen3-GR00T | [starVLA/starVLA](https://github.com/starVLA/starVLA) | WidowX VM | **66.7%** / [65.3%](https://huggingface.co/StarVLA/Qwen3VL-GR00T-Bridge-RT-1) | ✅ | [starvla.md](reproductions/starvla.md) |
 | DB-CogACT | [Dexmal/dexbotic](https://github.com/Dexmal/dexbotic) | WidowX VM | **63.5%** / [69.5%](https://huggingface.co/Dexmal/simpler-db-cogact) | ✅ | [dexbotic.md](reproductions/dexbotic.md) |
-| GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | Google Robot VM | **59.7%** / [67.7%](https://huggingface.co/nvidia/GR00T-N1.6-fractal) ² | ✅ | [groot.md](reproductions/groot.md) |
+| GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | Google Robot VM | **70.8%** / [67.7%](https://huggingface.co/nvidia/GR00T-N1.6-fractal) ² | ✅ | [groot.md](reproductions/groot.md) |
 | GR00T N1.6 | [NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) | WidowX VM | **29.6%** / [57.1%](https://huggingface.co/nvidia/GR00T-N1.6-bridge) | 🟡 | [groot.md](reproductions/groot.md) |
 
 ¹ Self-reported best rollout. Move Near, 10 variants × 60 episodes.
-² 6 tasks × 24 episodes: within the CI overall, but `open_drawer` scores 0/24 against 44%.
+² 6 tasks × 24 episodes: within the CI overall, but `place_in_closed_drawer` scores 0/24 against 14.5%.
 
 ### CALVIN
 

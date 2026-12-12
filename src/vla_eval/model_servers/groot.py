@@ -85,7 +85,7 @@ class GR00TModelServer(PredictModelServer):
         self.action_keys = action_keys
         self.invert_gripper = invert_gripper
         if isinstance(image_resolution, int):
-            image_resolution = (image_resolution, image_resolution)
+            image_resolution = (image_resolution, image_resolution) if image_resolution else None
         self.image_resolution = image_resolution  # (height, width)
         self.bridge_rotation = bridge_rotation
         self._extra_obs_params: dict[str, Any] = {}

@@ -9,7 +9,7 @@ NVIDIA's generalist robot foundation model. [GitHub](https://github.com/NVIDIA/I
 |-----------|:----------:|:--------:|:-------:|
 | LIBERO | **94.9%** | 97.0% | Approximate (-2.1pp) |
 | SimplerEnv WidowX | **29.6%** | 57.1%* | Partial (eggplant gap) |
-| SimplerEnv Google Robot | **59.7%** | 67.7%** | Approximate (-8pp) |
+| SimplerEnv Google Robot | **70.8%** | 67.7%** | Reproduced (above reported) |
 
 \* 4-task subset avg. Full 7-task avg = 62.1%.
 \** 6-task set.
