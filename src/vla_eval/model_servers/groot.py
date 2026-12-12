@@ -84,7 +84,9 @@ class GR00TModelServer(PredictModelServer):
         self.video_key = video_key  # None = auto-detect from modality config
         self.action_keys = action_keys
         self.invert_gripper = invert_gripper
-        self.image_resolution = image_resolution
+        if isinstance(image_resolution, int):
+            image_resolution = (image_resolution, image_resolution)
+        self.image_resolution = image_resolution  # (height, width)
         self.bridge_rotation = bridge_rotation
         self._extra_obs_params: dict[str, Any] = {}
         if observation_params:
@@ -213,8 +215,6 @@ class GR00TModelServer(PredictModelServer):
         B = len(obs_batch)
 
         size = self.image_resolution
-        if isinstance(size, int):
-            size = (size, size) if size else None
         if size:
             import cv2
 

@@ -72,25 +72,24 @@ State input verified identical to reference WidowXBridgeEnv (diff < 1e-15).
 | **Results** | [`data/groot-simpler-google/`](data/groot-simpler-google/) |
 
 24 episodes per task (reference uses 200). `chunk_size: 1`, `max_episode_steps: 300`.
-Sticky gripper (15-step repeat) for Google Robot.
+Sticky gripper (15-step repeat) for Google Robot. Images are resized to 256 × 320 (height × width), matching
+[NVIDIA's GoogleFractalEnv](https://github.com/NVIDIA/Isaac-GR00T/blob/ead52833afbbf4243f8cd5e7664f48a94de03b19/gr00t/eval/sim/SimplerEnv/simpler_env.py#L228).
 
-| Task | Reproduced (24eps) | Reported (200eps) |
-|------|:------------------:|:-----------------:|
-| pick_coke_can | 100% | 97.5% |
-| pick_object | 100% | 87% |
-| move_near | 58.3% | 75.5% |
-| open_drawer | 0% | 44% |
-| close_drawer | 100% | 87.5% |
-| place_in_closed_drawer | 0% | 14.5% |
-| **Average** | **59.7%** | **67.7%** |
+| Task | Reproduced (24eps) | 256 × 256 input (24eps) | Reported (200eps) |
+|------|:------------------:|:-----------------------:|:-----------------:|
+| pick_coke_can | 70.8% | 100% | 97.5% |
+| pick_object | 83.3% | 95.8% | 87% |
+| move_near | 91.7% | 54.2% | 75.5% |
+| open_drawer | 79.2% | 4.2% | 44% |
+| close_drawer | 100% | 100% | 87.5% |
+| place_in_closed_drawer | 0% | 0% | 14.5% |
+| **Average** | **70.8%** | **59.0%** | **67.7%** |
 
-pick_coke_can, pick_object, close_drawer reproduced (100%). move_near within
-24-episode variance. open_drawer 0% vs 44% needs investigation (24eps may be
-insufficient). place_in_closed_drawer 0% vs 14.5% is within 24-episode variance.
+The square 256 × 256 input that earlier configs used scores 11.8 points lower on average; open_drawer
+fails almost always with it. place_in_closed_drawer stays at 0% with either input.
+The drawer tasks use SAPIEN's ray-tracing shader and need GPU rendering with OptiX.
 
 State input verified identical to reference GoogleFractalEnv (diff = 0.0).
-The current Google Robot config uses 256 × 320 images (height × width),
-matching [NVIDIA's GoogleFractalEnv](https://github.com/NVIDIA/Isaac-GR00T/blob/ead52833afbbf4243f8cd5e7664f48a94de03b19/gr00t/eval/sim/SimplerEnv/simpler_env.py#L228). The scores above predate this change.
 
 ### RoboCasa365
 
