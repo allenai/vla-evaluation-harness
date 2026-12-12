@@ -187,7 +187,7 @@ def test_corrections_override_the_extraction(tmp_path):
         {"paper": "2401.00001", "table": "T9", "label": "*", "set": {"variant": True}, "why": "gone"},
     ]
     path = tmp_path / "corrections.jsonl"
-    path.write_text("\n".join(map(aggregate.json.dumps, fixes)))
+    path.write_text("\n".join(map(aggregate.json.dumps, fixes)), encoding="utf-8")
     stale = aggregate.apply_corrections(results, path)
     assert [(o["label"], o["deviation"]) for o in results[0]["observations"]] == [("A", ""), ("B", "")]
     assert stale == ["2401.00001 T9 '*'"]
