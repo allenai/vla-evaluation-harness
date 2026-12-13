@@ -93,15 +93,28 @@ _SETTING = re.compile(r"w/o|without|\bonly\b|=|\bno[ -]|ablat|^[^a-z]*$|^.{0,2}$
 def score_keys(meta: dict) -> set[str]:
     aggregation = meta.get("aggregation")
     declared = [*(meta.get("suites") or []), *(meta.get("tasks") or [])]
-    return {*declared, *(aggregation.get("keys") or [] if isinstance(aggregation, dict) else [])}
+    if not isinstance(aggregation, dict):
+        return set(declared)
+    return {*declared, *(aggregation.get("keys") or []), *(aggregation.get("means") or {})}
+
+
+def derive(scores: dict[str, float], meta: dict) -> dict[str, float]:
+    """Add the means a benchmark defines over other keys (`aggregation.means`); computed beats printed."""
+    aggregation = meta.get("aggregation")
+    out = dict(scores)
+    for key, parts in (aggregation.get("means") or {} if isinstance(aggregation, dict) else {}).items():
+        if all(part in out for part in parts):  # in order, so a mean may build on earlier ones
+            out[key] = sum(out[part] for part in parts) / len(parts)
+    return out
 
 
 def overall(observation: dict, meta: dict) -> float | None:
     """The benchmark's aggregate: the mean of its parts when it defines one, else the printed overall."""
     aggregation = meta.get("aggregation")
     if isinstance(aggregation, dict):
-        parts = [observation["scores"].get(key) for key in aggregation.get("keys") or []]
-        return sum(parts) / len(parts) if parts and None not in parts else None
+        scores = derive(observation["scores"], meta)
+        keys = aggregation.get("keys") or []
+        return sum(scores[key] for key in keys) / len(keys) if keys and all(key in scores for key in keys) else None
     return None if aggregation == "forbidden" else observation["overall"]
 
 
@@ -135,6 +148,7 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
         if p.stem != "_global"
     }
     cells: dict[tuple[str, str, str], dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    settings: dict[tuple[str, str, str, str], dict[str, set[float]]] = defaultdict(lambda: defaultdict(set))
     labels: dict[str, Counter] = defaultdict(Counter)
     claimed: dict[str, set[str]] = defaultdict(set)  # model -> papers presenting it as their own method
     stats: Counter = Counter()
@@ -165,12 +179,14 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             if o["own_method"]:
                 claimed[model].add(result["paper"])
             meta = metas[o["benchmark"]]
-            metrics = {key: score for key, score in o["scores"].items() if key in score_keys(meta)}
+            metrics = {key: score for key, score in derive(o["scores"], meta).items() if key in score_keys(meta)}
             if (score := overall(o, meta)) is not None:
                 metrics["overall"] = score
             for metric, score in metrics.items():
                 cells[model, o["benchmark"], metric][result["paper"]].append(score)
+                settings[model, o["benchmark"], result["paper"], o["label"]][metric].add(score)
             stats["used"] += 1
+    _pool_tables(cells, settings, metas)
     out: dict = defaultdict(dict)
     for (model, benchmark, metric), by_paper in sorted(cells.items()):
         # the model's own paper is the one models.json names, else the only paper that presents it as its own
@@ -188,6 +204,25 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
         best = {paper: max(scores) for paper, scores in by_paper.items()}
         entry["metrics"][metric] = summarise(best, own, digits)
     return out, stats
+
+
+def _pool_tables(cells: dict, settings: dict, metas: dict) -> None:
+    """Means over keys one paper reports for a model in separate tables (one suite per table), in place.
+
+    Only rows printed under the same label are pooled, so two settings of one model are never mixed; a part
+    counts only when that label carries one value for it.
+    """
+    for (model, benchmark, paper, _), scores in sorted(settings.items()):
+        aggregation = metas[benchmark].get("aggregation")
+        if not isinstance(aggregation, dict) or not aggregation.get("means"):
+            continue
+        pooled = {metric: next(iter(values)) for metric, values in scores.items() if len(values) == 1}
+        for key, parts in [*aggregation["means"].items(), ("overall", aggregation.get("keys") or [])]:
+            if parts and all(part in pooled for part in parts):
+                printed = scores.get(key, set())
+                pooled[key] = sum(pooled[part] for part in parts) / len(parts)
+                kept = [value for value in cells[model, benchmark, key][paper] if value not in printed]
+                cells[model, benchmark, key][paper] = [*kept, pooled[key]]  # computed beats printed
 
 
 def apply_corrections(results: list[dict], path: Path) -> list[str]:

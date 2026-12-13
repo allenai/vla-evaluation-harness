@@ -1951,6 +1951,13 @@
    "behaviorpromptingpolicy"
   ]
  },
+ "pearrua": {
+  "name": "PEAR RUA (LIBERO only)",
+  "paper": "2611.18562",
+  "names": [
+   "pearrualiberoonly"
+  ]
+ },
  "peng2026cortex": {
   "name": "Cortex",
   "paper": "2607.05377",
@@ -2050,6 +2057,14 @@
   "paper": "2305.18254",
   "names": [
    "mdt"
+  ]
+ },
+ "rlinfpi05": {
+  "name": "π_RLinf",
+  "paper": null,
+  "names": [
+   "pirlinf",
+   "pirlinfalone"
   ]
  },
  "sam2act+": {
