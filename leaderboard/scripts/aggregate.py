@@ -35,9 +35,9 @@ _DROP = [
     # venue tags some tables append to baselines: "GR-1 ( ICLR'24 )", "UniVLA (RSS)", "NORA (ArXiv)"
     r"\(\s*(?:arxiv|corr|iclr|icml|neurips|neruips|nips|corl|rss|cvpr|iccv|eccv|icra|iros|ra-?l|aaai|t-?ro|ijrr|tmlr|tpami)\b[^()]*\)",
     r"footnotemark:?",
-    r"[†‡*∗⋆★§¶✓]",
+    r"[†‡*∗⋆★§¶✓⋄]|\^(?=[\s†‡*∗⋆★§¶✓⋄]*$)",  # footnote marks; a trailing "^" is one, "10^-3" is not
     r"\b(?:ours?)\b",
-    r"\b[A-Z][\w'-]+ et al\.?.*$",  # bare author citations: "X-VLA Zheng et al."
+    r"\b[A-Z][\w'-]+ (?:et al\.?|and others|Contributors)\b.*$",  # bare author citations: "X-VLA Zheng et al."
 ]
 
 
@@ -178,7 +178,7 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             shown = re.sub(r"\(\s*ours?\s*\)|^\W*ours?\s*\(\s*([^()]+?)\s*\)", r"\1", o["label"], flags=re.I)
             for i in (0, 1, 3, 4, 7):  # the label without its citation, venue tag or footnote marks
                 shown = re.sub(_DROP[i], "", shown, flags=0 if "A-Z" in _DROP[i] else re.I)
-            shown = re.sub(r"[†‡*∗⋆★§¶]", "", shown)
+            shown = re.sub(r"[†‡*∗⋆★§¶⋄]|\^(?=\W*$)", "", shown)
             labels[model][" ".join(shown.split()) or o["label"]] += 1
             if o["own_method"]:
                 claimed[model].add(result["paper"])

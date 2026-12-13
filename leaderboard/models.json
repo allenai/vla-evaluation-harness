@@ -689,7 +689,8 @@
   "name": "GRAPE",
   "paper": "2501.16664",
   "names": [
-   "grape"
+   "grape",
+   "grapedpo"
   ]
  },
  "guo2025vlareasoneroctosmall": {
@@ -886,7 +887,8 @@
   "name": "NORA",
   "paper": "2504.19854",
   "names": [
-   "nora"
+   "nora",
+   "norafinetuned"
   ]
  },
  "intelligence2025pi05": {
@@ -1056,7 +1058,11 @@
   "name": "OpenVLA",
   "paper": "2406.09246",
   "names": [
-   "openvla"
+   "openvla",
+   "openvla7b",
+   "openvlafinetuned",
+   "openvlasft",
+   "openvlaopenvlacontributors"
   ]
  },
  "kim2024openvlastarcosmosreason1": {
@@ -1106,7 +1112,9 @@
   "paper": "2502.19645",
   "names": [
    "openvlaoft",
-   "openvlaoftopenvla+pd&ac,contl1"
+   "openvlaoftopenvla+pd&ac,contl1",
+   "openvlaoft7b",
+   "oft"
   ]
  },
  "kim2025openvlaoftmulti": {
@@ -1795,6 +1803,14 @@
    "vc1l/16"
   ]
  },
+ "manipllm": {
+  "name": "ManipLLM",
+  "paper": null,
+  "names": [
+   "manipllm",
+   "manipllm7b"
+  ]
+ },
  "mees2022gcbc": {
   "name": "GCBC",
   "paper": "2204.06252",
@@ -1904,6 +1920,14 @@
   "names": [
    "openvlaoft+",
    "openvlaoftplus"
+  ]
+ },
+ "openwam": {
+  "name": "OpenWAM-",
+  "paper": null,
+  "names": [
+   "openwam",
+   "openwamwangandothers"
   ]
  },
  "oquab2023dinov2": {
@@ -2081,6 +2105,14 @@
    "gstvla"
   ]
  },
+ "seer": {
+  "name": "Seer",
+  "paper": null,
+  "names": [
+   "seer",
+   "seerbase"
+  ]
+ },
  "sharma2026caip": {
   "name": "CAIP",
   "paper": "2606.17256",
@@ -2226,7 +2258,8 @@
   "name": "RIPT-VLA",
   "paper": "2505.17016",
   "names": [
-   "riptvla"
+   "riptvla",
+   "riptvlaoft"
   ]
  },
  "tang2025vlash": {
@@ -2696,7 +2729,8 @@
   "name": "FutureVLA-GT",
   "paper": "2603.10712",
   "names": [
-   "futurevlagt"
+   "futurevlagt",
+   "futurevlagtw/jvpm"
   ]
  },
  "xu2026futurevlaot": {
