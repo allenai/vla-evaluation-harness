@@ -111,7 +111,8 @@ and ablation tables as well as main tables.
   benchmark's standard protocol (other split, fewer demonstrations, extra perturbation, different metric ...);
   then say how in at most 12 words. Do not guess: a protocol the paper does not describe is "".
   Reporting only some suites, tasks or perturbations is not a deviation: point at the cells that are there.
-  Neither is the number of evaluation episodes, chains, seeds or runs, nor how the paper weights its average.
+  Neither is the number of evaluation episodes, chains, seeds or runs. If the paper's overall is weighted differently
+  from the benchmark's definition, keep the sub-scores and leave overall_cell null.
 - scores: one entry per reported sub-score, keyed with that benchmark's score keys, each with its [row, col].
   Skip empty or "-" cells.
 - overall_cell: [row, col] of the benchmark's overall score as defined in benchmarks.md, or null.
