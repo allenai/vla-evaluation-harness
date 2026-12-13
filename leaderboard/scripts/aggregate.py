@@ -218,9 +218,11 @@ def _pool_tables(cells: dict, settings: dict, metas: dict) -> None:
             continue
         pooled = {metric: next(iter(values)) for metric, values in scores.items() if len(values) == 1}
         for key, parts in [*aggregation["means"].items(), ("overall", aggregation.get("keys") or [])]:
-            if key not in scores and parts and all(part in pooled for part in parts):
+            if parts and all(part in pooled for part in parts):
+                printed = scores.get(key, set())
                 pooled[key] = sum(pooled[part] for part in parts) / len(parts)
-                cells[model, benchmark, key][paper].append(pooled[key])
+                kept = [value for value in cells[model, benchmark, key][paper] if value not in printed]
+                cells[model, benchmark, key][paper] = [*kept, pooled[key]]  # computed beats printed
 
 
 def apply_corrections(results: list[dict], path: Path) -> list[str]:
