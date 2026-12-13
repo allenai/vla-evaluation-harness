@@ -43,6 +43,10 @@ HINTS = {
     "calvin": "N_tasks is the success rate of completing N tasks in a row (columns 1..5); "
     "the overall score is 'Avg. Len.' (0-5).",
     "simpler_env": "there is no overall score; never set overall_cell.",
+    "vlabench": "keys are <track>_<metric>: track is in_dist (In-dist./In Distribution), cross_category "
+    "(Category), commonsense (Common Sense), semantic_instruction (Instruction) or unseen_texture (Texture); "
+    "metric is PS (progress score), SR (success rate) or IS (intention score). A column averaged over all five "
+    "tracks is avg_<metric>. If a table names no metric, read the paper to decide; if it stays unclear, skip it.",
     "libero_pro": "keys are <suite>_<perturbation>: suite is goal, spatial, long (LIBERO-10) or object; "
     "perturbation is ori (unperturbed), obj (object appearance), pos (object positions/layout/swap), "
     "sem (reworded instruction), task (a different task) or env (environment/scene). 'Position swap on "

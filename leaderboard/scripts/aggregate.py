@@ -87,7 +87,9 @@ def _fractions(values: list[float]) -> bool:
 # Labels that name a role in one paper's table, not a model the next paper could mean too.
 _GENERIC = re.compile(r"(baseline|base|vanilla|default|full(model)?|original|none|w/o?.*|[+].*|variant.*|ablation.*)")
 # Labels that describe a setting of some method rather than name one: "DP (w/o act. pretraining)", "N=90".
-_SETTING = re.compile(r"w/o|without|\bonly\b|=|\bno[ -]|ablat|^[^a-z]*$|^.{0,2}$", re.I)
+_SETTING = re.compile(
+    r"w/o|without|\bonly\b|=|\bno[ -]|ablat|^[^a-z]*$|^.{0,2}$|^\W*(?:ours?|full|base(?:line)?)\b|^\(\w\)$", re.I
+)
 
 
 def score_keys(meta: dict) -> set[str]:
@@ -163,7 +165,7 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             if not name and o["own_method"] and result["paper"] in sole_model:
                 model = sole_model[
                     result["paper"]
-                ]  # a bare "Ours"; "Ours (7B)" may be another size, so it is left alone
+                ]  # a bare "Ours"; "Ours (7B)" may be another size, so it is dropped below
             if o["variant"] or o["deviation"] or not model:
                 stats["skipped (variant, other protocol or unnamed)"] += 1
                 continue
@@ -228,8 +230,9 @@ def _pool_tables(cells: dict, settings: dict, metas: dict) -> None:
 def apply_corrections(results: list[dict], path: Path) -> list[str]:
     """Overlay reviewed judgments on the machine extraction, in place; returns corrections that matched nothing.
 
-    A correction names rows by paper, table and label ("*" for every row of the table) and sets any of
-    `variant`, `deviation`, `label`, `benchmark` or `drop`. It survives re-extraction because it lives apart.
+    A correction names rows by paper, table and label ("*" for every row of the table), optionally narrowed to one
+    `benchmark`, and sets any of `variant`, `deviation`, `label`, `benchmark` or `drop`. It survives re-extraction
+    because it lives apart.
     """
     if not path.exists():
         return []
@@ -240,7 +243,9 @@ def apply_corrections(results: list[dict], path: Path) -> list[str]:
         rows = [
             o
             for o in by_paper.get(fix["paper"], {}).get("observations", [])
-            if o["table"] == fix["table"] and fix["label"] in ("*", o["label"])
+            if o["table"] == fix["table"]
+            and fix["label"] in ("*", o["label"])
+            and fix.get("benchmark", o["benchmark"]) == o["benchmark"]
         ]
         if not rows:
             stale.append(f"{fix['paper']} {fix['table']} {fix['label']!r}")
