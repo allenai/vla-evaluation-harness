@@ -43,6 +43,10 @@ HINTS = {
     "calvin": "N_tasks is the success rate of completing N tasks in a row (columns 1..5); "
     "the overall score is 'Avg. Len.' (0-5).",
     "simpler_env": "there is no overall score; never set overall_cell.",
+    "vlabench": "keys are <track>_<metric>: track is in_dist (In-dist./In Distribution), cross_category "
+    "(Category), commonsense (Common Sense), semantic_instruction (Instruction) or unseen_texture (Texture); "
+    "metric is PS (progress score), SR (success rate) or IS (intention score). A column averaged over all five "
+    "tracks is avg_<metric>. If a table names no metric, read the paper to decide; if it stays unclear, skip it.",
     "libero_pro": "keys are <suite>_<perturbation>: suite is goal, spatial, long (LIBERO-10) or object; "
     "perturbation is ori (unperturbed), obj (object appearance), pos (object positions/layout/swap), "
     "sem (reworded instruction), task (a different task) or env (environment/scene). 'Position swap on "
@@ -107,6 +111,8 @@ and ablation tables as well as main tables.
   benchmark's standard protocol (other split, fewer demonstrations, extra perturbation, different metric ...);
   then say how in at most 12 words. Do not guess: a protocol the paper does not describe is "".
   Reporting only some suites, tasks or perturbations is not a deviation: point at the cells that are there.
+  Neither is the number of evaluation episodes, chains, seeds or runs. If the paper's overall is weighted differently
+  from the benchmark's definition, keep the sub-scores and leave overall_cell null.
 - scores: one entry per reported sub-score, keyed with that benchmark's score keys, each with its [row, col].
   Skip empty or "-" cells.
 - overall_cell: [row, col] of the benchmark's overall score as defined in benchmarks.md, or null.

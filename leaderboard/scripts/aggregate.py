@@ -35,9 +35,9 @@ _DROP = [
     # venue tags some tables append to baselines: "GR-1 ( ICLR'24 )", "UniVLA (RSS)", "NORA (ArXiv)"
     r"\(\s*(?:arxiv|corr|iclr|icml|neurips|neruips|nips|corl|rss|cvpr|iccv|eccv|icra|iros|ra-?l|aaai|t-?ro|ijrr|tmlr|tpami)\b[^()]*\)",
     r"footnotemark:?",
-    r"[†‡*∗⋆★§¶✓]",
+    r"[†‡*∗⋆★§¶✓⋄]|\^(?=[\s†‡*∗⋆★§¶✓⋄]*$)",  # footnote marks; a trailing "^" is one, "10^-3" is not
     r"\b(?:ours?)\b",
-    r"\b[A-Z][\w'-]+ et al\.?.*$",  # bare author citations: "X-VLA Zheng et al."
+    r"\b[A-Z][\w'-]+ (?:et al\.?|and others|Contributors)\b.*$",  # bare author citations: "X-VLA Zheng et al."
 ]
 
 
@@ -87,7 +87,11 @@ def _fractions(values: list[float]) -> bool:
 # Labels that name a role in one paper's table, not a model the next paper could mean too.
 _GENERIC = re.compile(r"(baseline|base|vanilla|default|full(model)?|original|none|w/o?.*|[+].*|variant.*|ablation.*)")
 # Labels that describe a setting of some method rather than name one: "DP (w/o act. pretraining)", "N=90".
-_SETTING = re.compile(r"w/o|without|\bonly\b|=|\bno[ -]|ablat|^[^a-z]*$|^.{0,2}$", re.I)
+_SETTING = re.compile(
+    r"w/o|without|\bonly\b|=|\bno[ -]|ablat|^[^a-z]*$|^.{0,2}$|^\(\w\)$"
+    r"|^\W*(?:full|base(?:line)?)\b|^\W*ours?\b(?!\s*\(\s*[A-Za-z][A-Za-z+]+\s*\)\W*$)",  # "Ours (LaDA)" names one
+    re.I,
+)
 
 
 def score_keys(meta: dict) -> set[str]:
@@ -163,7 +167,7 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             if not name and o["own_method"] and result["paper"] in sole_model:
                 model = sole_model[
                     result["paper"]
-                ]  # a bare "Ours"; "Ours (7B)" may be another size, so it is left alone
+                ]  # a bare "Ours"; "Ours (7B)" may be another size, so it is dropped below
             if o["variant"] or o["deviation"] or not model:
                 stats["skipped (variant, other protocol or unnamed)"] += 1
                 continue
@@ -171,10 +175,10 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             if model not in models and unnamed:
                 stats["skipped (label does not identify a model)"] += 1
                 continue
-            shown = re.sub(r"\(\s*ours?\s*\)", "", o["label"], flags=re.I)
+            shown = re.sub(r"\(\s*ours?\s*\)|^\W*ours?\s*\(\s*([^()]+?)\s*\)", r"\1", o["label"], flags=re.I)
             for i in (0, 1, 3, 4, 7):  # the label without its citation, venue tag or footnote marks
                 shown = re.sub(_DROP[i], "", shown, flags=0 if "A-Z" in _DROP[i] else re.I)
-            shown = re.sub(r"[†‡*∗⋆★§¶]", "", shown)
+            shown = re.sub(r"[†‡*∗⋆★§¶⋄]|\^(?=\W*$)", "", shown)
             labels[model][" ".join(shown.split()) or o["label"]] += 1
             if o["own_method"]:
                 claimed[model].add(result["paper"])
@@ -228,8 +232,9 @@ def _pool_tables(cells: dict, settings: dict, metas: dict) -> None:
 def apply_corrections(results: list[dict], path: Path) -> list[str]:
     """Overlay reviewed judgments on the machine extraction, in place; returns corrections that matched nothing.
 
-    A correction names rows by paper, table and label ("*" for every row of the table) and sets any of
-    `variant`, `deviation`, `label`, `benchmark` or `drop`. It survives re-extraction because it lives apart.
+    A correction names rows by paper, table and label ("*" for every row of the table), optionally narrowed to one
+    `benchmark`, and sets any of `variant`, `deviation`, `label`, `benchmark` or `drop`. It survives re-extraction
+    because it lives apart.
     """
     if not path.exists():
         return []
@@ -240,7 +245,9 @@ def apply_corrections(results: list[dict], path: Path) -> list[str]:
         rows = [
             o
             for o in by_paper.get(fix["paper"], {}).get("observations", [])
-            if o["table"] == fix["table"] and fix["label"] in ("*", o["label"])
+            if o["table"] == fix["table"]
+            and fix["label"] in ("*", o["label"])
+            and fix.get("benchmark", o["benchmark"]) == o["benchmark"]
         ]
         if not rows:
             stale.append(f"{fix['paper']} {fix['table']} {fix['label']!r}")

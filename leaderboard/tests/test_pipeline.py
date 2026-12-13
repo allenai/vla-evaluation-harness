@@ -149,6 +149,7 @@ def test_aggregate_pools_only_identifiable_models():
                 _observation("NewNet (7B)", 3.0, own_method=n == 1, cites=[] if n == 1 else ["bib.bib1"]),
                 _observation("NewNet (ours)", 4.0, own_method=True),
                 _observation("Ours (7B)", 9.0, own_method=True),
+                _observation("Ours (LaDA)", 5.0, own_method=True),
             ],
         }
         for n in (1, 2)
@@ -160,7 +161,8 @@ def test_aggregate_pools_only_identifiable_models():
     assert calvin["newnet7b"]["metrics"]["overall"]["papers"] == 2  # a named variant stays its own model
     assert calvin["newnet7b"]["name"] == "NewNet (7B)"
     assert calvin["a2024newnet"]["metrics"]["overall"]["reports"] == {"2401.00001": 4.0, "2402.00002": 4.0}
-    assert "7b" in calvin  # "Ours (7B)" is not folded into the paper's registered model
+    assert "7b" not in calvin  # "Ours (7B)" names no model: neither folded into NewNet nor a row of its own
+    assert calvin["lada"]["metrics"]["overall"]["papers"] == 2  # "Ours (LaDA)" names one
 
 
 def test_trust_gate():
@@ -178,6 +180,8 @@ def test_corrections_override_the_extraction(tmp_path):
                 _observation("A", 1.0, deviation="Only two suites evaluated."),
                 _observation("B", 2.0),
                 _observation("C", 3.0, table="T2"),
+                _observation("D", 4.0, table="T3"),
+                _observation("D", 4.0, table="T3", benchmark="vlabench"),
             ],
         }
     ]
@@ -185,11 +189,13 @@ def test_corrections_override_the_extraction(tmp_path):
         {"paper": "2401.00001", "table": "T1", "label": "*", "set": {"deviation": ""}, "why": "subset is fine"},
         {"paper": "2401.00001", "table": "T2", "label": "C", "set": {"drop": True}, "why": "real-robot table"},
         {"paper": "2401.00001", "table": "T9", "label": "*", "set": {"variant": True}, "why": "gone"},
+        {"paper": "2401.00001", "table": "T3", "label": "*", "benchmark": "vlabench", "set": {"variant": True}},
     ]
     path = tmp_path / "corrections.jsonl"
     path.write_text("\n".join(map(aggregate.json.dumps, fixes)), encoding="utf-8")
     stale = aggregate.apply_corrections(results, path)
-    assert [(o["label"], o["deviation"]) for o in results[0]["observations"]] == [("A", ""), ("B", "")]
+    assert [(o["label"], o["deviation"]) for o in results[0]["observations"][:2]] == [("A", ""), ("B", "")]
+    assert [o["variant"] for o in results[0]["observations"][2:]] == [False, True]  # only the named benchmark
     assert stale == ["2401.00001 T9 '*'"]
 
 

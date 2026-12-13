@@ -43,6 +43,27 @@ aggregation:
   - permanence
   - reference
   - imitation
+  means:
+    counting:
+    - BinFill
+    - PickXtimes
+    - SwingXtimes
+    - StopCube
+    permanence:
+    - VideoUnmask
+    - VideoUnmaskSwap
+    - ButtonUnmask
+    - ButtonUnmaskSwap
+    reference:
+    - PickHighlight
+    - VideoRepick
+    - VideoPlaceButton
+    - VideoPlaceOrder
+    imitation:
+    - MoveCube
+    - InsertPeg
+    - PatternLock
+    - RouteStick
 ---
 
 **Standard**: RoboMME memory benchmark ([2603.04639](https://arxiv.org/abs/2603.04639)) — 16 manipulation tasks grouped into 4 suites (`counting`, `permanence`, `reference`, `imitation`) on a ManiSkill 7-DOF Franka Panda tabletop. Multi-task single model, 50 episodes per task (800 total), max 1,300 steps per episode, averaged over the last 3 checkpoints × 3 random seeds (9 runs total). `overall_score` = arithmetic mean of the 4 suite scores.
