@@ -210,3 +210,21 @@ def test_build_reads_and_writes_utf8(tmp_path):
     )
     data = json.loads((tmp_path / "data.json").read_text(encoding="utf-8"))
     assert isinstance(data["models"], dict)
+
+
+def test_libero_pro_means_pool_per_suite_tables():
+    suites = ("goal", "spatial", "long", "object")
+    split = [
+        _observation("pi0", None, benchmark="libero_pro", table=f"T{i}", scores={f"{s}_pos": 10.0 * i})
+        for i, s in enumerate(suites, 1)
+    ]
+    printed = {"mean_task": 1.0, "mean_pos": 20.0, "mean_sem": 95.0, "mean_obj": 96.0}
+    results = [
+        {"paper": "2401.00001", "observations": split},  # one suite per table: pooled into mean_pos
+        {"paper": "2402.00002", "observations": [_observation("pi0", None, benchmark="libero_pro", scores=printed)]},
+        {"paper": "2403.00003", "observations": split[:3]},  # three suites: no four-suite mean
+    ]
+    models = {"black2024pi0": {"name": "π₀", "paper": "2410.24164", "names": ["pi0"]}}
+    metrics = aggregate.aggregate(results, {"pi0": "black2024pi0"}, models)[0]["libero_pro"]["black2024pi0"]["metrics"]
+    assert metrics["mean_pos"]["reports"] == {"2401.00001": 25.0, "2402.00002": 20.0}
+    assert metrics["overall"]["reports"] == {"2402.00002": 53.0}  # PEAR's four-type mean

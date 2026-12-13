@@ -11,91 +11,78 @@ metric:
   - 100
   higher_is_better: true
 suites:
-- goal_env
-- goal_lang_aug
-- goal_obj
-- goal_ori
-- goal_original
-- goal_pos
-- goal_position
-- goal_sem
+- mean_task
+- mean_pos
+- mean_sem
+- mean_obj
+- mean_env
+- mean_ori
 - goal_task
-- goal_vision_aug
-- language_perturbation
-- libero_10
-- libero_goal
-- libero_object
-- libero_spatial
-- long_env
-- long_obj
-- long_ori
-- long_pos
-- long_position
-- long_sem
-- long_task
-- object_env
-- object_obj
-- object_ori
-- object_perturbation
-- object_pos
-- object_position
-- object_sem
-- object_task
-- pos_10
-- pos_goal
-- pos_object
-- pos_spatial
-- spatial_env
-- spatial_lang_aug
-- spatial_obj
-- spatial_ori
-- spatial_original
-- spatial_pos
-- spatial_position
-- spatial_sem
 - spatial_task
-- spatial_vision_aug
-- swap_perturbation
-- task_10
-- task_goal
-- task_object
-- task_perturbation
-- task_spatial
-detail_notes: "LIBERO-Pro robustness benchmark (<a href='https://arxiv.org/abs/2510.03827'>2510.03827</a>). Standard protocol: 4 suites (goal, spatial, long, object) × 5 perturbations (original, object_swap, position, semantic, task) = 20 cells. Optional 6th perturbation: environment (object suite only). <code>overall_score</code> = mean of 20 core cells (excl env). Null if &lt;20 cells reported."
+- long_task
+- object_task
+- goal_pos
+- spatial_pos
+- long_pos
+- object_pos
+- goal_sem
+- spatial_sem
+- long_sem
+- object_sem
+- goal_obj
+- spatial_obj
+- long_obj
+- object_obj
+- goal_env
+- spatial_env
+- long_env
+- object_env
+- goal_ori
+- spatial_ori
+- long_ori
+- object_ori
 aggregation:
-  container: suite_scores
   keys:
-  - goal_ori
-  - goal_obj
-  - goal_pos
-  - goal_sem
-  - goal_task
-  - spatial_ori
-  - spatial_obj
-  - spatial_pos
-  - spatial_sem
-  - spatial_task
-  - long_ori
-  - long_obj
-  - long_pos
-  - long_sem
-  - long_task
-  - object_ori
-  - object_obj
-  - object_pos
-  - object_sem
-  - object_task
+  - mean_task
+  - mean_pos
+  - mean_sem
+  - mean_obj
+  means:
+    mean_task:
+    - goal_task
+    - spatial_task
+    - long_task
+    - object_task
+    mean_pos:
+    - goal_pos
+    - spatial_pos
+    - long_pos
+    - object_pos
+    mean_sem:
+    - goal_sem
+    - spatial_sem
+    - long_sem
+    - object_sem
+    mean_obj:
+    - goal_obj
+    - spatial_obj
+    - long_obj
+    - object_obj
+    mean_env:
+    - goal_env
+    - spatial_env
+    - long_env
+    - object_env
+    mean_ori:
+    - goal_ori
+    - spatial_ori
+    - long_ori
+    - object_ori
 ---
 
-**Standard**: LIBERO-Pro robustness benchmark ([2510.03827](https://arxiv.org/abs/2510.03827)) — 4 suites (`goal`, `spatial`, `long`, `object`) × 5 core perturbations (`ori`, `obj`, `pos`, `sem`, `task`) = 20 core cells; `overall_score` = arithmetic mean of the 20 core cells.
+**Standard**: LIBERO-Pro ([2510.03827](https://arxiv.org/abs/2510.03827)) evaluates a policy trained on LIBERO on its four suites (`goal`, `spatial`, `long`, `object`), 10 tasks each, 50 episodes per task, under each perturbation: `task` (a different task in the same scene), `pos` (object positions swapped), `sem` (the instruction reworded), `obj` (objects restyled) and `env` (another scene); `ori` is the unperturbed task. The overall is the mean of `task`, `pos`, `sem` and `obj`, each averaged over the four suites. The number of evaluation episodes or seeds and how the policy was trained (fewer or no demonstrations, other data, zero-shot, scripted primitives) are not deviations. A deviation is tuning, developing or training on the perturbed tasks or their evaluation seeds or scenes, privileged simulator state, edited instructions, or a metric other than the success rate.
 
 ## Scoring
-- `overall_score`: arithmetic mean over the 20 cells (`{suite}_{pert}` for suites in {goal, spatial, long, object} × perturbations in {ori, obj, pos, sem, task}); `null` if any of the 20 cells is missing.
-- `suite_scores`: canonical keys use format `{suite}_{perturbation}` with short names: `goal_ori`, `spatial_obj`, `long_pos`, etc. The optional 6th perturbation `env` (only available for `object` suite) goes in `object_env` and is EXCLUDED from the mean.
-- `task_scores`: not used.
-
-## Checks
-- Are all 20 core cells present ({goal, spatial, long, object} × {ori, obj, pos, sem, task})?
-- Is `object_env` (when reported) kept out of the 20-cell mean?
-- Are non-standard perturbation types (e.g. `lang_aug`, `vision_aug`) excluded from `libero_pro` entirely (they belong in a separate benchmark or must be omitted)?
-- Is the per-task evaluation count (50 episodes per task per standard) recorded when it deviates?
+- `{suite}_{perturbation}`: one suite under one perturbation, as printed.
+- `mean_{perturbation}`: that perturbation averaged over all four suites. The board computes it from the four suite cells when they are reported; a paper's own four-suite average is used otherwise. An average over fewer suites is not a `mean_` key.
+- `overall`: mean of `mean_task`, `mean_pos`, `mean_sem` and `mean_obj`; `ori` and `env` are left out. Most papers report only `pos` and `task`, so compare models on `mean_pos` and `mean_task` when the overall is missing.

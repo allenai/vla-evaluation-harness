@@ -27,7 +27,7 @@ from pathlib import Path
 
 import yaml
 
-from aggregate import score_keys
+from aggregate import derive, score_keys
 from papers import PAPERS, trusted
 from tables import Table, fetch, number, paper_text, parse
 
@@ -43,8 +43,11 @@ HINTS = {
     "calvin": "N_tasks is the success rate of completing N tasks in a row (columns 1..5); "
     "the overall score is 'Avg. Len.' (0-5).",
     "simpler_env": "there is no overall score; never set overall_cell.",
-    "libero_pro": "keys are <suite>_<perturbation>: suite is goal, spatial, long or object; perturbation is "
-    "ori, obj, pos, sem, task or env. 'Position swap on LIBERO-Goal' is goal_pos.",
+    "libero_pro": "keys are <suite>_<perturbation>: suite is goal, spatial, long (LIBERO-10) or object; "
+    "perturbation is ori (unperturbed), obj (object appearance), pos (object positions/layout/swap), "
+    "sem (reworded instruction), task (a different task) or env (environment/scene). 'Position swap on "
+    "LIBERO-Goal' is goal_pos. A column averaged over all four suites for one perturbation is "
+    "mean_<perturbation>; an average over fewer suites gets no key. Never key a suite-level average.",
 }
 
 _CELL = {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}
@@ -211,7 +214,8 @@ def verify(record: dict, table: Table, meta: dict) -> tuple[dict | None, str]:
         return None, "no scores"
     overall = values.pop("overall", None)
     keys = aggregation_keys(meta)
-    mean = sum(values[k] for k in keys) / len(keys) if keys and all(k in values for k in keys) else None
+    parts = derive(values, meta)
+    mean = sum(parts[k] for k in keys) / len(keys) if keys and all(k in parts for k in keys) else None
     if mean is None and overall is not None and keys and len(values) == len(keys):
         if abs(sum(values.values()) / len(values) - overall) <= 0.3:
             return None, f"overall is the mean of {sorted(values)}, which are not the aggregation keys"

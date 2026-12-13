@@ -39,13 +39,13 @@ def trusted(arxiv_id: str, paper: dict, today: datetime.date) -> bool:
     return (paper.get("citations") or 0) / months >= MIN_CITATIONS_PER_MONTH
 
 
-def _get(url: str) -> dict:
-    headers = {"User-Agent": "python-urllib"}
+def _get(url: str, body: bytes | None = None) -> dict:
+    headers = {"User-Agent": "python-urllib", "Content-Type": "application/json"}
     if key := os.environ.get("S2_API_KEY"):
         headers["x-api-key"] = key
     for attempt in range(8):
         try:
-            return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60))
+            return json.load(urllib.request.urlopen(urllib.request.Request(url, body, headers), timeout=60))
         except urllib.error.HTTPError as e:
             if e.code not in (429, 500, 502, 503, 504):
                 raise
@@ -78,8 +78,7 @@ def lookup(arxiv_ids: list[str]) -> dict[str, dict]:
     """Metadata for specific papers (the benchmarks' own papers do not cite themselves)."""
     url = f"https://api.semanticscholar.org/graph/v1/paper/batch?fields={FIELDS}"
     body = json.dumps({"ids": [f"ARXIV:{i}" for i in arxiv_ids]}).encode()
-    request = urllib.request.Request(url, body, {"Content-Type": "application/json", "User-Agent": "python-urllib"})
-    found = json.load(urllib.request.urlopen(request, timeout=60))
+    found = _get(url, body)
     return {
         i: {
             "title": p.get("title"),
