@@ -148,6 +148,7 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
         if p.stem != "_global"
     }
     cells: dict[tuple[str, str, str], dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    settings: dict[tuple[str, str, str, str], dict[str, set[float]]] = defaultdict(lambda: defaultdict(set))
     labels: dict[str, Counter] = defaultdict(Counter)
     claimed: dict[str, set[str]] = defaultdict(set)  # model -> papers presenting it as their own method
     stats: Counter = Counter()
@@ -183,8 +184,9 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
                 metrics["overall"] = score
             for metric, score in metrics.items():
                 cells[model, o["benchmark"], metric][result["paper"]].append(score)
+                settings[model, o["benchmark"], result["paper"], o["label"]][metric].add(score)
             stats["used"] += 1
-    _pool_tables(cells, metas)
+    _pool_tables(cells, settings, metas)
     out: dict = defaultdict(dict)
     for (model, benchmark, metric), by_paper in sorted(cells.items()):
         # the model's own paper is the one models.json names, else the only paper that presents it as its own
@@ -204,25 +206,21 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
     return out, stats
 
 
-def _pool_tables(cells: dict, metas: dict) -> None:
+def _pool_tables(cells: dict, settings: dict, metas: dict) -> None:
     """Means over keys one paper reports for a model in separate tables (one suite per table), in place.
 
-    A part counts only when the paper prints one value for it; a model listed under several settings is
-    left to the row-wise means in `aggregate`.
+    Only rows printed under the same label are pooled, so two settings of one model are never mixed; a part
+    counts only when that label carries one value for it.
     """
-    for model, benchmark, paper in sorted({(m, b, p) for (m, b, _), by_paper in cells.items() for p in by_paper}):
+    for (model, benchmark, paper, _), scores in sorted(settings.items()):
         aggregation = metas[benchmark].get("aggregation")
         if not isinstance(aggregation, dict) or not aggregation.get("means"):
             continue
-
-        def one(metric: str) -> float | None:
-            values = set(cells[model, benchmark, metric].get(paper, [])) if (model, benchmark, metric) in cells else ()
-            return next(iter(values)) if len(values) == 1 else None
-
+        pooled = {metric: next(iter(values)) for metric, values in scores.items() if len(values) == 1}
         for key, parts in [*aggregation["means"].items(), ("overall", aggregation.get("keys") or [])]:
-            values = [value for part in parts if (value := one(part)) is not None]
-            if parts and len(values) == len(parts) and paper not in cells.get((model, benchmark, key), {}):
-                cells[model, benchmark, key][paper].append(sum(values) / len(values))
+            if key not in scores and parts and all(part in pooled for part in parts):
+                pooled[key] = sum(pooled[part] for part in parts) / len(parts)
+                cells[model, benchmark, key][paper].append(pooled[key])
 
 
 def apply_corrections(results: list[dict], path: Path) -> list[str]:
