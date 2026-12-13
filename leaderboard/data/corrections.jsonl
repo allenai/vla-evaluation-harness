@@ -202,3 +202,5 @@
 {"paper": "2611.24938", "table": "S4.T5", "label": "V-JEPA 2.1-L", "benchmark": "libero_plus", "set": {"deviation": ""}, "why": "Only run counts or the printed total's weighting differ; the board recomputes the mean.", "by": "claude-opus-5-5"}
 {"paper": "2611.24938", "table": "S4.T5", "label": "DINOv3", "benchmark": "libero_plus", "set": {"deviation": ""}, "why": "Only run counts or the printed total's weighting differ; the board recomputes the mean.", "by": "claude-opus-5-5"}
 {"paper": "2611.24938", "table": "S4.T5", "label": "Phoenix Encoder", "benchmark": "libero_plus", "set": {"deviation": ""}, "why": "Only run counts or the printed total's weighting differ; the board recomputes the mean.", "by": "claude-opus-5-5"}
+{"paper": "2509.22643", "table": "S4.T1", "label": "GRAPE [ 36 ]", "set": {"label": "GRAPE (DPO)"}, "why": "Same four scores and citation as the GRAPE (DPO) rows elsewhere.", "by": "claude-opus-5-5"}
+{"paper": "2605.06481", "table": "S3.T2", "label": "LingBot-VA", "benchmark": "libero_plus", "set": {"deviation": ""}, "why": "Only the printed total's weighting differs; the board recomputes the mean.", "by": "claude-opus-5-5"}
