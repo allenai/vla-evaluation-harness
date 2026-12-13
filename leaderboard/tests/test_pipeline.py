@@ -242,3 +242,11 @@ def test_libero_pro_never_pools_two_settings():
     results = [{"paper": "2401.00001", "observations": rows}]
     metrics = aggregate.aggregate(results, {"pi0": "black2024pi0"}, models)[0]["libero_pro"]["black2024pi0"]["metrics"]
     assert "mean_pos" not in metrics and "overall" not in metrics
+
+
+def test_libero_pro_means_build_on_earlier_means():
+    meta = extract.benchmarks()["libero_pro"]
+    scores = {
+        f"{suite}_{p}": v for suite in ("goal", "spatial", "long", "object") for p, v in (("pos", 20.0), ("task", 2.0))
+    }
+    assert aggregate.derive(scores, meta)["mean_pos_task"] == 11.0
