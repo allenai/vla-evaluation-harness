@@ -88,7 +88,9 @@ def _fractions(values: list[float]) -> bool:
 _GENERIC = re.compile(r"(baseline|base|vanilla|default|full(model)?|original|none|w/o?.*|[+].*|variant.*|ablation.*)")
 # Labels that describe a setting of some method rather than name one: "DP (w/o act. pretraining)", "N=90".
 _SETTING = re.compile(
-    r"w/o|without|\bonly\b|=|\bno[ -]|ablat|^[^a-z]*$|^.{0,2}$|^\W*(?:ours?|full|base(?:line)?)\b|^\(\w\)$", re.I
+    r"w/o|without|\bonly\b|=|\bno[ -]|ablat|^[^a-z]*$|^.{0,2}$|^\(\w\)$"
+    r"|^\W*(?:full|base(?:line)?)\b|^\W*ours?\b(?!\s*\(\s*[A-Za-z][A-Za-z+]+\s*\)\W*$)",  # "Ours (LaDA)" names one
+    re.I,
 )
 
 
@@ -173,7 +175,7 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             if model not in models and unnamed:
                 stats["skipped (label does not identify a model)"] += 1
                 continue
-            shown = re.sub(r"\(\s*ours?\s*\)", "", o["label"], flags=re.I)
+            shown = re.sub(r"\(\s*ours?\s*\)|^\W*ours?\s*\(\s*([^()]+?)\s*\)", r"\1", o["label"], flags=re.I)
             for i in (0, 1, 3, 4, 7):  # the label without its citation, venue tag or footnote marks
                 shown = re.sub(_DROP[i], "", shown, flags=0 if "A-Z" in _DROP[i] else re.I)
             shown = re.sub(r"[†‡*∗⋆★§¶]", "", shown)
