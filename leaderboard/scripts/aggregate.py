@@ -103,8 +103,8 @@ def derive(scores: dict[str, float], meta: dict) -> dict[str, float]:
     aggregation = meta.get("aggregation")
     out = dict(scores)
     for key, parts in (aggregation.get("means") or {} if isinstance(aggregation, dict) else {}).items():
-        if all(part in scores for part in parts):
-            out[key] = sum(scores[part] for part in parts) / len(parts)
+        if all(part in out for part in parts):  # in order, so a mean may build on earlier ones
+            out[key] = sum(out[part] for part in parts) / len(parts)
     return out
 
 

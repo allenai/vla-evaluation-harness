@@ -228,6 +228,7 @@ def test_libero_pro_means_pool_per_suite_tables():
     metrics = aggregate.aggregate(results, {"pi0": "black2024pi0"}, models)[0]["libero_pro"]["black2024pi0"]["metrics"]
     assert metrics["mean_pos"]["reports"] == {"2401.00001": 25.0, "2402.00002": 20.0}
     assert metrics["overall"]["reports"] == {"2402.00002": 53.0}  # PEAR's four-type mean
+    assert metrics["mean_pos_task"]["reports"] == {"2402.00002": 10.5}
 
 
 def test_libero_pro_never_pools_two_settings():
