@@ -427,11 +427,61 @@
    "pi0+registers"
   ]
  },
+ "dai2026groundsggemini": {
+  "name": "GroundSG (Gemini)",
+  "paper": "2603.04639",
+  "names": [
+   "groundsg+gemini",
+   "groundsggemini"
+  ]
+ },
+ "dai2026groundsgoracle": {
+  "name": "GroundSG (Oracle)",
+  "paper": "2603.04639",
+  "names": [
+   "groundsg+oracle",
+   "groundsgoracle"
+  ]
+ },
+ "dai2026groundsgqwenvl": {
+  "name": "GroundSG (QwenVL)",
+  "paper": "2603.04639",
+  "names": [
+   "groundsg+qwenvl",
+   "groundsgqwenvl",
+   "groundsg+qwen3vl4b"
+  ]
+ },
  "dai2026pi05pastactions": {
   "name": "π₀.₅ w/ past actions",
   "paper": "2603.04639",
   "names": [
    "pi0.5w/pastactions"
+  ]
+ },
+ "dai2026simplesggemini": {
+  "name": "SimpleSG (Gemini)",
+  "paper": "2603.04639",
+  "names": [
+   "simplesg+gemini",
+   "simplesggemini"
+  ]
+ },
+ "dai2026simplesgoracle": {
+  "name": "SimpleSG (Oracle)",
+  "paper": "2603.04639",
+  "names": [
+   "simplesg+oracle",
+   "simplesgoracle"
+  ]
+ },
+ "dai2026simplesgqwenvl": {
+  "name": "SimpleSG (QwenVL)",
+  "paper": "2603.04639",
+  "names": [
+   "simplesg+qwenvl",
+   "simplesgqwenvl",
+   "simplesg+qwen3vl4b"
   ]
  },
  "dai2026skip": {
@@ -661,14 +711,6 @@
   "paper": "2510.13054",
   "names": [
    "vla04b,fromclap"
-  ]
- },
- "groundsg": {
-  "name": "GroundSG",
-  "paper": "2603.04639",
-  "names": [
-   "groundsg",
-   "groundsg+oracle"
   ]
  },
  "guhur2022hiveformer": {
