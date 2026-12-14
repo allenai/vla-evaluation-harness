@@ -15,7 +15,6 @@ judgment: is the row a variant, does it use another protocol, which model is it.
 
 from __future__ import annotations
 
-import json
 import statistics
 from collections import Counter, defaultdict
 from itertools import combinations
@@ -26,7 +25,7 @@ from aggregate import DATA, ROOT, aggregate, load_models, normalize, trusted_res
 def main() -> None:
     results = trusted_results(DATA / "observations.jsonl", DATA / "papers.json")
     names, models = load_models(ROOT / "models.json")
-    distributions, _ = aggregate(json.loads(json.dumps(results)), names, models)
+    distributions, _ = aggregate(results, names, models)
 
     print("## Share of rows left out, per benchmark (a high share usually means the protocol text misleads)")
     kept, total = Counter(), Counter()
