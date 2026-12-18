@@ -149,7 +149,7 @@ limits we get 78.2% (at `c3ddfa8`), and neither horizon matches the paper task b
 |---|---|---|:--:|---|
 | π₀.₅ | [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) | Score **10.79**, SR **6.79%** / [11.41, 6.91%](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo) ¹ | ✅ | [robodojo.md](reproductions/robodojo.md) |
 
-¹ Mean of the 5 dimension means, seed 0 against the paper's 3-seed mean (status on the success rate); all 42 tasks, 2,040 scored episodes of the
+¹ RoboDojo `c3af1ac` (before Verified). Mean of the 5 dimension means, seed 0 against the paper's 3-seed mean (status on the success rate); all 42 tasks, 2,040 scored episodes of the
 protocol's 2,100, and 127 unstable layouts skipped as upstream (`fill_egg_holder` ran out of stable layouts after 7;
 `play_tic_tac_toe` stopped at 36 of 50).
 
