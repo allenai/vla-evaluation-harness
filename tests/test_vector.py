@@ -708,3 +708,32 @@ async def test_vector_abort_propagates_and_leaves_no_scored_episodes(echo_server
             await _run(StubVectorBenchmark, config, eval_id="abort", **shard)
     (exported,) = export_db(tmp_path / "recording-abort.sqlite", tmp_path)
     assert exported["partial"] and exported["num_episodes_total"] == exported["num_errors"] == 0
+
+
+@pytest.mark.anyio
+async def test_robodojo_scene_close_failure_leaves_next_wave_unfinished(echo_server, tmp_path):
+    from vla_eval.benchmarks.base import VectorBenchmarkAbort
+    from vla_eval.benchmarks.robodojo.rounds import close_scene
+    from vla_eval.results.export import export_db
+
+    class BrokenScene(StubVectorBenchmark):
+        def close(self):
+            raise RuntimeError("backend.close failed")
+
+        def reset(self, slots, tasks, recorders):
+            if self.resets:
+                close_scene(self)
+            return super().reset(slots, tasks, recorders)
+
+    config = _config(echo_server, tmp_path, episodes=4, num_envs=2, num_tasks=1)
+    shard = dict(eval_id="close", shard_id=0, num_shards=1)
+    with pytest.raises(VectorBenchmarkAbort, match="backend.close failed"):
+        await _run(BrokenScene, config, **shard)
+    db = tmp_path / "recording-close.sqlite"
+    (partial,) = export_db(db, tmp_path)
+    assert partial["partial"] and partial["num_episodes_total"] == 2 and partial["num_errors"] == 0
+
+    await _run(StubVectorBenchmark, config, **shard)
+    assert len(StubVectorBenchmark.last.resets) == 1
+    (complete,) = export_db(db, tmp_path)
+    assert not complete.get("partial") and complete["num_episodes_total"] == 4

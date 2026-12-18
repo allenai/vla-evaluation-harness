@@ -97,13 +97,15 @@ The adapter follows upstream `src/eval_client/main.py` (see the module docstring
   composition, slot order included, so counted sets match upstream only at equal `num_envs`.
 - Episode counts follow `_task.yml` (`episodes_per_task` may lower them, as upstream's `EVAL_NUM`): 50, or 25
   for the 12 Generalization tasks and their `_random` variants (at most 5 envs). Each task enforces its own
-  `step_lim` (300–1900); the harness cap only backstops it.
+  `step_lim` (200–1900); the harness cap only backstops it.
 - Unsettled layouts and envs flagged unstable mid-episode are skipped. After a PhysX break, replace broken
   layouts in slot order and rerun the round, leaving reset-unstable siblings empty. A task whose queue runs
   dry can count fewer episodes.
 - A batch exception during reset or stepping (e.g. an invalid action) scores every assigned stable layout
-  as a failure with score 0, including slots already finished in that round. Infrastructure and result
-  storage errors abort the run. A dead PhysX context still exits 3 for a fresh process.
+  as a failure with score 0, including slots already finished in that round. Infrastructure, result storage
+  and scene close errors stop the current process. Other shards can continue. A dead PhysX context still
+  exits 3 for a fresh process.
 - A round's episodes end together and are scored then (`score`: 1.0 on success, else process score / 100), so
   an episode's `steps` is its round's; its step rows stop where it ended.
-- A rerun with the same eval id resumes past counted, unstable and abandoned layouts.
+- Shards rerun with the same eval id skip counted, unstable and abandoned layouts recorded in SQLite.
+  A fatal PhysX restart can replay unstable layouts from the interrupted round before they were recorded.

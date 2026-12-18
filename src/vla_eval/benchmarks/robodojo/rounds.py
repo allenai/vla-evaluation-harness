@@ -2,10 +2,21 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from websockets.exceptions import WebSocketException
 
+from vla_eval.benchmarks.base import VectorBenchmarkAbort
 from vla_eval.runners.base import EpisodeSkipped
 from vla_eval.types import EpisodeResult
+
+
+def close_scene(env: Any) -> None:
+    """Upstream closes the previous scene outside the next batch's failure handler."""
+    try:
+        env.close()
+    except Exception as exc:
+        raise VectorBenchmarkAbort(f"RoboDojo failed to close the previous scene: {exc}") from exc
 
 
 def is_infra_error(exc: Exception) -> bool:

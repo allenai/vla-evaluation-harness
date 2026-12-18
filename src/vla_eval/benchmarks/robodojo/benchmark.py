@@ -7,17 +7,16 @@ directly and leaves model communication to vla-eval, following upstream's eval l
 (``src/eval_client/main.py`` at d419d61; line numbers below refer to it):
 
 * A task's layouts ``Assets/Eval_Layout/RoboDojo/<config>/<seed>/<task>_<n>.json`` form a queue in id
-  order. Each round (a wave of ``num_envs`` slots) takes the next ``min(num_envs, episodes still to
-  count)`` ids, pads the rest with ``None``, closes the used scene and resets onto them (main.py:369-378,
-  487-492). The harness hands a wave as many episodes as are still to count, so rounds match.
+  order. Between rounds, close the used scene. Reset onto the next ``min(num_envs, episodes still to
+  count)`` ids, padding the rest with ``None`` (main.py:369-378, 487-492).
 * Skip layouts that do not settle or become unstable (eval_env.py:286-316, 541-551). Refill PhysX-broken
   slots and rerun the round without reset-unstable siblings (main.py:443-478).
 * Other batch exceptions count as zero for each assigned stable layout (eval_env.py:1022-1046).
-  Infrastructure and result-store failures abort the run (main.py:403-441).
+  Infrastructure, result-store and scene close failures stop the current process (main.py:403-441, 472, 492).
 * A round's episodes end together and score like ``run_eval()`` (eval_env.py:908-961): ``score`` is 1.0 on
   success, else the task's process score / 100. The queue running dry ends the remaining episodes uncounted.
-* Every counted or skipped layout is recorded, so a rerun with the same eval id resumes the queue past them
-  (see upstream's resume manifest, eval_env.py:808-840).
+* Sharded runs resume past layout IDs committed to SQLite. A fatal PhysX restart can replay unstable
+  layouts from the interrupted round (unlike the native manifest, eval_env.py:805-840).
 
 A task's episodes stay in one process (``task_exclusive``). Kit holds one EvalEnv, so the next task closes the last
 one first; ``close()`` only works on the thread that built the env, so all Kit calls run on one process-wide thread.
@@ -38,7 +37,7 @@ import numpy as np
 
 from vla_eval import columns
 from vla_eval.benchmarks.base import VectorBenchmarkAbort, VectorStepBenchmark
-from vla_eval.benchmarks.robodojo.rounds import failed_batch, is_infra_error, physx_rerun
+from vla_eval.benchmarks.robodojo.rounds import close_scene, failed_batch, is_infra_error, physx_rerun
 from vla_eval.benchmarks.video import head_wrists_frame
 from vla_eval.recording import EpisodeRecorder
 from vla_eval.runners.base import EnvUnusableError, EpisodeSkipped
@@ -405,7 +404,7 @@ class RoboDojoBenchmark(VectorStepBenchmark):
             return self._env
         if _Kit.env is not None:  # Kit holds one EvalEnv: close the last task's, as upstream closes between rounds
             started = time.monotonic()
-            _Kit.env.close()
+            close_scene(_Kit.env)
             _Kit.env = None
             logger.info(
                 "RoboDojo closed %s's env in %.1fs", self._task_name or "another task", time.monotonic() - started
@@ -424,6 +423,9 @@ class RoboDojoBenchmark(VectorStepBenchmark):
             raise ValueError(f"RoboDojo: {self._task_name} counts {self._eval_num} episodes; lower episodes_per_task")
         self._slots, self._recorders = list(slots), dict(zip(slots, recorders))
         self._skips, self._results, self._obs = {}, {}, {}
+        if self._rerun is None and not self._queue:
+            raise EpisodeSkipped(f"{self._task_name} has no layout left", retry=False)
+        self._fresh_scene(env)
         if self._rerun is not None:
             seeds, self._rerun = self._rerun, None
         else:  # upstream's seed_manager.get_seeds (seed_manager.py:66-81)
@@ -431,15 +433,11 @@ class RoboDojoBenchmark(VectorStepBenchmark):
             seeds = [None] * self.num_envs
             for slot, layout in zip(sorted(slots), taken):
                 seeds[slot] = layout
-        real = [s for s in seeds if s is not None]
-        if not real:
-            raise EpisodeSkipped(f"{self._task_name} has no layout left", retry=False)
         self._seeds = seeds
         started = time.monotonic()
+        if env.physx_monitor_enabled:
+            _Kit.monitor.reset()
         try:
-            self._fresh_scene(env)
-            if env.physx_monitor_enabled:
-                _Kit.monitor.reset()
             env.reset(seed=seeds)
             # As run_eval() (eval_env.py:908-920): rewards, then the process-score checks (registered before
             # stepping, or they score 0), then the support arm's first move, then the policy loop's first check.
@@ -555,7 +553,7 @@ class RoboDojoBenchmark(VectorStepBenchmark):
             self._scene_used = True
             return
         started = time.monotonic()
-        env.close()
+        close_scene(env)
         logger.info("RoboDojo closed the used scene in %.1fs", time.monotonic() - started)
 
     def _unflatten_action(self, values: Any) -> dict[str, np.ndarray]:
