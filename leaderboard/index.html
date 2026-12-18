@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Robot policy benchmark scores, pooled across the papers that report them." />
+    <title>vla-eval leaderboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a href="./" class="brand">vla-eval</a>
+      <a href="https://github.com/allenai/vla-evaluation-harness/tree/main/leaderboard">How this is built ↗</a>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Reported scores per model</h1>
+        <p>
+          A benchmark score reported in a single paper is hard to verify from outside, and papers often report
+          different scores for the same model. This page collects, for each model, the scores reported across
+          papers, so that agreement and disagreement between papers are visible.
+        </p>
+      </div>
+      <section class="method" aria-label="Method">
+        <div>
+          <h2>Which papers</h2>
+          <p>
+            Papers that cite the benchmark and are either published at a peer-reviewed venue or cited at least
+            twice a month since their arXiv posting. Both are proxies for the scrutiny a paper has received;
+            neither guarantees a correct score.
+          </p>
+        </div>
+        <div>
+          <h2>Which scores</h2>
+          <p>
+            Main results under the benchmark's standard protocol. Ablations and rows a paper marks as a different
+            setup are excluded. One value per paper and model, the highest if a paper lists several.
+          </p>
+        </div>
+        <div>
+          <h2>Caveats</h2>
+          <p>
+            Scores are extracted automatically from the papers' tables and may contain errors. Identical values in
+            different papers may be one result cited again rather than separate measurements. Nothing is re-run
+            here.
+          </p>
+        </div>
+      </section>
+      <div class="controls">
+        <label>Benchmark<select id="benchmark"></select></label>
+        <label>Score<select id="metric"></select></label>
+        <label>Reported by<select id="min-papers">
+            <option value="1">1+ papers</option>
+            <option value="2">2+ papers</option>
+            <option value="3">3+ papers</option>
+            <option value="5">5+ papers</option>
+          </select></label>
+        <label>Find a model<input id="search" type="search" placeholder="e.g. OpenVLA" autocomplete="off" /></label>
+      </div>
+      <p id="links" class="summary"></p>
+      <p id="summary" class="summary" role="status"></p>
+      <div class="table-scroll" id="board">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" class="num"><button data-sort="median" title="Median over papers">Median</button></th>
+              <th scope="col" class="num"><button data-sort="papers" title="Number of included papers reporting a score for this model">Papers</button></th>
+              <th scope="col" title="Most frequently reported value and the number of papers reporting it, matched to 0.1 (0.01 on a 0-5 scale)">Most reported</th>
+              <th scope="col" title="Number of papers reporting a different value, and the range of those values">Other values</th>
+              <th scope="col" class="num" title="Value reported in the paper that introduced the model, when identified">Own paper</th>
+              <th scope="col" class="strip-head">Every report</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <footer>
+        <p id="updated"></p>
+      </footer>
+    </main>
+    <dialog id="detail">
+      <div class="dialog-header">
+        <h2 id="detail-title"></h2>
+        <button id="close-detail" aria-label="Close">×</button>
+      </div>
+      <div id="detail-body"></div>
+    </dialog>
+  </body>
+</html>
