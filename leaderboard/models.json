@@ -1986,6 +1986,20 @@
    "dinov2+diffusionpolicy"
   ]
  },
+ "pacegrpo2026cosmospolicy": {
+  "name": "Cosmos Policy + PACE-GRPO",
+  "paper": "2612.17766",
+  "names": [
+   "cosmospolicy+pacegrpo"
+  ]
+ },
+ "pacegrpo2026pi05": {
+  "name": "π₀.₅ + PACE-GRPO",
+  "paper": "2612.17766",
+  "names": [
+   "pi0.5+pacegrpo"
+  ]
+ },
  "pai2025mimicvideo": {
   "name": "mimic-video",
   "paper": "2512.15692",
