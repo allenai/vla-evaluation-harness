@@ -45,7 +45,8 @@ def encode_image(img: np.ndarray, fmt: ImageFormat = "raw") -> dict[str, Any]:
 
     from PIL import Image
 
-    pil_img = Image.fromarray(img)
+    # Pillow rejects (H, W, 1); encode the 2D plane and restore the axis on decode.
+    pil_img = Image.fromarray(img[:, :, 0] if img.ndim == 3 and img.shape[2] == 1 else img)
     buf = io.BytesIO()
 
     if fmt == "jpeg":
@@ -81,6 +82,8 @@ def decode_image(obj: dict[str, Any]) -> np.ndarray:
     buf = io.BytesIO(obj["data"])
     pil_img = Image.open(buf)
     arr = np.array(pil_img)
+    if arr.ndim == 2 and len(obj["shape"]) == 3:
+        arr = arr[:, :, None]
 
     return arr
 
