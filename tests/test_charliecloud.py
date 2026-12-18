@@ -441,7 +441,7 @@ def test_image_format_precedence_and_validation(monkeypatch) -> None:
 
 def test_auto_image_format_prefers_squashfs_and_falls_back(squash_host, monkeypatch, caplog) -> None:
     caplog.set_level("INFO")
-    assert ch.select_image_format("auto", "x:tag", gpu=True) == ("squashfs", ("squashfuse_ll", "fusermount3"))
+    assert ch.select_image_format("auto", "x:tag", gpu=True) == ("squashfs", (ch.SQUASHFUSE_TOOLS, "fusermount3"))
     monkeypatch.setattr(ch.shutil, "which", lambda name: None if name == "mksquashfs" else name)
     assert ch.select_image_format("auto", "x:tag", gpu=False) == ("dir", None)
     assert "mksquashfs is unavailable" in caplog.text
@@ -552,12 +552,31 @@ def test_mount_and_unmount(squash_host, cached_run, monkeypatch, busy: bool) -> 
 
     monkeypatch.setattr(ch.subprocess, "call", fake_call)
     sqfs = ch.image_dir_for("x:tag", image_format="squashfs")
-    with ch.mount_image(sqfs, ("squashfuse_ll", "fusermount3")) as mnt:
+    with ch.mount_image(sqfs, (ch.SQUASHFUSE_TOOLS, "fusermount3")) as mnt:
         assert (mnt / "ch/metadata.json").is_file()
         assert squash_host == [["squashfuse_ll", "-o", f"ro,uid={os.getuid()},gid={os.getgid()}", str(sqfs), str(mnt)]]
     assert squash_host[1] == ["fusermount3", "-u", str(mnt)]
     if busy:
         assert squash_host[2] == ["fusermount3", "-u", "-z", str(mnt)]
+    assert not mnt.exists()
+
+
+def test_mount_falls_back_to_squashfuse(squash_host, cached_run, monkeypatch) -> None:
+    """squashfuse_ll before 0.2.0 rejects the uid/gid options; squashfuse then mounts the same image."""
+    original = ch.subprocess.call
+
+    def fake_call(cmd, *args, **kwargs):
+        if cmd[0] == "squashfuse_ll":
+            squash_host.append(list(cmd))
+            return 1
+        return original(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(ch.subprocess, "call", fake_call)
+    sqfs = ch.image_dir_for("x:tag", image_format="squashfs")
+    with ch.mount_image(sqfs, (ch.SQUASHFUSE_TOOLS, "fusermount3")) as mnt:
+        assert (mnt / "ch/metadata.json").is_file()
+    assert [c[0] for c in squash_host] == ["squashfuse_ll", "squashfuse", "fusermount3"]
+    assert squash_host[0][1:] == squash_host[1][1:]
     assert not mnt.exists()
 
 
@@ -588,7 +607,7 @@ def test_mount_failure_falls_back_only_in_auto_mode(
     runs: list[list[str]] = []
 
     def fail_mount(cmd, *args, **kwargs):
-        assert cmd[0] == "squashfuse_ll"
+        assert cmd[0] in ch.SQUASHFUSE_TOOLS
         squash_host.append(list(cmd))
         return 1
 
@@ -602,7 +621,7 @@ def test_mount_failure_falls_back_only_in_auto_mode(
         with pytest.raises(SystemExit, match="1"):
             ch.run_via_charliecloud(cached_run)
         assert not runs
-    assert len(squash_host) == 1 and not Path(squash_host[0][-1]).exists()
+    assert [c[0] for c in squash_host] == list(ch.SQUASHFUSE_TOOLS) and not Path(squash_host[0][-1]).exists()
 
 
 @pytest.mark.parametrize("reference", ["repo:tag.sqfs", "squashfs"])

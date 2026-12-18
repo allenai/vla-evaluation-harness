@@ -65,13 +65,13 @@ def _fuse_available() -> bool:
 
 def select_image_format(
     requested: str, image: str, *, gpu: bool, rebuild: bool = False
-) -> tuple[str, tuple[str, str] | None]:
+) -> tuple[str, tuple[tuple[str, ...], str] | None]:
     """Choose a format and discover its mount tools once, before preparing an image."""
     if requested == "dir":
         return "dir", None
-    mount = next((p for t in SQUASHFUSE_TOOLS if (p := shutil.which(t))), None)
+    mounts = tuple(p for t in SQUASHFUSE_TOOLS if (p := shutil.which(t)))
     unmount = next((p for t in FUSERMOUNT_TOOLS if (p := shutil.which(t))), None)
-    issues = [f"{name} is unavailable" for name, path in (("squashfuse", mount), ("fusermount", unmount)) if not path]
+    issues = [f"{name} is unavailable" for name, path in (("squashfuse", mounts), ("fusermount", unmount)) if not path]
     if requested == "auto":
         sqfs = image_dir_for(image, driver=host_driver_version() if gpu else None, image_format="squashfs")
         if (rebuild or not sqfs.is_file()) and shutil.which("mksquashfs") is None:
@@ -84,8 +84,8 @@ def select_image_format(
             raise ValueError(f"{reason}; install squashfuse and fuse3, or use image_format dir")
         logger.info("Charliecloud image format auto: using dir (%s)", reason)
         return "dir", None
-    assert mount is not None and unmount is not None
-    return "squashfs", (mount, unmount)
+    assert mounts and unmount is not None
+    return "squashfs", (mounts, unmount)
 
 
 def _remove(path: Path) -> None:
@@ -257,21 +257,22 @@ def reap_stale_mounts(fusermount: str, tmp: Path | None = None, min_age_s: float
 
 
 @contextlib.contextmanager
-def mount_image(img: Path, squashfuse: tuple[str, str] | None) -> Generator[Path]:
+def mount_image(img: Path, squashfuse: tuple[tuple[str, ...], str] | None) -> Generator[Path]:
     """Mount a SquashFS export for this run and release it on every exit path."""
     if img.is_dir():
         yield img
         return
     assert squashfuse is not None
-    mount_tool, fusermount = squashfuse
+    mount_tools, fusermount = squashfuse
     reap_stale_mounts(fusermount)
     mnt = Path(tempfile.mkdtemp(prefix=_MOUNT_PREFIX))
     mounted = False
     try:
         options = f"ro,uid={os.getuid()},gid={os.getgid()}"
-        mounted = subprocess.call([mount_tool, "-o", options, str(img), str(mnt)]) == 0
+        # squashfuse_ll before 0.2.0 (EPEL 8/9, Ubuntu 22.04, Debian 12) rejects uid/gid; squashfuse accepts them.
+        mounted = any(subprocess.call([tool, "-o", options, str(img), str(mnt)]) == 0 for tool in mount_tools)
         if not mounted:
-            raise OSError(f"{mount_tool} could not mount {img}; check /dev/fuse access")
+            raise OSError(f"{' or '.join(mount_tools)} could not mount {img}; check /dev/fuse access")
         if not (mnt / "ch" / "metadata.json").is_file():
             raise ValueError(f"{img} is not a Charliecloud image (no ch/metadata.json)")
         yield mnt

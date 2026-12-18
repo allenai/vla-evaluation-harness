@@ -39,7 +39,9 @@ SquashFS stores each export in `charliecloud/.squashfs/<image>[+nvidia-<driver>]
 metadata traffic on shared filesystems. Preparation still needs a temporary directory for
 `ch-convert` and GPU driver injection before packing with `mksquashfs` (`squashfs-tools`).
 
-Each run mounts its own read-only view using `squashfuse_ll` or `squashfuse`, then unmounts it on exit.
+Each run mounts its own read-only view using `squashfuse_ll`, or `squashfuse` when that fails, then unmounts it
+on exit. `squashfuse_ll` before 0.2.0 (EPEL 8/9, Ubuntu 22.04, Debian 12) rejects the `uid`/`gid` options that map
+file ownership to the caller.
 This works even when `ch-run` lacks built-in SquashFUSE support. Compute nodes need the mount tool,
 `fusermount3` or `fusermount`, and usable `/dev/fuse`. Forced SquashFS reports errors instead of falling back.
 Both formats are cached side by side; `--build` invalidates the image's other cached exports.
