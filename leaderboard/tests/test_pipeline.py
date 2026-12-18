@@ -237,6 +237,25 @@ def test_libero_pro_means_pool_per_suite_tables():
     assert metrics["mean_pos_task"]["reports"] == {"2402.00002": 10.5}
 
 
+def test_libero_pro_replacing_a_printed_mean_keeps_equal_scores_from_other_settings():
+    def row(label, table, scores):
+        return _observation(label, None, benchmark="libero_pro", table=table, scores=scores)
+
+    split = [
+        row("pi0", f"T{i}", {f"{suite}_pos": 10.0 * i})
+        for i, suite in enumerate(("goal", "spatial", "long", "object"), 1)
+    ]
+    split.append(row("pi0", "T5", {"mean_pos": 60.0}))
+    other = row("pi0 (fine-tuned)", "T6", {"mean_pos": 60.0})
+    results = [
+        {"paper": "2401.00001", "observations": split},
+        {"paper": "2402.00002", "observations": [*split, other]},
+    ]
+    models = {"pi0": {"name": "pi0"}}
+    metrics = aggregate.aggregate(results, {"pi0": "pi0"}, models)[0]["libero_pro"]["pi0"]["metrics"]
+    assert metrics["mean_pos"]["reports"] == {"2401.00001": 25.0, "2402.00002": 60.0}
+
+
 def test_libero_pro_never_pools_two_settings():
     suites = ("goal", "spatial", "long", "object")
     rows = [

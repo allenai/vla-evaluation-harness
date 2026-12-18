@@ -187,10 +187,13 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             if (score := overall(o, meta)) is not None:
                 metrics["overall"] = score
             for metric, score in metrics.items():
-                cells[model, o["benchmark"], metric][result["paper"]].append(score)
                 settings[model, o["benchmark"], result["paper"], o["label"]][metric].add(score)
             stats["used"] += 1
-    _pool_tables(cells, settings, metas)
+    # Replace printed means within each setting before combining labels from the same paper.
+    for (model, benchmark, paper, _), scores in settings.items():
+        _pool_tables(scores, metas[benchmark])
+        for metric, values in scores.items():
+            cells[model, benchmark, metric][paper].extend(values)
     out: dict = defaultdict(dict)
     for (model, benchmark, metric), by_paper in sorted(cells.items()):
         # the model's own paper is the one models.json names, else the only paper that presents it as its own
@@ -210,23 +213,16 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
     return out, stats
 
 
-def _pool_tables(cells: dict, settings: dict, metas: dict) -> None:
-    """Means over keys one paper reports for a model in separate tables (one suite per table), in place.
-
-    Only rows printed under the same label are pooled, so two settings of one model are never mixed; a part
-    counts only when that label carries one value for it.
-    """
-    for (model, benchmark, paper, _), scores in sorted(settings.items()):
-        aggregation = metas[benchmark].get("aggregation")
-        if not isinstance(aggregation, dict) or not aggregation.get("means"):
-            continue
-        pooled = {metric: next(iter(values)) for metric, values in scores.items() if len(values) == 1}
-        for key, parts in [*aggregation["means"].items(), ("overall", aggregation.get("keys") or [])]:
-            if parts and all(part in pooled for part in parts):
-                printed = scores.get(key, set())
-                pooled[key] = sum(pooled[part] for part in parts) / len(parts)
-                kept = [value for value in cells[model, benchmark, key][paper] if value not in printed]
-                cells[model, benchmark, key][paper] = [*kept, pooled[key]]  # computed beats printed
+def _pool_tables(scores: dict[str, set[float]], meta: dict) -> None:
+    """Compute means across tables for one paper and label, using only unambiguous parts."""
+    aggregation = meta.get("aggregation")
+    if not isinstance(aggregation, dict) or not aggregation.get("means"):
+        return
+    pooled = {metric: next(iter(values)) for metric, values in scores.items() if len(values) == 1}
+    for key, parts in [*aggregation["means"].items(), ("overall", aggregation.get("keys") or [])]:
+        if parts and all(part in pooled for part in parts):
+            pooled[key] = sum(pooled[part] for part in parts) / len(parts)
+            scores[key] = {pooled[key]}  # computed beats printed
 
 
 def apply_corrections(results: list[dict], path: Path) -> list[str]:
