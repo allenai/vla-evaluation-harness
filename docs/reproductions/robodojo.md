@@ -11,6 +11,9 @@
 **Trained-VLA reproduction:** ✅ π₀.₅ (officially released leaderboard checkpoint, seed 0), all five
 dimensions at RoboDojo `c3af1ac`.
 
+These results predate RoboDojo Verified (`d419d61`). The current recipe changes task rewards, assets
+and batch failure accounting. The scores below have not been reproduced on that revision.
+
 ### Results Summary
 
 Each cell is `score / success-rate`, both ×100 (paper convention). Reproduced column is π₀.₅ seed 0;

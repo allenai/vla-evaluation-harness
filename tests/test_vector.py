@@ -650,3 +650,61 @@ async def test_a_skipped_episode_reruns_before_the_next_task(echo_server, tmp_pa
     await _run(SkipSlotOneOnceStub, config, eval_id="ev-h", **shard)
     names = [tasks for _, tasks in SkipSlotOneOnceStub.last.reset_at]
     assert names == [["task_0", "task_0"], ["task_0"], ["task_1", "task_1"]]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("at_reset", [True, False])
+async def test_terminal_wave_counts_failures_and_retries_only_skips(log_server, tmp_path, at_reset):
+    from vla_eval.results.export import export_db
+
+    class TerminalWave(StubVectorBenchmark):
+        def reset(self, slots, tasks, recorders):
+            obs = super().reset(slots, tasks, recorders)
+            if at_reset and len(self.resets) == 1:
+                return None
+            return obs
+
+        def step(self, slots, actions):
+            if len(self.resets) == 1:
+                return {}, np.ones(len(slots), dtype=bool)
+            return super().step(slots, actions)
+
+        def result(self, slot):
+            if len(self.resets) == 1:
+                if slot == 1:
+                    raise EpisodeSkipped("unstable")
+                return {"success": False, "score": 0.0, "layout_id": 42}
+            return {"success": True, "score": 1.0, "layout_id": 44}
+
+        def get_metric_keys(self):
+            return {"success": "mean", "score": "mean"}
+
+    url, server = log_server
+    config = _config(url, tmp_path, episodes=2, num_envs=2, num_tasks=1)
+    result = await _run(TerminalWave, config, eval_id="wave", shard_id=0, num_shards=1)
+    assert sum(map(len, server.started)) == (1 if at_reset else 3)
+    assert [slots for slots, _ in TerminalWave.last.resets] == [[0, 1], [0]]
+    (exported,) = export_db(tmp_path / "recording-wave.sqlite", tmp_path)
+    assert exported["num_episodes_total"] == 2
+    for summary in (result, exported):
+        assert summary["num_errors"] == 0
+        assert summary["mean_success"] == summary["mean_score"] == 0.5
+        failed, succeeded = sorted((ep for _, ep in _episodes(summary)), key=lambda ep: ep["episode_id"])
+        assert failed["metrics"]["layout_id"] == 42 and failed["steps"] == (0 if at_reset else 1)
+        assert succeeded["metrics"]["layout_id"] == 44
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("method", ["reset", "step", "result"])
+@pytest.mark.parametrize("sharded", [False, True])
+async def test_vector_abort_propagates_and_leaves_no_scored_episodes(echo_server, tmp_path, method, sharded):
+    from vla_eval.benchmarks.base import VectorBenchmarkAbort
+    from vla_eval.results.export import export_db
+
+    config = _config(echo_server, tmp_path, episodes=3, num_envs=2, num_tasks=1)
+    shard = {"shard_id": 0, "num_shards": 1} if sharded else {}
+    with patch.object(StubVectorBenchmark, method, side_effect=VectorBenchmarkAbort("storage unavailable")):
+        with pytest.raises(VectorBenchmarkAbort, match="storage unavailable"):
+            await _run(StubVectorBenchmark, config, eval_id="abort", **shard)
+    (exported,) = export_db(tmp_path / "recording-abort.sqlite", tmp_path)
+    assert exported["partial"] and exported["num_episodes_total"] == exported["num_errors"] == 0

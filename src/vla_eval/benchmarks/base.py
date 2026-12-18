@@ -305,11 +305,16 @@ class StepBenchmark(Benchmark, ABC):
 # ---------------------------------------------------------------------------
 
 
+class VectorBenchmarkAbort(RuntimeError):
+    """A vector benchmark cannot continue. Abort the run without scoring or restarting the shard."""
+
+
 class VectorStepBenchmark(BenchmarkCommon):
     """``num_envs`` environments stepped together (MuJoCo Warp, ManiSkill3, Isaac Lab); sync only.
 
     Contract (slots are env indices; observations and actions are :data:`Batch` columns, row ``i`` for ``slots[i]``):
-        - ``reset(slots, tasks, recorders)`` → first observations; other slots' episodes are unaffected.
+        - ``reset(slots, tasks, recorders)`` → first observations or ``None`` if all new slots ended.
+          Other slots' episodes are unaffected.
         - ``step(slots, actions)`` → ``(observations, done)``; slots not listed stay inert.
         - ``result(slot)`` → the ended episode's EpisodeResult, called before the slot is reset again.
 
@@ -326,8 +331,8 @@ class VectorStepBenchmark(BenchmarkCommon):
         self.num_envs = num_envs
 
     @abstractmethod
-    def reset(self, slots: list[int], tasks: list[Task], recorders: list[EpisodeRecorder]) -> Batch:
-        """Start ``tasks[i]`` in environment ``slots[i]``; return the first observation of each."""
+    def reset(self, slots: list[int], tasks: list[Task], recorders: list[EpisodeRecorder]) -> Batch | None:
+        """Return first observations, or None to collect each new slot's result before starting model sessions."""
 
     @abstractmethod
     def step(self, slots: list[int], actions: Batch) -> tuple[Batch, np.ndarray]:

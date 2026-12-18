@@ -10,7 +10,7 @@ from typing import Any, ClassVar, Literal
 
 import websockets
 
-from vla_eval.benchmarks.base import Benchmark
+from vla_eval.benchmarks.base import Benchmark, VectorBenchmarkAbort
 from vla_eval.connection import ServerEpisodeError
 from vla_eval.recording import EpisodeRecorder, RecordingError
 from vla_eval.types import EpisodeResult, Task
@@ -61,7 +61,14 @@ class ModelActError(EpisodeError):
 def phase(error: type[EpisodeError]) -> Generator[None]:
     try:
         yield
-    except (EpisodeError, ConnectionError, TimeoutError, websockets.exceptions.ConnectionClosed, RecordingError):
+    except (
+        EpisodeError,
+        ConnectionError,
+        TimeoutError,
+        websockets.exceptions.ConnectionClosed,
+        RecordingError,
+        VectorBenchmarkAbort,
+    ):
         raise
     except Exception as exc:
         raise error(f"{type(exc).__name__}: {exc}") from exc

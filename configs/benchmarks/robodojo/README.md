@@ -19,11 +19,12 @@ native scene/reward/reset/observation code through vla-eval's model-server proto
 
 The upstream repo publishes the complete Isaac Sim 5.1 image recipe; vla-eval only adds a
 thin layer. Submodules (IsaacLab, cuRobo, XPolicyLab) are COPY'd into the build context, so
-they must be present in the clone:
+use the submodule revisions recorded by RoboDojo Verified (XPolicyLab `e17e8b0`).
+Rebuild both images when upgrading from `c3af1ac`.
 
 ```bash
 git clone --recurse-submodules https://github.com/RoboDojo-Benchmark/RoboDojo.git
-git -C RoboDojo checkout --recurse-submodules c3af1ac6ad7302c0c09d17f4b050fd3a5c68c921
+git -C RoboDojo checkout --recurse-submodules d419d611ff7c5541be986c43e63420fa70e792c8
 docker build -t robodojo:cuda12.8 RoboDojo
 docker/build.sh robodojo --base-image robodojo:cuda12.8 --accept-license robodojo
 ```
@@ -33,11 +34,13 @@ The image is NO_REDIST (bundles Isaac Sim): build locally, never push to a publi
 ## Download the assets
 
 Upstream's downloader fetches the assets from the Hugging Face dataset
-`RoboDojo-Benchmark/RoboDojo` (sparse git + LFS):
+`RoboDojo-Benchmark/RoboDojo` (sparse git + LFS). Use the [Verified release](https://github.com/RoboDojo-Benchmark/RoboDojo/blob/d419d611ff7c5541be986c43e63420fa70e792c8/README.md#L15-L16)
+assets (`2026.12.01`). The adapter bypasses the upstream launcher's version warning.
+Use `--update` even with an existing managed cache, since the downloader otherwise reuses it.
 
 ```bash
-cd RoboDojo && bash scripts/init_assets.sh
-export ROBODOJO_ASSETS=$(pwd)/Assets
+(cd RoboDojo && HF_REVISION=7289160159f99f9a65d3dc56921b053e14676326 bash scripts/init_assets.sh --update)
+export ROBODOJO_ASSETS="$(pwd)/RoboDojo/Assets"
 ```
 
 Without `ROBODOJO_ASSETS`, configs fall back to
@@ -95,12 +98,12 @@ The adapter follows upstream `src/eval_client/main.py` (see the module docstring
 - Episode counts follow `_task.yml` (`episodes_per_task` may lower them, as upstream's `EVAL_NUM`): 50, or 25
   for the 12 Generalization tasks and their `_random` variants (at most 5 envs). Each task enforces its own
   `step_lim` (300–1900); the harness cap only backstops it.
-- Layouts that do not settle, envs a task flags unstable mid-episode (the Franka competition tasks) and rounds
-  that raise are recorded as `skipped`: not counted, not retried, left out of aggregates. PhysX-broken envs
-  abandon their layout and the round reruns with refills, as upstream's PhysX monitor does for tasks with
-  articulations. A task whose queue runs dry counts fewer episodes, as upstream.
+- Unsettled layouts and envs flagged unstable mid-episode are skipped. After a PhysX break, replace broken
+  layouts in slot order and rerun the round, leaving reset-unstable siblings empty. A task whose queue runs
+  dry can count fewer episodes.
+- A batch exception during reset or stepping (e.g. an invalid action) scores every assigned stable layout
+  as a failure with score 0, including slots already finished in that round. Infrastructure and result
+  storage errors abort the run. A dead PhysX context still exits 3 for a fresh process.
 - A round's episodes end together and are scored then (`score`: 1.0 on success, else process score / 100), so
   an episode's `steps` is its round's; its step rows stop where it ended.
-- Five failing rounds in a row or a dead PhysX context raise `EnvUnusableError`: the shard
-  returns its unfinished items and exits 3. A rerun with the same eval id resumes past every counted and
-  skipped layout (upstream's own resume retries the skipped ones).
+- A rerun with the same eval id resumes past counted, unstable and abandoned layouts.
