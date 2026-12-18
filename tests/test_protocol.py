@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from vla_eval.protocol.messages import Message, MessageType, pack_message, unpack_message
+from vla_eval.protocol import numpy_codec
 from vla_eval.protocol.numpy_codec import decode_ndarray
 
 
@@ -38,3 +39,13 @@ def test_numpy_2d_roundtrip():
     msg = Message(type=MessageType.ACTION, payload={"chunk": arr}, seq=0)
     restored = unpack_message(pack_message(msg))
     np.testing.assert_array_almost_equal(restored.payload["chunk"], arr)
+
+
+def test_single_channel_image_roundtrip(monkeypatch):
+    monkeypatch.setattr(numpy_codec, "_image_format", "png")
+    arr = np.arange(20, dtype=np.uint8).reshape(4, 5, 1)
+    msg = Message(type=MessageType.OBSERVATION, payload={"image": arr}, seq=0)
+
+    restored = unpack_message(pack_message(msg)).payload["image"]
+
+    np.testing.assert_array_equal(restored, arr)
