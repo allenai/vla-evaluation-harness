@@ -3302,6 +3302,13 @@
    "geomola"
   ]
  },
+ "zhang2026groundedactionmodel": {
+  "name": "GAM (Grounded Action Model)",
+  "paper": "2609.23863",
+  "names": [
+   "groundedactionmodel"
+  ]
+ },
  "zhang2026imagewam": {
   "name": "ImageWAM",
   "paper": "2606.19531",
