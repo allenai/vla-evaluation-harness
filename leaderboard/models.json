@@ -1095,6 +1095,20 @@
    "3ddiffusoractor"
   ]
  },
+ "khan2026pacegrpocosmospolicy": {
+  "name": "Cosmos Policy + PACE-GRPO",
+  "paper": "2612.17766",
+  "names": [
+   "cosmospolicy+pacegrpo"
+  ]
+ },
+ "khan2026pacegrpopi05": {
+  "name": "π₀.₅ + PACE-GRPO",
+  "paper": "2612.17766",
+  "names": [
+   "pi0.5+pacegrpo"
+  ]
+ },
  "kim2024openvla": {
   "name": "OpenVLA",
   "paper": "2406.09246",
@@ -1984,20 +1998,6 @@
   "paper": "2304.07193",
   "names": [
    "dinov2+diffusionpolicy"
-  ]
- },
- "pacegrpo2026cosmospolicy": {
-  "name": "Cosmos Policy + PACE-GRPO",
-  "paper": "2612.17766",
-  "names": [
-   "cosmospolicy+pacegrpo"
-  ]
- },
- "pacegrpo2026pi05": {
-  "name": "π₀.₅ + PACE-GRPO",
-  "paper": "2612.17766",
-  "names": [
-   "pi0.5+pacegrpo"
   ]
  },
  "pai2025mimicvideo": {
