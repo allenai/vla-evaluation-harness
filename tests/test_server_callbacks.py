@@ -15,7 +15,7 @@ from vla_eval.model_servers.base import ModelServer, Rows
 from vla_eval.model_servers.predict import PredictModelServer
 from vla_eval.protocol.messages import MessageType
 
-from tests.conftest import LogServer, LoopLogServer, start_server, stop_server
+from tests.conftest import BatchLogServer, LogServer, LoopLogServer, start_server, stop_server
 
 LIVE = {"task": {"name": "t"}, "mode": "live"}
 
@@ -226,6 +226,30 @@ async def test_max_wait_time_counts_from_the_oldest_requests_arrival(free_port):
             await a.recv()
         started = {c.value: c.t for c in server.calls}
         assert started[2.0] - sent < 0.5  # 0.35 s behind A; 0.65 s if the wait started over
+    finally:
+        await stop_server(task)
+
+
+@pytest.mark.anyio
+async def test_a_batch_of_every_running_episode_never_waits_for_more(free_port):
+    """No other request can arrive while every running episode waits for its reply: no max_wait_time stall."""
+    server = BatchLogServer(max_batch_size=8, max_wait_time=5.0)
+    task = await start_server(server, free_port)
+    try:
+        async with Connection(f"ws://127.0.0.1:{free_port}") as a, Connection(f"ws://127.0.0.1:{free_port}") as b:
+            t0 = time.monotonic()
+            await a.start_episode({"task": {"name": "t"}})
+            assert _value(await a.act({"value": 1.0})) == 1.0  # the only episode
+            await b.start_episode({"task": {"name": "t"}})
+            async with anyio.create_task_group() as tg:  # both episodes: one batch, once the second arrived
+                tg.start_soon(a.act, {"value": 2.0})
+                await anyio.sleep(0.2)
+                assert server.batches == [[0]]  # A waits for B, which is running
+                tg.start_soon(b.act, {"value": 3.0})
+            await b.end_episode({})
+            assert _value(await a.act({"value": 4.0})) == 4.0  # alone again
+        assert time.monotonic() - t0 < 4.0  # one stall is max_wait_time, 5 s
+        assert server.batches == [[0], [0, 1], [0]]
     finally:
         await stop_server(task)
 

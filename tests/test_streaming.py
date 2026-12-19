@@ -484,7 +484,7 @@ async def test_a_stopped_dispatcher_fails_the_queued_observation_and_every_later
     queued: list[_Pending] = []
     async with anyio.create_task_group() as outer:
         async with serving(server):
-            (rid,) = await start(server)
+            rid, _ = await start(server, 2)  # the second episode never observes, so the first waits for it
 
             async def first() -> None:
                 queued.append(await observe(server, rid, 1.0))

@@ -14,7 +14,8 @@ class PredictModelServer(ModelServer):
     """Args:
     chunk_size: Actions per inference; the rest of each ``[T, D]`` chunk is served from a per-episode buffer.
     max_batch_size: Most rows per ``predict_batch`` call (``None``: no limit); raise it to batch episodes.
-    max_wait_time: Seconds to wait for other connections' requests before inferring a partial batch.
+    max_wait_time: Seconds to wait for other connections' requests before inferring a partial batch; no wait once
+        every running episode has a request queued.
     max_rows: Most concurrent episodes (``None``: no limit); 1 for a model whose state is not per episode.
 
     The hooks below run on one model thread, in arrival order; ``__init__`` runs on the caller's thread, so

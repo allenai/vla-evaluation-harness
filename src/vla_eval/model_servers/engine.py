@@ -124,6 +124,7 @@ class PredictionEngine:
         finally:
             for rid in rows.ids.tolist():
                 self._buffers.pop(rid, None)
+            self._wake.set()  # the requests waiting for these episodes' wait no longer
 
     # ------------------------------------------------------------------
     # Dispatch: coalesce requests, serve chunk buffers, infer
@@ -144,11 +145,12 @@ class PredictionEngine:
             await self._wake.wait()
             self._wake = anyio.Event()
             while self._queue:
-                # wait for single-episode requests of other connections; a vector step is a whole step already
-                if self.max_wait_time > 0 and not self._full() and all(r.wait for r in self._queue):
+                # wait for single-episode requests of other connections; a vector step is a whole step already,
+                # and so is a batch that holds every running episode's request
+                if self.max_wait_time > 0 and self._may_grow():
                     deadline = self._queue[0].queued_at + self.max_wait_time  # from the oldest request's arrival
                     with anyio.CancelScope(deadline=deadline):
-                        while not self._full() and all(r.wait for r in self._queue):
+                        while self._may_grow():
                             await self._wake.wait()
                             self._wake = anyio.Event()
                 batch = [self._queue.pop(0)]
@@ -161,6 +163,15 @@ class PredictionEngine:
 
     def _full(self) -> bool:
         return self.max_batch_size is not None and sum(len(r.rows) for r in self._queue) >= self.max_batch_size
+
+    def _may_grow(self) -> bool:
+        """Whether waiting can add a row to the batch: it is not full, no vector step is queued, and some running
+        episode has no request queued (a sync episode sends its next observation only after a reply)."""
+        if self._full() or not all(r.wait for r in self._queue):
+            return False
+        ending = self.server._closing
+        queued = {i for r in self._queue for i in r.rows.ids.tolist() if not ending[i]}
+        return len(queued) < self.server._running() - int(np.count_nonzero(ending))
 
     async def _run(self, batch: list[_Request]) -> None:
         if len(batch) > 1:
