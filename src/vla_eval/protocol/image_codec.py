@@ -21,6 +21,10 @@ import numpy as np
 
 _IMAGE_KEY = "__image__"
 
+# zlib level of PNG frames.  Pillow's default (6) takes about twice as long to encode a rendered camera frame
+# for ~5% fewer bytes; any PNG reader decodes either.
+_PNG_COMPRESS_LEVEL = 3
+
 ImageFormat = Literal["raw", "jpeg", "png"]
 
 
@@ -57,7 +61,7 @@ def encode_image(img: np.ndarray, fmt: ImageFormat = "raw") -> dict[str, Any]:
             )
         pil_img.save(buf, format="JPEG", quality=95)
     elif fmt == "png":
-        pil_img.save(buf, format="PNG")
+        pil_img.save(buf, format="PNG", compress_level=_PNG_COMPRESS_LEVEL)
     else:
         raise ValueError(f"Unknown image format: {fmt!r}")
 
