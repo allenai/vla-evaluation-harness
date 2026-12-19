@@ -56,7 +56,8 @@ class ServerConfig:
         url: WebSocket URL of the model server.
         timeout: Seconds to wait for each server response in ``Connection.act()``.
         image_format: ``png`` (lossless, ~10 ms per 224x224 frame), ``raw`` (no encoding; one host or a fast
-            network) or ``jpeg`` (lossy).
+            network) or ``jpeg`` (lossy).  Encodes single ``[H, W, C]`` uint8 images only: a vector benchmark's
+            ``[N, H, W, C]`` array columns travel as raw bytes whatever this is.
     """
 
     url: str = "ws://localhost:8000"
