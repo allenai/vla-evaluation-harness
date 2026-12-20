@@ -148,6 +148,14 @@
    "univlabridge"
   ]
  },
+ "caap": {
+  "name": "CaAP",
+  "paper": "2611.40563",
+  "names": [
+   "caap",
+   "caapfinal"
+  ]
+ },
  "cai2026xiaomirobotics0": {
   "name": "Xiaomi-Robotics-0",
   "paper": "2602.12684",
@@ -406,6 +414,14 @@
    "rt2x"
   ]
  },
+ "continuousreasoning": {
+  "name": "Continuous Reasoning",
+  "paper": "2606.00229",
+  "names": [
+   "continuousreasoning",
+   "cont.reasoning"
+  ]
+ },
  "cui2026atvla": {
   "name": "AtVLA (Full)",
   "paper": "2608.02197",
@@ -427,12 +443,21 @@
    "pi0+registers"
   ]
  },
+ "d&r": {
+  "name": "D&R",
+  "paper": "2610.00982",
+  "names": [
+   "d&r",
+   "d&r64tokens"
+  ]
+ },
  "dai2026groundsggemini": {
   "name": "GroundSG (Gemini)",
   "paper": "2603.04639",
   "names": [
    "groundsg+gemini",
-   "groundsggemini"
+   "groundsggemini",
+   "groundsg+gemini2.5pro"
   ]
  },
  "dai2026groundsgoracle": {
@@ -440,7 +465,8 @@
   "paper": "2603.04639",
   "names": [
    "groundsg+oracle",
-   "groundsgoracle"
+   "groundsgoracle",
+   "groundsg+oracleprivileged"
   ]
  },
  "dai2026groundsgqwenvl": {
@@ -456,7 +482,9 @@
   "name": "π₀.₅ w/ past actions",
   "paper": "2603.04639",
   "names": [
-   "pi0.5w/pastactions"
+   "pi0.5w/pastactions",
+   "pi0.5+pastactions",
+   "pi0.5withpastactions"
   ]
  },
  "dai2026simplesggemini": {
@@ -464,7 +492,8 @@
   "paper": "2603.04639",
   "names": [
    "simplesg+gemini",
-   "simplesggemini"
+   "simplesggemini",
+   "simplesg+gemini2.5pro"
   ]
  },
  "dai2026simplesgoracle": {
@@ -472,7 +501,8 @@
   "paper": "2603.04639",
   "names": [
    "simplesg+oracle",
-   "simplesgoracle"
+   "simplesgoracle",
+   "simplesg+oracleprivileged"
   ]
  },
  "dai2026simplesgqwenvl": {
@@ -554,6 +584,13 @@
    "cfvla"
   ]
  },
+ "dualstreammemory": {
+  "name": "Dual-Stream Memory",
+  "paper": "2610.13262",
+  "names": [
+   "dualstreammemory"
+  ]
+ },
  "dynaharness": {
   "name": "DynaHarness",
   "paper": null,
@@ -620,12 +657,21 @@
    "framsamp"
   ]
  },
+ "framesamp+expert": {
+  "name": "FrameSamp + Expert",
+  "paper": "2603.04639",
+  "names": [
+   "framesamp+expert",
+   "framesampw/expert"
+  ]
+ },
  "framesamp+modul": {
   "name": "FrameSamp + Modul",
   "paper": "2610.04701",
   "names": [
    "framesamp+modul",
-   "framesampw/modul"
+   "framesampw/modul",
+   "framesampmodul"
   ]
  },
  "fu2025mergevlaties": {
@@ -655,6 +701,14 @@
   "paper": "2607.21725",
   "names": [
    "pigey"
+  ]
+ },
+ "gamma": {
+  "name": "Gamma",
+  "paper": "2610.12793",
+  "names": [
+   "gamma",
+   "gammaqwen3.59b"
   ]
  },
  "gani2026robotales": {
@@ -930,6 +984,13 @@
   "names": [
    "nora",
    "norafinetuned"
+  ]
+ },
+ "insync": {
+  "name": "InSync",
+  "paper": "2612.04415",
+  "names": [
+   "insync"
   ]
  },
  "intelligence2025pi05": {
@@ -1697,6 +1758,13 @@
    "tclewmunified40task"
   ]
  },
+ "loopvlaevent": {
+  "name": "LoopVLA (event memory)",
+  "paper": "2606.17463",
+  "names": [
+   "loopvlaqwen3vl4b"
+  ]
+ },
  "lopetegui2026sawam": {
   "name": "SA-WAM",
   "paper": "2609.02531",
@@ -1880,6 +1948,14 @@
    "hulc"
   ]
  },
+ "memer": {
+  "name": "MemER",
+  "paper": "2510.20328",
+  "names": [
+   "memer",
+   "memerqwen3vl4b"
+  ]
+ },
  "nair2022r3m": {
   "name": "R3M",
   "paper": "2203.12601",
@@ -1892,6 +1968,13 @@
   "paper": "2203.12601",
   "names": [
    "r3m+diffusionpolicy"
+  ]
+ },
+ "nativemem": {
+  "name": "NativeMEM",
+  "paper": "2607.06678",
+  "names": [
+   "nativemem"
   ]
  },
  "nguyen2026pi0clp10libero": {
@@ -2000,11 +2083,26 @@
    "dinov2+diffusionpolicy"
   ]
  },
+ "ora": {
+  "name": "ORA",
+  "paper": null,
+  "names": [
+   "ora"
+  ]
+ },
  "pai2025mimicvideo": {
   "name": "mimic-video",
   "paper": "2512.15692",
   "names": [
    "mimicvideo"
+  ]
+ },
+ "pal": {
+  "name": "PAL",
+  "paper": "2610.29329",
+  "names": [
+   "pal",
+   "palqwen3vl4b"
   ]
  },
  "paligemma1": {
@@ -2059,6 +2157,16 @@
   "paper": "2501.09747",
   "names": [
    "pi0fastr"
+  ]
+ },
+ "ponderpounce": {
+  "name": "PonderPounce",
+  "paper": "2608.24115",
+  "names": [
+   "ponderpounce",
+   "ponderpounce9b",
+   "ponderpounceqwen3.59b",
+   "pp9b"
   ]
  },
  "qi2025sofar": {
@@ -2131,6 +2239,13 @@
    "clip+diffusionpolicy"
   ]
  },
+ "rbvla": {
+  "name": "RB-VLA",
+  "paper": "2602.20659",
+  "names": [
+   "rbvla"
+  ]
+ },
  "reuss2024mdt": {
   "name": "MDT",
   "paper": "2305.18254",
@@ -2144,6 +2259,19 @@
   "names": [
    "pirlinf",
    "pirlinfalone"
+  ]
+ },
+ "rmt": {
+  "name": "RMT",
+  "paper": "2603.04639",
+  "names": [
+   "rmt",
+   "rmt+context",
+   "rmt+modul",
+   "rmt+expert",
+   "rmtcontext",
+   "rmtmodul",
+   "rmtexpert"
   ]
  },
  "sam2act+": {
@@ -2208,6 +2336,13 @@
   "paper": "2506.01844",
   "names": [
    "smolvla"
+  ]
+ },
+ "simplememvla": {
+  "name": "SimpleMemVLA",
+  "paper": "2609.05533",
+  "names": [
+   "simplememvla"
   ]
  },
  "song2025hume": {
@@ -2302,6 +2437,13 @@
    "svamfull"
   ]
  },
+ "t2mem": {
+  "name": "T2Mem",
+  "paper": "2609.36720",
+  "names": [
+   "t2mem"
+  ]
+ },
  "tabakov2025cliprt": {
   "name": "CLIP-RT+",
   "paper": "2411.00508",
@@ -2355,12 +2497,34 @@
    "xiaomirobotics1"
   ]
  },
+ "tokendrop+expert": {
+  "name": "TokenDrop + Expert",
+  "paper": "2603.04639",
+  "names": [
+   "tokendrop+expert",
+   "tokendropw/expert"
+  ]
+ },
  "tokendrop+modul": {
   "name": "TokenDrop + Modul",
   "paper": "2610.04701",
   "names": [
    "tokendrop+modul",
-   "tokendropw/modul"
+   "tokendropw/modul",
+   "tokendropmodul"
+  ]
+ },
+ "ttt": {
+  "name": "TTT",
+  "paper": "2603.04639",
+  "names": [
+   "ttt",
+   "ttt+context",
+   "ttt+modul",
+   "ttt+expert",
+   "tttcontext",
+   "tttmodul",
+   "tttexpert"
   ]
  },
  "tur2026rdvla": {
@@ -3412,7 +3576,8 @@
   "name": "RATs",
   "paper": "2606.19419",
   "names": [
-   "rats"
+   "rats",
+   "rats1"
   ]
  },
  "zhang2026sftbelief": {
