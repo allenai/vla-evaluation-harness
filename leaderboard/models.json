@@ -667,7 +667,7 @@
  },
  "framesamp+modul": {
   "name": "FrameSamp + Modul",
-  "paper": "2610.04701",
+  "paper": "2603.04639",
   "names": [
    "framesamp+modul",
    "framesampw/modul",
@@ -765,6 +765,13 @@
   "paper": "2510.13054",
   "names": [
    "vla04b,fromclap"
+  ]
+ },
+ "gpt6astra+vla": {
+  "name": "GPT-6 Astra + VLA",
+  "paper": null,
+  "names": [
+   "gpt6astra+vla"
   ]
  },
  "guhur2022hiveformer": {
@@ -1956,6 +1963,13 @@
    "memerqwen3vl4b"
   ]
  },
+ "molmoact": {
+  "name": "MolmoAct",
+  "paper": "2508.07917",
+  "names": [
+   "molmoact"
+  ]
+ },
  "nair2022r3m": {
   "name": "R3M",
   "paper": "2203.12601",
@@ -2253,6 +2267,13 @@
    "mdt"
   ]
  },
+ "rho": {
+  "name": "RHO",
+  "paper": "2606.16458",
+  "names": [
+   "rho"
+  ]
+ },
  "rlinfpi05": {
   "name": "π_RLinf",
   "paper": null,
@@ -2261,17 +2282,28 @@
    "pirlinfalone"
   ]
  },
- "rmt": {
-  "name": "RMT",
+ "rmt+context": {
+  "name": "RMT + Context",
   "paper": "2603.04639",
   "names": [
-   "rmt",
    "rmt+context",
-   "rmt+modul",
+   "rmtcontext"
+  ]
+ },
+ "rmt+expert": {
+  "name": "RMT + Expert",
+  "paper": "2603.04639",
+  "names": [
    "rmt+expert",
-   "rmtcontext",
-   "rmtmodul",
    "rmtexpert"
+  ]
+ },
+ "rmt+modul": {
+  "name": "RMT + Modul",
+  "paper": "2603.04639",
+  "names": [
+   "rmt+modul",
+   "rmtmodul"
   ]
  },
  "sam2act+": {
@@ -2507,24 +2539,35 @@
  },
  "tokendrop+modul": {
   "name": "TokenDrop + Modul",
-  "paper": "2610.04701",
+  "paper": "2603.04639",
   "names": [
    "tokendrop+modul",
    "tokendropw/modul",
    "tokendropmodul"
   ]
  },
- "ttt": {
-  "name": "TTT",
+ "ttt+context": {
+  "name": "TTT + Context",
   "paper": "2603.04639",
   "names": [
-   "ttt",
    "ttt+context",
-   "ttt+modul",
+   "tttcontext"
+  ]
+ },
+ "ttt+expert": {
+  "name": "TTT + Expert",
+  "paper": "2603.04639",
+  "names": [
    "ttt+expert",
-   "tttcontext",
-   "tttmodul",
    "tttexpert"
+  ]
+ },
+ "ttt+modul": {
+  "name": "TTT + Modul",
+  "paper": "2603.04639",
+  "names": [
+   "ttt+modul",
+   "tttmodul"
   ]
  },
  "tur2026rdvla": {
