@@ -21,15 +21,14 @@ dependencies = [
     "pillow>=9.4.0",        # PIL.Image.ExifTags introduced in 9.4.0
     "pyyaml>=6.0",          # Security fixes (CVE-2020-14343) + Python 3.11
     "rich>=13.0",
-    "tqdm",
     "websockets>=13.0",  # 13.0 adds websockets.asyncio.server, the implementation serve.py imports
 ]
 
 [dependency-groups]
 dev = [
-    "jsonschema>=4.0",
     "pytest>=8.0",
     "ruff>=0.9",
+    "tqdm",  # experiments/bench_demand.py
     "ty>=0.0.95",
 ]
 # leaderboard/scripts runtime deps. Tooling comes from `dev`, so CI can sync

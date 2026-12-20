@@ -10,10 +10,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-import aggregate  # noqa: E402
-import extract  # noqa: E402
-import papers  # noqa: E402
-import tables  # noqa: E402
+import aggregate
+import extract
+import papers
+import tables
 
 HTML = """
 <article>

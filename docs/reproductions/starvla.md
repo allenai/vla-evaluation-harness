@@ -92,7 +92,6 @@ Result: 20.8% vs reported 42.7%. Running the author's evaluation logic directly
 (no framework) in our environment produces the same low result, confirming the
 gap is environmental, not a code bug. The Qwen3-GR00T variant reproduces
 successfully with the same integration code, ruling out framework-level issues.
-See [`data/starvla/reproduction_gap_investigation.md`](data/starvla/reproduction_gap_investigation.md) for details.
 
 ### Reported Scores by Variant
 

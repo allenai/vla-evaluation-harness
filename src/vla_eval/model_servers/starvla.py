@@ -382,7 +382,7 @@ class StarVLAModelServer(PredictModelServer):
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self._model = self._model.to(device).eval()
 
-        # Resolve unnorm_key and cache action stats for unnormalization.
+        # Resolve unnorm_key and its action stats for unnormalization.
         # get_action_stats() is mis-decorated as @classmethod in starVLA,
         # so we access norm_stats on the instance directly.
         norm_stats = self._model.norm_stats
@@ -396,7 +396,6 @@ class StarVLAModelServer(PredictModelServer):
         if unnorm_key not in norm_stats:
             raise ValueError(f"unnorm_key={unnorm_key!r} not found, available: {list(norm_stats.keys())}")
         stats = norm_stats[unnorm_key]["action"]
-        self._action_stats = stats
         # Pre-compute unnormalization arrays (avoid per-step np.array allocation)
         if self.unnorm_type == "q99":
             self._unnorm_low = np.array(stats["q01"])

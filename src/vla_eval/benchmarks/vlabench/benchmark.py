@@ -82,8 +82,8 @@ class VLABenchBenchmark(StepBenchmark):
 
     def _ensure_vlabench(self) -> None:
         """Lazy-import VLABench and register robots/tasks."""
-        import VLABench  # noqa: F401 — triggers VLABENCH_ROOT
-        import VLABench.robots  # noqa: F401 — registers robot classes
+        import VLABench  # triggers VLABENCH_ROOT
+        import VLABench.robots  # registers robot classes
         import VLABench.tasks  # noqa: F401 — registers task classes
 
         # Monkey-patch to skip PCD generator (Open3D segfaults in headless

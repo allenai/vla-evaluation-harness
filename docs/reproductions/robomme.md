@@ -32,7 +32,6 @@ Reported scores are averages over 9 runs (3 checkpoints × 3 seeds, 50 episodes/
 | **Checkpoint** | [`Yinpei/pi05_baseline`](https://huggingface.co/Yinpei/pi05_baseline) |
 | **Server config** | [`configs/model_servers/mme_vla/pi05_baseline.yaml`](../../configs/model_servers/mme_vla/pi05_baseline.yaml) |
 | **Benchmark config** | [`configs/benchmarks/robomme/counting.yaml`](../../configs/benchmarks/robomme/counting.yaml) |
-| **Results** | [`results/robomme-pi05-baseline/`](../../results/robomme-pi05-baseline/) |
 
 Counting suite: 4 tasks × 50 episodes = 200 total. No memory — ignores conditioning video.
 

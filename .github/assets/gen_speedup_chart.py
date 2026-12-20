@@ -7,7 +7,6 @@ Usage:
 
 Output:
     .github/assets/speedup_comparison.png
-    .github/assets/speedup_comparison.svg
 """
 
 import matplotlib
@@ -126,5 +125,4 @@ ax.legend(loc="upper right", fontsize=10, frameon=True, fancybox=False, edgecolo
 
 plt.tight_layout()
 fig.savefig(".github/assets/speedup_comparison.png", dpi=200, bbox_inches="tight", facecolor="white")
-fig.savefig(".github/assets/speedup_comparison.svg", bbox_inches="tight", facecolor="white")
-print("Saved .github/assets/speedup_comparison.{png,svg}")
+print("Saved .github/assets/speedup_comparison.png")

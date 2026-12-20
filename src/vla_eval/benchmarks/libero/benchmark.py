@@ -268,7 +268,7 @@ class LIBEROBenchmark(StepBenchmark):
         return np.ascontiguousarray(frame[::-1, ::-1])
 
     def make_obs(self, raw_obs: Any, task: Task) -> Observation:
-        img = preprocess_libero_image(raw_obs["agentview_image"], LIBERO_ENV_RESOLUTION)
+        img = preprocess_libero_image(raw_obs["agentview_image"])
 
         obs_dict: dict[str, Any] = {
             "images": {"agentview": img},
@@ -276,7 +276,7 @@ class LIBEROBenchmark(StepBenchmark):
         }
 
         if self.send_wrist_image:
-            wrist = preprocess_libero_image(raw_obs["robot0_eye_in_hand_image"], LIBERO_ENV_RESOLUTION)
+            wrist = preprocess_libero_image(raw_obs["robot0_eye_in_hand_image"])
             obs_dict["images"]["wrist"] = wrist
 
         if self.send_state:
