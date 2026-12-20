@@ -7,7 +7,6 @@ Usage:
 
 Output:
     .github/assets/demand_supply.png
-    .github/assets/demand_supply.svg
 """
 
 import matplotlib
@@ -113,5 +112,4 @@ ax.set_axisbelow(True)
 
 plt.tight_layout()
 fig.savefig(".github/assets/demand_supply.png", dpi=200, bbox_inches="tight", facecolor="white")
-fig.savefig(".github/assets/demand_supply.svg", bbox_inches="tight", facecolor="white")
-print("Saved .github/assets/demand_supply.{png,svg}")
+print("Saved .github/assets/demand_supply.png")

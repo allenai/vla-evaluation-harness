@@ -541,8 +541,6 @@ def cmd_test(args: argparse.Namespace) -> None:
                 f.cancel()
             pool.shutdown(wait=False, cancel_futures=True)
             raise
-        else:
-            pool.shutdown(wait=True)
 
     stopped = False
     try:

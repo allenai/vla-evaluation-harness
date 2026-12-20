@@ -288,10 +288,6 @@ class CALVINBenchmark(StepBenchmark):
         tasks_cfg = OmegaConf.load(conf_dir / "callbacks/rollout/tasks/new_playtable_tasks.yaml")
         self._task_oracle = hydra.utils.instantiate(tasks_cfg)
 
-        # Load validation annotations
-        val_ann = OmegaConf.load(conf_dir / "annotations/new_playtable_validation.yaml")
-        self._val_annotations = val_ann
-
         # Build observation_space, proprio_state, transforms manually
         # (hydra.compose would fail on unresolvable interpolations)
         rgb_obs_list = ["rgb_static"]

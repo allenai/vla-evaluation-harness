@@ -63,7 +63,7 @@ _MME_VLA_REV = "main"
 def _ensure_mme_vla_suite() -> None:
     """Make the ``mme_vla_suite`` package importable."""
     try:
-        import mme_vla_suite  # noqa: F401
+        import mme_vla_suite
 
         return
     except ImportError:
@@ -75,7 +75,7 @@ def _ensure_mme_vla_suite() -> None:
     src_dir = str(clone / "src")
     # Append (not insert) so the installed openpi wheel still takes priority
     sys.path.append(src_dir)
-    import mme_vla_suite  # noqa: F401, F811
+    import mme_vla_suite  # noqa: F401
 
     logger.info("mme_vla_suite loaded from %s", src_dir)
 
