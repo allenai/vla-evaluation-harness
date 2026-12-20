@@ -46,8 +46,9 @@ function strip(summary, domain) {
 
 function render() {
   const benchmark = data.benchmarks[$("benchmark").value];
+  const official = typeof benchmark.official === "string" ? { "": benchmark.official } : benchmark.official || {};
   const links = [
-    benchmark.official && ["Official leaderboard", benchmark.official, "Kept by the benchmark's authors"],
+    ...Object.entries(official).map(([name, url]) => [`Official ${name} leaderboard`.replace("  ", " "), url, "Kept by the benchmark's authors"]),
     benchmark.paperswithcode && ["Papers with Code", benchmark.paperswithcode, "Each paper's own reported result, kept by Hugging Face"],
     benchmark.paper && ["Benchmark paper", benchmark.paper, ""],
   ];
