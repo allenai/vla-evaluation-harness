@@ -138,6 +138,20 @@ def test_aggregate_resolves_ours_and_fraction_rates():
     assert metrics["1_task"]["reports"] == {"2401.00001": 0.5}  # "0.5%" stays 0.5
 
 
+def test_aggregate_preserves_fractional_observations_across_calls():
+    rates = {"1_task": 0.005, "2_tasks": 0.004, "3_tasks": 0.003}
+    row = _observation("GR-1", None, own_method=True, scores=rates)
+    results = [{"paper": "2401.00001", "observations": [row]}]
+    names = {"gr1": "wu2023gr1"}
+    models = {"wu2023gr1": {"name": "GR-1", "paper": "2401.00001"}}
+
+    for _ in range(2):
+        distributions, _ = aggregate.aggregate(results, names, models)
+        metrics = distributions["calvin"]["wu2023gr1"]["metrics"]
+        assert metrics["1_task"]["reports"] == {"2401.00001": 0.5}
+    assert row["scores"]["1_task"] == 0.005
+
+
 def test_aggregate_pools_only_identifiable_models():
     results = [
         {

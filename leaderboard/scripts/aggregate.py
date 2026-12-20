@@ -159,8 +159,10 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
     by_paper_model = Counter(paper for paper in own_papers.values() if paper)
     sole_model = {paper: key for key, paper in own_papers.items() if paper and by_paper_model[paper] == 1}
     for result in results:
-        percent_scale(result["observations"], metas)
-        for o in result["observations"]:
+        # Scaling replaces scores and overall. Keep the extracted values for review and repeat builds.
+        observations = [o.copy() for o in result["observations"]]
+        percent_scale(observations, metas)
+        for o in observations:
             stats["observations"] += 1
             name = normalize(o["label"])
             model = names.get(name, name)
