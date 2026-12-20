@@ -9,9 +9,7 @@ Supports three encoding modes:
 Usage with the numpy codec:
     The image codec hooks into ``encode_ndarray`` / ``decode_ndarray`` by
     detecting HWC uint8 arrays (ndim==3, dtype==uint8, channels in {1,3,4}).
-    Non-image arrays pass through unchanged.  That includes a stack of images
-    (ndim==4, e.g. a vector benchmark's ``[N, H, W, C]`` column): it is sent as
-    raw bytes whatever the format.
+    Non-image arrays pass through unchanged.
 """
 
 from __future__ import annotations

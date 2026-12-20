@@ -18,9 +18,7 @@
 # `vla-eval run`, scripts/run_sharded.sh shards whole tasks (see README).
 server:
   url: "ws://localhost:8000"
-  # Three 640x480 cameras per env, num_envs at once. A vector benchmark sends each camera as one
-  # [num_envs, H, W, 3] array column, which always travels as raw bytes (~0.9 MB per camera and env per
-  # step): image_format encodes single [H, W, C] images only, so png/jpeg here would not shrink them.
+  # Vector benchmarks send stacked [num_envs, H, W, C] camera columns, which travel raw whatever image_format is.
   image_format: raw
 
 docker:
