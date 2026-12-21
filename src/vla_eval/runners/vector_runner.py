@@ -170,8 +170,10 @@ class VectorEpisodeRunner:
             self._end_running(exc)
             return []
         if obs is None:  # Terminal at reset. No model sessions to start or end.
-            for slot, episode in new:
-                value = _try(EnvStartError, benchmark.result, slot)
+            # Collect every result before committing any episode. A run-level abort in a later slot
+            # must not leave an earlier slot from the same terminal batch scored.
+            values = [(slot, _try(EnvStartError, benchmark.result, slot)) for slot, _ in new]
+            for (slot, episode), (_, value) in zip(new, values):
                 if isinstance(value, Exception):
                     self._on_end(episode, None, value)
                 else:

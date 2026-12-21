@@ -711,6 +711,28 @@ async def test_vector_abort_propagates_and_leaves_no_scored_episodes(echo_server
 
 
 @pytest.mark.anyio
+async def test_terminal_reset_abort_collects_results_before_committing(echo_server, tmp_path):
+    from vla_eval.benchmarks.base import VectorBenchmarkAbort
+    from vla_eval.results.export import export_db
+
+    class AbortOnSecondResult(StubVectorBenchmark):
+        def reset(self, slots, tasks, recorders):
+            super().reset(slots, tasks, recorders)
+            return None
+
+        def result(self, slot):
+            if slot == 1:
+                raise VectorBenchmarkAbort("storage unavailable")
+            return {"success": False}
+
+    config = _config(echo_server, tmp_path, episodes=2, num_envs=2, num_tasks=1)
+    with pytest.raises(VectorBenchmarkAbort, match="storage unavailable"):
+        await _run(AbortOnSecondResult, config, eval_id="terminal-abort", shard_id=0, num_shards=1)
+    (exported,) = export_db(tmp_path / "recording-terminal-abort.sqlite", tmp_path)
+    assert exported["partial"] and exported["num_episodes_total"] == exported["num_errors"] == 0
+
+
+@pytest.mark.anyio
 async def test_robodojo_scene_close_failure_leaves_next_wave_unfinished(echo_server, tmp_path):
     from vla_eval.benchmarks.base import VectorBenchmarkAbort
     from vla_eval.benchmarks.robodojo.rounds import close_scene

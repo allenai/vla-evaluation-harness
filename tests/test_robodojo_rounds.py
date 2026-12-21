@@ -23,7 +23,7 @@ def test_failed_batch_counts_only_assigned_stable_layouts():
 
 def test_physx_refills_only_broken_slots_and_spends_reset_unstable_siblings():
     queue = [50, 51, 52]
-    rerun, spent = physx_rerun([40, 41, 42, 43], {2, 0}, {41}, queue)
+    rerun, spent = physx_rerun(4, {0: 40, 1: 41, 2: 42, 3: 43}, {2, 0}, {41}, queue)
     assert rerun is not None
     assert rerun == [50, None, 51, 43] and spent == [40, 41, 42] and queue == [52]
     # An exception on the rerun must leave the empty slot's quota available for layout 52.
@@ -32,7 +32,11 @@ def test_physx_refills_only_broken_slots_and_spends_reset_unstable_siblings():
 
 
 def test_physx_advances_when_no_layout_remains():
-    assert physx_rerun([40, 41, None], {0}, {41}, []) == (None, [40, 41])
+    assert physx_rerun(3, {0: 40, 1: 41}, {0}, {41}, []) == (None, [40, 41])
+
+
+def test_physx_rerun_discards_layouts_reset_never_assigned():
+    assert physx_rerun(3, {0: 40}, {0}, set(), [50]) == ([50, None, None], [40])
 
 
 def test_infrastructure_errors_are_distinct_from_policy_failures():

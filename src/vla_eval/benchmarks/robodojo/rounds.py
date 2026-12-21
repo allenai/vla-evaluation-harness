@@ -50,13 +50,16 @@ def failed_batch(
 
 
 def physx_rerun(
-    seeds: list[int | None], broken: set[int], unstable_seeds: set[int], queue: list[int]
+    num_slots: int, assigned: dict[int, int], broken: set[int], unstable_seeds: set[int], queue: list[int]
 ) -> tuple[list[int | None] | None, list[int]]:
-    """Refill broken slots in place. Only reset instability has spent a sibling's seed at this point."""
-    rerun = seeds.copy()
-    spent = []
-    for i, seed in enumerate(seeds):
-        if seed is not None and (i in broken or seed in unstable_seeds):
+    """Rebuild a PhysX retry from the layouts reset actually assigned to slots."""
+    rerun: list[int | None] = [None] * num_slots
+    spent: list[int] = []
+    for slot, seed in sorted(assigned.items()):
+        if slot in broken or seed in unstable_seeds:
             spent.append(seed)
-            rerun[i] = queue.pop(0) if i in broken and queue else None
+            if slot in broken and queue:
+                rerun[slot] = queue.pop(0)
+        else:
+            rerun[slot] = seed
     return (rerun if any(seed is not None for seed in rerun) else None), spent

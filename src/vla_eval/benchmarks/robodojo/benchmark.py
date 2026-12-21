@@ -532,7 +532,7 @@ class RoboDojoBenchmark(VectorStepBenchmark):
         assigned = self._env.current_env_seed_map
         broken = set(broken).intersection(assigned)
         if broken:
-            self._rerun, spent = physx_rerun(self._seeds, broken, self._env.unstable_seeds, self._queue)
+            self._rerun, spent = physx_rerun(self.num_envs, assigned, broken, self._env.unstable_seeds, self._queue)
             raise EpisodeSkipped(
                 f"PhysX broke envs {sorted(broken)}: layouts {spent} spent, rerun {self._rerun}",
                 metrics={"layout_ids": spent},
