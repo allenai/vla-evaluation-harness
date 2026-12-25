@@ -156,18 +156,19 @@ def _build_aggregate(
         context = json.loads(er["context"]) if er["context"] else {}
         metrics = json.loads(er["metrics"]) if er["metrics"] else {}
         episode_row: dict[str, Any] = {
+            **context,
             "sid": er["sid"],
             "eid": er["eid"],
             "episode_id": er["episode_id"],
             "metrics": metrics,
             "steps": er["steps"],
             "elapsed_sec": er["elapsed_sec"],
-            **context,
         }
-        if er["failure_reason"]:
-            episode_row["failure_reason"] = er["failure_reason"]
-        if er["failure_detail"]:
-            episode_row["failure_detail"] = er["failure_detail"]
+        for key in ("failure_reason", "failure_detail"):
+            if er[key]:
+                episode_row[key] = er[key]
+            else:
+                episode_row.pop(key, None)
 
         task_name = str(er["task_name"] or "_unknown")
         tasks_acc.setdefault(task_name, []).append(episode_row)
