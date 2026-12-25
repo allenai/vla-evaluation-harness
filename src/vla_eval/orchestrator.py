@@ -68,6 +68,7 @@ class _Entry:
     rec_cfg: dict[str, Any] | None
     metadata: dict[str, Any]
     max_steps: int
+    error_metrics: dict[str, float]
 
 
 _SAFE_NAME_RE = re.compile(r"[^\w\-.]")
@@ -409,7 +410,7 @@ class Orchestrator:
             "benchmark": name,
             "mode": cfg.mode,
             "config": cfg.to_dict(),
-            "metric_keys": benchmark.get_metric_keys(),
+            "metric_keys": collector.metric_keys,
             "harness_version": __version__,
             "server_info": conn.server_info,
             # applied can differ from requested (e.g. RoboMME's auto lavapipe probe)
@@ -423,7 +424,17 @@ class Orchestrator:
                 self._validate_filename_stem(rec_cfg, first_task, safe_name, task_idx, ep)
 
         entry = _Entry(
-            cfg, name, safe_name, bench_eval_id, work_items, dynamic, collector, rec_cfg, metadata, max_steps
+            cfg=cfg,
+            name=name,
+            safe_name=safe_name,
+            eval_id=bench_eval_id,
+            work_items=work_items,
+            dynamic=dynamic,
+            collector=collector,
+            rec_cfg=rec_cfg,
+            metadata=metadata,
+            max_steps=max_steps,
+            error_metrics=benchmark.get_error_metrics(),
         )
         if isinstance(benchmark, VectorStepBenchmark):
             return await self._run_vector(benchmark, conn, entry)
@@ -456,7 +467,7 @@ class Orchestrator:
             status = "skipped"
         else:
             reason, detail = self._failure(error)
-            ep_dict = {"episode_id": ep, "metrics": {"success": False}}
+            ep_dict = {"episode_id": ep, "metrics": {**e.error_metrics, "success": False}}
             ep_dict.update(failure_reason=reason, failure_detail=detail)
             status = "error"
         if not skipped:

@@ -80,8 +80,10 @@ def _episode_log_dict(bench_name: str, task_name: str, ep_dict: dict[str, Any], 
 
 
 def _scalar_summary(d: dict[str, Any]) -> dict[str, float]:
-    """Top-level aggregate fields: numeric only, drop bools (none expected at this level)."""
-    return {k: v for k, v in d.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    """Report numeric aggregates and a separate scalar for each harness error reason."""
+    summary = {k: v for k, v in d.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    summary.update({f"error_counts/{reason}": count for reason, count in d.get("error_counts", {}).items()})
+    return summary
 
 
 class WandbTracker(Tracker):

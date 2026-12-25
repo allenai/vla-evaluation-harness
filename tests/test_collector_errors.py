@@ -20,8 +20,28 @@ def _collector(*failure_reasons: str | None) -> ResultCollector:
 def test_num_errors_promoted_to_benchmark_level() -> None:
     result = _collector(None, "timeout", None, "exception").get_benchmark_result()
     assert result["num_errors"] == 2
+    assert result["num_episodes_total"] == 4
+    assert result["error_counts"] == {"timeout": 1, "exception": 1}
+    assert result["error_rate"] == 0.5
     assert result.get("mean_success") == 0.5  # errors still count as failures
 
 
 def test_num_errors_present_when_zero() -> None:
-    assert _collector(None, None).get_benchmark_result()["num_errors"] == 0
+    for collector in (_collector(), _collector(None, None)):
+        result = collector.get_benchmark_result()
+        assert result["num_errors"] == result["error_rate"] == 0
+        assert result["error_counts"] == {}
+
+
+def test_unscored_errors_leave_signed_and_task_specific_metrics_alone(capsys):
+    keys = {"success": "mean", "return": "mean", "score": "mean"}
+    c = ResultCollector("B", metric_keys=keys)
+    c.record("task", {"episode_id": 0, "metrics": {"success": False, "return": -10}})
+    c.record("task", {"episode_id": 1, "metrics": {"success": False}, "failure_reason": "timeout"})
+    result = c.get_benchmark_result()
+    assert result.get("mean_return") == -10
+    assert "mean_score" not in result
+    c.print_summary()
+    output = capsys.readouterr().out
+    assert "1/2 episodes (50.0%)" in output and "timeout" in output
+    assert "return, score" in output

@@ -15,7 +15,13 @@ from typing import Any
 
 from vla_eval import __version__
 from vla_eval.recording import db_path_for_eval
-from vla_eval.results.collector import _aggregate_metrics, _build_task_result, _extract_seed, print_task_table
+from vla_eval.results.collector import (
+    _aggregate_metrics,
+    _build_task_result,
+    _error_summary,
+    _extract_seed,
+    print_benchmark_summary,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -136,7 +142,6 @@ def _build_aggregate(
 
     tasks_acc: dict[str, list[dict[str, Any]]] = {}
     all_episodes: list[dict[str, Any]] = []
-    episode_count = 0
 
     # Last committed work item wins, and is dropped when skipped; legacy rows without task indices remain distinct.
     for er in conn.execute(
@@ -173,7 +178,6 @@ def _build_aggregate(
         task_name = str(er["task_name"] or "_unknown")
         tasks_acc.setdefault(task_name, []).append(episode_row)
         all_episodes.append(episode_row)
-        episode_count += 1
 
         if er["jsonl_path"]:
             jsonl_p = Path(er["jsonl_path"])
@@ -219,8 +223,7 @@ def _build_aggregate(
     if metric_keys:
         body["metric_keys"] = metric_keys
         _aggregate_metrics(body, all_episodes, metric_keys)
-    body["num_episodes_total"] = episode_count
-    body["num_errors"] = sum(t.get("num_errors", 0) for t in tasks_out)
+    body.update(_error_summary(all_episodes))
     return body
 
 
@@ -252,14 +255,5 @@ def export_eval(output_dir: Path, eval_id: str) -> list[dict[str, Any]]:
 
 def print_export_summary(aggregates: list[dict[str, Any]]) -> None:
     """Reuse the collector's task table for the final printed summary."""
-    from rich.console import Console
-
-    console = Console(highlight=False)
     for body in aggregates:
-        rate = body.get("mean_success", 0.0)
-        rate_color = "green" if rate >= 0.5 else "red"
-        console.print(f"\n{'=' * 60}")
-        console.print(f"[bold]Benchmark: {body['benchmark']}[/bold] (mode: {body.get('mode')})")
-        console.print(f"{'=' * 60}")
-        print_task_table(console, body["tasks"], rate, rate_color)
-        console.print(f"{'=' * 60}\n")
+        print_benchmark_summary(body)

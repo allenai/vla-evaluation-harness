@@ -460,6 +460,9 @@ class CALVINBenchmark(StepBenchmark):
     def get_metric_keys(self) -> dict[str, str]:
         return {"success": "mean", "completed_subtasks": "mean"}
 
+    def get_error_metrics(self) -> dict[str, float]:
+        return {"completed_subtasks": 0}
+
     def get_tasks(self) -> list[Task]:
         self._init_calvin()
         tasks = []
