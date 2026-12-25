@@ -29,6 +29,13 @@
    "gpt6astralento,low"
   ]
  },
+ "astrapearmax": {
+  "name": "GPT-6 Astra (PEAR protocol, direct EEF, max)",
+  "paper": null,
+  "names": [
+   "gpt6astrapearprotocol,directeef,max"
+  ]
+ },
  "bachmann2022multimae": {
   "name": "MultiMAE",
   "paper": "2204.01678",

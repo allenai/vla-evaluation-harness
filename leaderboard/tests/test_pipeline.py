@@ -344,6 +344,9 @@ def test_reviewed_libero_pro_results():
     entries = papers.manual_entries(aggregate.DATA / "manual.jsonl")
     results = [{"paper": e["paper"], "manual": [e], "observations": []} for e in entries]
     board = aggregate.aggregate(results, *aggregate.load_models(aggregate.ROOT / "models.json"))[0]["libero_pro"]
+    astra = board["astrapearmax"]["metrics"]["overall"]
+    assert astra["reports"]["2612.17172"] == 73.1
+    assert astra["first_party"] is None
     fast = board["spar9bfast"]["metrics"]
     assert fast["overall"]["reports"]["2612.22941"] == 80.25
     assert fast["mean_pos_task"]["reports"]["2612.22941"] == 71.55
