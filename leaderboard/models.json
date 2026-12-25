@@ -163,6 +163,20 @@
    "xiaomirobotics0"
   ]
  },
+ "captain4brl": {
+  "name": "CaPtain-4B (SFT+RL)",
+  "paper": "2610.40799",
+  "names": [
+   "captain4bsft+rl"
+  ]
+ },
+ "captain4bsft": {
+  "name": "CaPtain-4B (SFT)",
+  "paper": "2610.40799",
+  "names": [
+   "captain4bsft"
+  ]
+ },
  "caron2021dinov1dp": {
   "name": "DINOv1 + Diffusion Policy",
   "paper": "2104.14294",
@@ -398,6 +412,13 @@
   "paper": "2511.11478",
   "names": [
    "slotvlah=8"
+  ]
+ },
+ "coda_pi05": {
+  "name": "CoDA (π₀.₅)",
+  "paper": "2610.22362",
+  "names": [
+   "codapi0.5"
   ]
  },
  "collaboration2023rt1x": {
@@ -686,7 +707,8 @@
   "paper": null,
   "names": [
    "capagent0",
-   "capx"
+   "capx",
+   "capxcapagent0"
   ]
  },
  "fu2026capxsam2": {
@@ -700,6 +722,7 @@
   "name": "Pigey",
   "paper": "2607.21725",
   "names": [
+   "pi0.5+pigey",
    "pigey"
   ]
  },
@@ -716,6 +739,14 @@
   "paper": "2607.06018",
   "names": [
    "robotales"
+  ]
+ },
+ "geniemasterharness": {
+  "name": "Genie Master-Harness",
+  "paper": "2612.06958",
+  "names": [
+   "geniemasterharness",
+   "pi0.5+geniemasterharness"
   ]
  },
  "gervet2023act3d": {
@@ -765,6 +796,13 @@
   "paper": "2510.13054",
   "names": [
    "vla04b,fromclap"
+  ]
+ },
+ "gpt6astra": {
+  "name": "GPT-6 Astra",
+  "paper": null,
+  "names": [
+   "gpt6astra"
   ]
  },
  "gpt6astra+vla": {
@@ -1010,6 +1048,7 @@
    "pi0.5base",
    "pi0.5first",
    "pi0.5ki",
+   "pi0.5policybaseline",
    "pi0.5reactivebaseline",
    "pi0.5vanilla",
    "pi{0.5}",
@@ -1346,6 +1385,13 @@
   "paper": "2606.29936",
   "names": [
    "openspm"
+  ]
+ },
+ "lento": {
+  "name": "Lento 1.0",
+  "paper": "2612.18627",
+  "names": [
+   "lento"
   ]
  },
  "li2023chaineddiffuser": {
@@ -1991,6 +2037,13 @@
    "nativemem"
   ]
  },
+ "neovla": {
+  "name": "NEO-VLA",
+  "paper": "2611.06918",
+  "names": [
+   "neovla"
+  ]
+ },
  "nguyen2026pi0clp10libero": {
   "name": "π₀-CLP (10% LIBERO data)",
   "paper": "2606.20246",
@@ -2173,6 +2226,13 @@
    "pi0fastr"
   ]
  },
+ "pi0.5+cag": {
+  "name": "π₀.₅ + CAG",
+  "paper": null,
+  "names": [
+   "pi0.5+cag"
+  ]
+ },
  "ponderpounce": {
   "name": "PonderPounce",
   "paper": "2608.24115",
@@ -2279,7 +2339,8 @@
   "paper": null,
   "names": [
    "pirlinf",
-   "pirlinfalone"
+   "pirlinfalone",
+   "pirlinfpolicybaseline"
   ]
  },
  "rmt+context": {
