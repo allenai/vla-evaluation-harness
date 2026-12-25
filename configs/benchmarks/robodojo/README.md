@@ -102,7 +102,8 @@ The adapter follows upstream `src/eval_client/main.py` (see the module docstring
   layouts in slot order and rerun the round, leaving reset-unstable siblings empty. A task whose queue runs
   dry can count fewer episodes.
 - A batch exception during reset or stepping (e.g. an invalid action) scores every assigned stable layout
-  as a failure with score 0, including slots already finished in that round. Infrastructure, result storage
+  as a failure with score 0, including slots already finished in that round. Each counts once in `num_errors`
+  with `failure_reason` set to `env_start` or `env_step`. Infrastructure, result storage
   and scene close errors stop the current process. Other shards can continue. A dead PhysX context still
   exits 3 for a fresh process.
 - A round's episodes end together and are scored then (`score`: 1.0 on success, else process score / 100), so

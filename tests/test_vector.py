@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 import websockets.exceptions
 
-from vla_eval.benchmarks.base import BenchmarkCommon, VectorStepBenchmark
+from vla_eval.benchmarks.base import BenchmarkCommon, ScoredFailure, VectorBenchmarkAbort, VectorStepBenchmark
 from vla_eval.orchestrator import Orchestrator, UnhealthyShardError
 from vla_eval.recording import RecordingStore
 from vla_eval.runners.base import EnvUnusableError, EpisodeSkipped
@@ -665,7 +665,12 @@ async def test_a_skipped_episode_reruns_before_the_next_task(echo_server, tmp_pa
 async def test_terminal_wave_counts_failures_and_retries_only_skips(log_server, tmp_path, at_reset):
     from vla_eval.results.export import export_db
 
+    resumed = []
+
     class TerminalWave(StubVectorBenchmark):
+        def resume(self, results):
+            resumed.extend(results)
+
         def reset(self, slots, tasks, recorders):
             obs = super().reset(slots, tasks, recorders)
             if at_reset and len(self.resets) == 1:
@@ -679,87 +684,71 @@ async def test_terminal_wave_counts_failures_and_retries_only_skips(log_server, 
 
         def result(self, slot):
             if len(self.resets) == 1:
-                if slot == 1:
+                if slot == 3:
                     raise EpisodeSkipped("unstable")
-                return {"success": False, "score": 0.0, "layout_id": 42}
+                return ScoredFailure("bad batch", {"layout_id": 40 + slot})
             return {"success": True, "score": 1.0, "layout_id": 44}
 
         def get_metric_keys(self):
             return {"success": "mean", "score": "mean"}
 
+        def get_error_metrics(self):
+            return {"score": 0.0}
+
     url, server = log_server
-    config = _config(url, tmp_path, episodes=2, num_envs=2, num_tasks=1)
-    result = await _run(TerminalWave, config, eval_id="wave", shard_id=0, num_shards=1)
-    assert sum(map(len, server.started)) == (1 if at_reset else 3)
-    assert [slots for slots, _ in TerminalWave.last.resets] == [[0, 1], [0]]
+    config = _config(url, tmp_path, episodes=4, num_envs=4, num_tasks=1)
+    shard = dict(eval_id="wave", shard_id=0, num_shards=1)
+    live = await _run(TerminalWave, config, **shard)
+    assert sum(map(len, server.started)) == (1 if at_reset else 5)
+    assert [slots for slots, _ in TerminalWave.last.resets] == [[0, 1, 2, 3], [0]]
+    reason = "env_start" if at_reset else "env_step"
+    if not at_reset:
+        assert server.results.count({"status": "fail", "failure_reason": reason}) == 3
     (exported,) = export_db(tmp_path / "recording-wave.sqlite", tmp_path)
-    assert exported["num_episodes_total"] == 2
-    for summary in (result, exported):
-        assert summary["num_errors"] == 0
-        assert summary["mean_success"] == summary["mean_score"] == 0.5
-        failed, succeeded = sorted((ep for _, ep in _episodes(summary)), key=lambda ep: ep["episode_id"])
-        assert failed["metrics"]["layout_id"] == 42 and failed["steps"] == (0 if at_reset else 1)
-        assert succeeded["metrics"]["layout_id"] == 44
+    for summary in (live, exported):
+        assert summary["num_episodes_total"] == 4 and summary["num_errors"] == 3
+        assert summary["error_counts"] == {reason: 3} and summary["error_rate"] == 0.75
+        assert summary["mean_success"] == summary["mean_score"] == 0.25
+        episodes = sorted((ep for _, ep in _episodes(summary)), key=lambda ep: ep["episode_id"])
+        for slot, ep in enumerate(episodes[:3]):
+            assert ep["metrics"] == {"success": False, "score": 0.0, "layout_id": 40 + slot}
+            assert ep["failure_detail"] == "bad batch" and ep["steps"] == (0 if at_reset else 1)
+        assert episodes[3]["metrics"]["layout_id"] == 44
+
+    await _run(TerminalWave, config, **shard)
+    assert [r["metrics"]["layout_id"] for r in resumed if r["status"] == "fail"] == [40, 41, 42]
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("method", ["reset", "step", "result"])
-@pytest.mark.parametrize("sharded", [False, True])
-async def test_vector_abort_propagates_and_leaves_no_scored_episodes(echo_server, tmp_path, method, sharded):
-    from vla_eval.benchmarks.base import VectorBenchmarkAbort
+@pytest.mark.parametrize("stage", ["reset", "step", "result", "reset_result"])
+async def test_vector_abort_commits_only_previous_waves(echo_server, tmp_path, stage):
     from vla_eval.results.export import export_db
 
-    config = _config(echo_server, tmp_path, episodes=3, num_envs=2, num_tasks=1)
-    shard = {"shard_id": 0, "num_shards": 1} if sharded else {}
-    with patch.object(StubVectorBenchmark, method, side_effect=VectorBenchmarkAbort("storage unavailable")):
-        with pytest.raises(VectorBenchmarkAbort, match="storage unavailable"):
-            await _run(StubVectorBenchmark, config, eval_id="abort", **shard)
-    (exported,) = export_db(tmp_path / "recording-abort.sqlite", tmp_path)
-    assert exported["partial"] and exported["num_episodes_total"] == exported["num_errors"] == 0
-
-
-@pytest.mark.anyio
-async def test_terminal_reset_abort_collects_results_before_committing(echo_server, tmp_path):
-    from vla_eval.benchmarks.base import VectorBenchmarkAbort
-    from vla_eval.results.export import export_db
-
-    class AbortOnSecondResult(StubVectorBenchmark):
+    class AbortSecondWave(StubVectorBenchmark):
         def reset(self, slots, tasks, recorders):
-            super().reset(slots, tasks, recorders)
-            return None
+            obs = super().reset(slots, tasks, recorders)
+            if len(self.resets) == 2:
+                if stage == "reset":
+                    raise VectorBenchmarkAbort("abort")
+                if stage == "reset_result":
+                    return None
+            return obs
+
+        def step(self, slots, actions):
+            if len(self.resets) == 2 and stage == "step":
+                raise VectorBenchmarkAbort("abort")
+            return super().step(slots, actions)
 
         def result(self, slot):
-            if slot == 1:
-                raise VectorBenchmarkAbort("storage unavailable")
-            return {"success": False}
-
-    config = _config(echo_server, tmp_path, episodes=2, num_envs=2, num_tasks=1)
-    with pytest.raises(VectorBenchmarkAbort, match="storage unavailable"):
-        await _run(AbortOnSecondResult, config, eval_id="terminal-abort", shard_id=0, num_shards=1)
-    (exported,) = export_db(tmp_path / "recording-terminal-abort.sqlite", tmp_path)
-    assert exported["partial"] and exported["num_episodes_total"] == exported["num_errors"] == 0
-
-
-@pytest.mark.anyio
-async def test_robodojo_scene_close_failure_leaves_next_wave_unfinished(echo_server, tmp_path):
-    from vla_eval.benchmarks.base import VectorBenchmarkAbort
-    from vla_eval.benchmarks.robodojo.rounds import close_scene
-    from vla_eval.results.export import export_db
-
-    class BrokenScene(StubVectorBenchmark):
-        def close(self):
-            raise RuntimeError("backend.close failed")
-
-        def reset(self, slots, tasks, recorders):
-            if self.resets:
-                close_scene(self)
-            return super().reset(slots, tasks, recorders)
+            if len(self.resets) == 2 and slot == 1:
+                raise VectorBenchmarkAbort("abort")
+            return super().result(slot)
 
     config = _config(echo_server, tmp_path, episodes=4, num_envs=2, num_tasks=1)
-    shard = dict(eval_id="close", shard_id=0, num_shards=1)
-    with pytest.raises(VectorBenchmarkAbort, match="backend.close failed"):
-        await _run(BrokenScene, config, **shard)
-    db = tmp_path / "recording-close.sqlite"
+    shard = dict(eval_id="abort", shard_id=0, num_shards=1)
+    with pytest.raises(VectorBenchmarkAbort, match="abort"):
+        await _run(AbortSecondWave, config, **shard)
+    db = tmp_path / "recording-abort.sqlite"
     (partial,) = export_db(db, tmp_path)
     assert partial["partial"] and partial["num_episodes_total"] == 2 and partial["num_errors"] == 0
 

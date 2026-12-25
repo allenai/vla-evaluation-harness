@@ -34,10 +34,10 @@ from pathlib import Path
 from typing import Any, ClassVar, TypeVar
 
 import numpy as np
+from websockets.exceptions import WebSocketException
 
 from vla_eval import columns
-from vla_eval.benchmarks.base import VectorBenchmarkAbort, VectorStepBenchmark
-from vla_eval.benchmarks.robodojo.rounds import close_scene, failed_batch, is_infra_error, physx_rerun
+from vla_eval.benchmarks.base import ScoredFailure, VectorBenchmarkAbort, VectorStepBenchmark
 from vla_eval.benchmarks.video import head_wrists_frame
 from vla_eval.recording import EpisodeRecorder
 from vla_eval.runners.base import EnvUnusableError, EpisodeSkipped
@@ -65,6 +65,19 @@ RANDOM_TASK_MAX_ENVS = 5
 CUROBO_CONFIG = Path("Assets") / "Robots" / "x5" / "curobo.yml"
 
 _T = TypeVar("_T")
+
+
+def _close_scene(env: Any) -> None:
+    """Upstream closes the previous scene outside the next batch's failure handler."""
+    try:
+        env.close()
+    except Exception as exc:
+        raise VectorBenchmarkAbort(f"RoboDojo failed to close the previous scene: {exc}") from exc
+
+
+def _is_infra_error(exc: Exception) -> bool:
+    # main.py:_is_fatal_infra_error. ConnectionError and TimeoutError are OSError subclasses.
+    return isinstance(exc, (ImportError, OSError, WebSocketException)) or type(exc).__name__ == "ResultStoreError"
 
 
 class _Kit:
@@ -165,7 +178,7 @@ class RoboDojoBenchmark(VectorStepBenchmark):
         self._slots: list[int] = []
         self._recorders: dict[int, EpisodeRecorder] = {}
         self._skips: dict[int, EpisodeSkipped] = {}
-        self._results: dict[int, EpisodeResult] = {}
+        self._results: dict[int, EpisodeResult | ScoredFailure] = {}
         self._obs: dict[int, Any] = {}  # latest raw observation per slot
 
     # -----------------------------------------------------------------
@@ -390,7 +403,7 @@ class RoboDojoBenchmark(VectorStepBenchmark):
     def step(self, slots: list[int], actions: Batch) -> tuple[Batch, np.ndarray]:
         return self._on_env_thread_blocking(self._step, slots, actions)
 
-    def result(self, slot: int) -> EpisodeResult:
+    def result(self, slot: int) -> EpisodeResult | ScoredFailure:
         if slot not in self._skips and slot not in self._results:  # max_steps cut the round: a failure
             self._on_env_thread_blocking(self._end_round, self._env)
         if slot in self._skips:
@@ -404,7 +417,7 @@ class RoboDojoBenchmark(VectorStepBenchmark):
             return self._env
         if _Kit.env is not None:  # Kit holds one EvalEnv: close the last task's, as upstream closes between rounds
             started = time.monotonic()
-            close_scene(_Kit.env)
+            _close_scene(_Kit.env)
             _Kit.env = None
             logger.info(
                 "RoboDojo closed %s's env in %.1fs", self._task_name or "another task", time.monotonic() - started
@@ -532,20 +545,39 @@ class RoboDojoBenchmark(VectorStepBenchmark):
         assigned = self._env.current_env_seed_map
         broken = set(broken).intersection(assigned)
         if broken:
-            self._rerun, spent = physx_rerun(self.num_envs, assigned, broken, self._env.unstable_seeds, self._queue)
+            # Only replay layouts that reset actually assigned. Leave unstable siblings empty.
+            rerun: list[int | None] = [None] * self.num_envs
+            spent = []
+            for slot, seed in sorted(assigned.items()):
+                if slot in broken or seed in self._env.unstable_seeds:
+                    spent.append(seed)
+                    if slot in broken and self._queue:
+                        rerun[slot] = self._queue.pop(0)
+                else:
+                    rerun[slot] = seed
+            self._rerun = rerun if any(seed is not None for seed in rerun) else None
             raise EpisodeSkipped(
                 f"PhysX broke envs {sorted(broken)}: layouts {spent} spent, rerun {self._rerun}",
                 metrics={"layout_ids": spent},
             ) from exc
         if name == "PhysXBrokenError":
             raise EpisodeSkipped("PhysX break outside active slots", metrics={"layout_ids": real}) from exc
-        if is_infra_error(exc):
+        if _is_infra_error(exc):
             raise VectorBenchmarkAbort(str(exc)) from exc
 
         logger.warning("RoboDojo round %s failed for %s", self._seeds, self._task_name, exc_info=exc)
-        self._results, self._skips = failed_batch(
-            self._slots, self._seeds, assigned, self._env.unstable_envs, exc, retry_empty=bool(self._queue)
-        )
+        # record_batch_failure includes stable slots even if they finished before the exception.
+        detail = f"{name}: {exc}"[:500]
+        for slot in self._slots:
+            seed = self._seeds[slot]
+            if seed is None:
+                self._skips[slot] = EpisodeSkipped("no layout assigned", retry=bool(self._queue))
+            elif assigned.get(slot) != seed or slot in self._env.unstable_envs:
+                self._skips[slot] = EpisodeSkipped(
+                    f"layout {seed} unstable or unassigned", metrics={"layout_ids": [seed]}
+                )
+            else:
+                self._results[slot] = ScoredFailure(detail, {"layout_id": seed})
 
     def _fresh_scene(self, env: Any) -> None:
         """Close a used scene so the next ``env.reset()`` relaunches it, as upstream does per round."""
@@ -553,7 +585,7 @@ class RoboDojoBenchmark(VectorStepBenchmark):
             self._scene_used = True
             return
         started = time.monotonic()
-        close_scene(env)
+        _close_scene(env)
         logger.info("RoboDojo closed the used scene in %.1fs", time.monotonic() - started)
 
     def _unflatten_action(self, values: Any) -> dict[str, np.ndarray]:
@@ -649,6 +681,6 @@ class RoboDojoBenchmark(VectorStepBenchmark):
             return _Kit.thread.submit(fn, *args).result()
         except Exception as exc:
             # Construction, task switches and result collection also run on this thread.
-            if is_infra_error(exc):
+            if _is_infra_error(exc):
                 raise VectorBenchmarkAbort(str(exc)) from exc
             raise

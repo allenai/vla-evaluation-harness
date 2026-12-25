@@ -98,7 +98,7 @@ def episode_end_payload(result: Mapping[str, Any] | None = None, error: BaseExce
     if error is not None:
         return {"status": "error", "failure_reason": failure_reason(error)}
     assert result is not None
-    return {**result, "status": episode_status(result), "failure_reason": None}
+    return {"failure_reason": None, **result, "status": episode_status(result)}
 
 
 async def end_failed_episode(conn: Any, error: BaseException) -> None:

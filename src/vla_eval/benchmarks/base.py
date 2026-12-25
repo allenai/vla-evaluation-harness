@@ -317,6 +317,14 @@ class VectorBenchmarkAbort(RuntimeError):
     """A vector benchmark cannot continue. Abort the run without scoring or restarting the shard."""
 
 
+@dataclass
+class ScoredFailure:
+    """A protocol-counted failure with error diagnostics. Its slot is complete for shard resume."""
+
+    detail: str
+    metrics: EpisodeResult
+
+
 class VectorStepBenchmark(BenchmarkCommon):
     """``num_envs`` environments stepped together (MuJoCo Warp, ManiSkill3, Isaac Lab); sync only.
 
@@ -324,7 +332,7 @@ class VectorStepBenchmark(BenchmarkCommon):
         - ``reset(slots, tasks, recorders)`` → first observations or ``None`` if all new slots ended.
           Other slots' episodes are unaffected.
         - ``step(slots, actions)`` → ``(observations, done)``; slots not listed stay inert.
-        - ``result(slot)`` → the ended episode's EpisodeResult, called before the slot is reset again.
+        - ``result(slot)`` → metrics or a ScoredFailure, called before the slot is reset again.
 
     ``partial_reset``: ``reset`` may start slots while others run; else episodes run in waves of ``num_envs``.
     The harness counts steps and ``max_steps``, and calls everything on the orchestrator's thread.
@@ -347,5 +355,5 @@ class VectorStepBenchmark(BenchmarkCommon):
         """Advance every environment one step; return ``slots``' observations and ``done`` flags."""
 
     @abstractmethod
-    def result(self, slot: int) -> EpisodeResult:
+    def result(self, slot: int) -> EpisodeResult | ScoredFailure:
         """The result of the episode that just ended in ``slot``."""

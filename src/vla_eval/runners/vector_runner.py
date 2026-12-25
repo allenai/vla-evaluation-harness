@@ -11,7 +11,7 @@ from typing import Any, Protocol
 import numpy as np
 
 from vla_eval import columns, watchdog
-from vla_eval.benchmarks.base import VectorBenchmarkAbort, VectorStepBenchmark
+from vla_eval.benchmarks.base import ScoredFailure, VectorBenchmarkAbort, VectorStepBenchmark
 from vla_eval.types import Batch, EpisodeResult, Task
 from vla_eval.recording import EpisodeRecorder, RecordingError
 from vla_eval.runners.base import (
@@ -144,6 +144,16 @@ class VectorEpisodeRunner:
         self._running.clear()
         self._slots, self._obs = [], {}
 
+    def _result(self, value: EpisodeResult | ScoredFailure, steps: int, elapsed: float) -> EpisodeResult:
+        result: EpisodeResult = {"steps": steps, "elapsed_sec": round(elapsed, 3)}
+        if isinstance(value, ScoredFailure):
+            result["metrics"] = {**self._benchmark.get_error_metrics(), **value.metrics, "success": False}
+            result["failure_reason"] = EnvStepError.phase if steps else EnvStartError.phase
+            result["failure_detail"] = value.detail
+        else:
+            result["metrics"] = value
+        return result
+
     async def _start(self, new: list[tuple[int, VectorEpisode]]) -> list[list[Any]]:
         """Reset the new slots; return their ``EPISODE_START``s."""
         benchmark = self._benchmark
@@ -170,14 +180,14 @@ class VectorEpisodeRunner:
             self._end_running(exc)
             return []
         if obs is None:  # Terminal at reset. No model sessions to start or end.
-            # Collect every result before committing any episode. A run-level abort in a later slot
-            # must not leave an earlier slot from the same terminal batch scored.
-            values = [(slot, _try(EnvStartError, benchmark.result, slot)) for slot, _ in new]
-            for (slot, episode), (_, value) in zip(new, values):
+            # A later slot may abort the whole batch. Collect all results before committing any.
+            values = [_try(EnvStartError, benchmark.result, slot) for slot in slots]
+            elapsed = time.monotonic() - t0
+            for episode, value in zip(episodes, values):
                 if isinstance(value, Exception):
                     self._on_end(episode, None, value)
                 else:
-                    self._on_end(episode, {"metrics": value, "steps": 0, "elapsed_sec": time.monotonic() - t0}, None)
+                    self._on_end(episode, self._result(value, 0, elapsed), None)
             return []
         self._steps[slots] = 0
         self._slots += slots
@@ -250,11 +260,7 @@ class VectorEpisodeRunner:
                 self._on_end(r.episode, None, value)
                 self._ends.append([slot, episode_end_payload(error=value)])
                 continue
-            result: EpisodeResult = {
-                "metrics": value,
-                "steps": int(self._steps[slot]),
-                "elapsed_sec": round(now - r.t0, 3),
-            }
+            result = self._result(value, int(self._steps[slot]), now - r.t0)
             self._on_end(r.episode, result, None)
             self._ends.append([slot, episode_end_payload(result)])
 
