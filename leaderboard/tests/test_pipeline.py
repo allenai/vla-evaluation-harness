@@ -350,6 +350,22 @@ def test_reviewed_overall_fills_gaps_and_yields_to_extracted_parts(tmp_path, rep
     assert "sources" not in metrics["overall"]
 
 
+def test_reviewed_addition_reuses_a_model_from_another_paper():
+    fix = _review(add={"label": "starvlagr00t", "mean_pos": 0.0})
+    manual = {"paper": fix["paper"], "observations": [], "additions": [fix]}
+    obs = _observation("StarVLA-GR00T", 3.1, own_method=True)
+    extracted = {"paper": "2402.00002", "observations": [obs]}
+    board = aggregate.aggregate([manual, extracted], {}, {})[0]
+    model = board["libero_pro"]["starvlagr00t"]
+    assert model["name"] == "StarVLA-GR00T"
+    assert model["paper"] == extracted["paper"]
+    assert model["metrics"]["mean_pos"]["reports"] == {fix["paper"]: 0.0}
+
+    obs["variant"] = True
+    with pytest.raises(ValueError, match="Unregistered model"):
+        aggregate.aggregate([manual, extracted], {}, {})
+
+
 def test_reviewed_overall_disambiguates_settings_and_follows_reextraction(tmp_path):
     rows = [_observation("Net", 90.0, benchmark="libero_pro", cells={"overall": [row, 1]}) for row in (1, 2)]
     result = {"paper": "2401.00001", "observations": rows}
@@ -397,6 +413,8 @@ def test_reviewed_libero_pro_results():
     astra = board["astrapearmax"]["metrics"]["overall"]
     assert astra["reports"]["2612.17172"] == 73.1
     assert astra["first_party"] is None
+    assert board["starvlafast"]["metrics"]["overall"]["reports"]["2612.22941"] == 44.34
+    assert board["starvlagr00t"]["metrics"]["mean_pos"]["reports"]["2612.22941"] == 0.0
     fast = board["spar9bfast"]["metrics"]
     assert fast["overall"]["reports"]["2612.22941"] == 80.25
     assert fast["mean_pos_task"]["reports"]["2612.22941"] == 71.55

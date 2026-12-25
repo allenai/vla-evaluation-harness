@@ -225,7 +225,7 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
     sources: dict[tuple[str, str, str], dict] = defaultdict(dict)
     for model, scores, fix in reviewed:
         paper, benchmark = fix["paper"], fix["benchmark"]
-        if model not in models:
+        if model not in labels and model not in models:
             raise ValueError(f"Unregistered model: {model}")
         for metric, value in reviewed_scores(scores, metas[benchmark]).items():
             key = model, benchmark, metric

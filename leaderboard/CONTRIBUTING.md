@@ -26,7 +26,8 @@ Use one line per model in `data/corrections.jsonl` with `paper`, `benchmark`, `s
   `"set": {"use_reported_overall": true}`. When labels repeat, include the zero-based
   `overall_cell` from the extraction, e.g. `[18, 9]`. The score follows the selected cell on re-extraction.
 - For a missing observation, use `"add": {"label": "...", "overall": ...}` or supply named
-  sub-scores in board units alongside `label`. Use a label registered in `models.json`.
+  sub-scores in board units alongside `label`. Reuse a model identified by an eligible extracted
+  row on any benchmark. Register the model in `models.json` if it appears only in manual additions.
 
 Both operations fill gaps per paper, model and metric after aggregation. Computed means take precedence.
 Use a reported overall only when it follows the benchmark's scoring rules. If the weighting differs,
