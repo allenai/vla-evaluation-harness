@@ -105,6 +105,12 @@ class NeverDoneStub(StubVectorBenchmark):
 
 
 class BrokenResetStub(StubVectorBenchmark):
+    def get_metric_keys(self):
+        return {"success": "mean", "score": "mean", "return": "mean"}
+
+    def get_error_metrics(self):
+        return {"score": 0.0}
+
     def reset(self, slots, tasks, recorders):
         raise RuntimeError("Failed to find a supported physical device")
 
@@ -251,6 +257,8 @@ async def test_a_reset_error_fails_the_episodes_it_started(echo_server, tmp_path
     result = await _run(BrokenResetStub, _config(echo_server, tmp_path), no_save=True)
     episodes = _episodes(result)
     assert len(episodes) == 8 and {ep["failure_reason"] for _, ep in episodes} == {"env_start"}
+    assert result["error_counts"] == {"env_start": 8} and result["error_rate"] == 1.0
+    assert result["mean_score"] == 0.0 and "mean_return" not in result
     assert "partial" not in result
 
 

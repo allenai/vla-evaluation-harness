@@ -69,6 +69,9 @@ class LadderBenchmark(VectorStepBenchmark):
     def get_metric_keys(self) -> dict[str, str]:
         return {"success": "mean", "subgoal_progress": "mean", "num_subgoals_complete": "mean"}
 
+    def get_error_metrics(self) -> dict[str, float]:
+        return {"subgoal_progress": 0.0, "num_subgoals_complete": 0}
+
     def get_metadata(self) -> dict[str, Any]:
         return {"suite": self.SUITE_NAME, "max_steps": self.MAX_STEPS, "num_envs": self.num_envs}
 

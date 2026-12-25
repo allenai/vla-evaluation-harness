@@ -227,6 +227,17 @@ docker/build.sh behavior1k --accept-license behavior1k    # build a gated image
 
 Two systems capture eval data. Both key on `eval_id` so recordings and tracker runs stay linked.
 
+### Interpreting runs with errors
+
+Check `num_errors`, `error_rate` (a fraction of `num_episodes_total`) and `error_counts` by reason before comparing scores.
+The console lists errors and flags metrics missing from errored episodes. W&B and Trackio report each reason as
+`error_counts/<reason>`. Inspect the episode's `failure_reason` and `failure_detail` in the aggregate JSON to diagnose it.
+
+Harness errors count as failed episodes. CALVIN, DuoBench, BEHAVIOR-1K, RoboDojo and LADDER also give zero
+credit for their completion, progress or score metrics on errors. Other metrics use only recorded values.
+For example, an OCBench timeout supplies no environment failure flag, return or bowling score.
+Skipped episodes stay outside the aggregates. Re-exporting older recordings preserves the scores recorded at run time.
+
 ### Recording
 
 Benchmark entries persist episode results and step rows by default, with videos off. Add a top-level `recording:` key only when you want to override that policy; use `--record-video` or set `record_video: true` when you want per-episode mp4s.
