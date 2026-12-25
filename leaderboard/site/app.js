@@ -106,7 +106,9 @@ function detail(key) {
     const paper = data.papers[id] || {};
     const venue = paper.venue && !/arxiv/i.test(paper.venue) ? `<span class="tag">${esc(paper.venue)}</span>` : "";
     const cited = paper.citations != null ? `<span class="tag">${paper.citations} citations</span>` : "";
-    const tags = (id === model.paper ? `<span class="tag">own paper</span>` : "") + venue + cited;
+    const source = summary.sources?.[id];
+    const evidence = source ? `<br><a href="${esc(source.url)}" target="_blank" rel="noopener">Reviewed source ↗</a> · ${esc(source.note)}` : "";
+    const tags = (id === model.paper ? `<span class="tag">own paper</span>` : "") + venue + cited + evidence;
     const cls = summary.same.includes(id) ? "same" : "other";
     return `<tr><td class="num ${cls}">${fmt(value)}</td><td><a href="https://arxiv.org/abs/${esc(id)}" target="_blank" rel="noopener">${esc(paper.title || id)}</a>${tags}</td><td>${esc((paper.date || "").slice(0, 7))}</td></tr>`;
   }).join("");

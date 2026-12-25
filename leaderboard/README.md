@@ -6,8 +6,8 @@ Papers often report different scores for the same model on the same benchmark. F
 benchmark, this board collects the scores reported across papers and shows the median, the most frequently
 reported value, the number of papers reporting a different one, and the value in the model's own paper.
 
-Scores are extracted automatically from the papers' tables and may contain errors. vla-eval did not re-run
-them; its own runs are in [docs/benchmarks.md](../docs/benchmarks.md).
+Most scores come from automatic table extraction. Reviewed additions link to their sources in the row
+details. Both can contain errors. The harness's own runs are in [docs/benchmarks.md](../docs/benchmarks.md).
 
 ## Pipeline
 
@@ -19,11 +19,11 @@ them; its own runs are in [docs/benchmarks.md](../docs/benchmarks.md).
 | Which cells hold which method's scores | `scripts/extract.py` → `data/observations.jsonl` | **one call per paper** |
 | Read the numbers from those cells and check them | `extract.verify` | no |
 | Same model across papers; median, most reported value, other values | `scripts/aggregate.py`, `models.json` | no |
-| Reviewed judgments laid over the extraction | `data/corrections.jsonl` | by a stronger model or a person |
+| Reviewed row edits and sourced additions | `data/corrections.jsonl` | by a stronger model or a person |
 | What to review next, largest effect first | `scripts/review.py` | no |
 | Static site | `scripts/build.py`, `site/` | no |
 
-The model only points at `[row, column]` cells and the code reads the numbers from them, so every
+During automatic extraction the model only points at `[row, column]` cells and the code reads the numbers from them, so every
 sub-score is a value printed in the paper's table (it can still be the wrong cell). Where a benchmark
 defines its overall or another score as the mean of sub-scores, the board computes that mean instead of using the
 paper's, also when the paper prints the sub-scores in separate tables.

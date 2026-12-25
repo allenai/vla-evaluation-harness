@@ -6,6 +6,13 @@
    "go1"
   ]
  },
+ "apt": {
+  "name": "APT",
+  "paper": "2606.12366",
+  "names": [
+   "apt"
+  ]
+ },
  "arps": {
   "name": "ARPS",
   "paper": null,
@@ -13,6 +20,20 @@
    "arps",
    "defaultarps",
    "defaultarpsvjepa2"
+  ]
+ },
+ "astralento": {
+  "name": "GPT-6 Astra (Lento, low)",
+  "paper": null,
+  "names": [
+   "gpt6astralento,low"
+  ]
+ },
+ "astrapearmax": {
+  "name": "GPT-6 Astra (PEAR protocol, direct EEF, max)",
+  "paper": null,
+  "names": [
+   "gpt6astrapearprotocol,directeef,max"
   ]
  },
  "bachmann2022multimae": {
@@ -161,6 +182,20 @@
   "paper": "2602.12684",
   "names": [
    "xiaomirobotics0"
+  ]
+ },
+ "captain4brl": {
+  "name": "CaPtain-4B (SFT+RL)",
+  "paper": "2610.40799",
+  "names": [
+   "captain4bsft+rl"
+  ]
+ },
+ "captain4bsft": {
+  "name": "CaPtain-4B (SFT)",
+  "paper": "2610.40799",
+  "names": [
+   "captain4bsft"
   ]
  },
  "caron2021dinov1dp": {
@@ -398,6 +433,13 @@
   "paper": "2511.11478",
   "names": [
    "slotvlah=8"
+  ]
+ },
+ "coda_pi05": {
+  "name": "CoDA (π₀.₅)",
+  "paper": "2610.22362",
+  "names": [
+   "codapi0.5"
   ]
  },
  "collaboration2023rt1x": {
@@ -686,7 +728,8 @@
   "paper": null,
   "names": [
    "capagent0",
-   "capx"
+   "capx",
+   "capxcapagent0"
   ]
  },
  "fu2026capxsam2": {
@@ -700,6 +743,7 @@
   "name": "Pigey",
   "paper": "2607.21725",
   "names": [
+   "pi0.5+pigey",
    "pigey"
   ]
  },
@@ -716,6 +760,14 @@
   "paper": "2607.06018",
   "names": [
    "robotales"
+  ]
+ },
+ "geniemasterharness": {
+  "name": "Genie Master-Harness",
+  "paper": "2612.06958",
+  "names": [
+   "geniemasterharness",
+   "pi0.5+geniemasterharness"
   ]
  },
  "gervet2023act3d": {
@@ -1010,6 +1062,7 @@
    "pi0.5base",
    "pi0.5first",
    "pi0.5ki",
+   "pi0.5policybaseline",
    "pi0.5reactivebaseline",
    "pi0.5vanilla",
    "pi{0.5}",
@@ -1346,6 +1399,13 @@
   "paper": "2606.29936",
   "names": [
    "openspm"
+  ]
+ },
+ "lento": {
+  "name": "Lento 1.0",
+  "paper": "2612.18627",
+  "names": [
+   "lento"
   ]
  },
  "li2023chaineddiffuser": {
@@ -1991,6 +2051,13 @@
    "nativemem"
   ]
  },
+ "neovla": {
+  "name": "NEO-VLA",
+  "paper": "2611.06918",
+  "names": [
+   "neovla"
+  ]
+ },
  "nguyen2026pi0clp10libero": {
   "name": "π₀-CLP (10% LIBERO data)",
   "paper": "2606.20246",
@@ -2142,6 +2209,13 @@
    "behaviorpromptingpolicy"
   ]
  },
+ "pear27bxhigh": {
+  "name": "Qwen3.8-27B-PEAR (xhigh)",
+  "paper": "2611.18562",
+  "names": [
+   "qwen3.827bpearxhigh"
+  ]
+ },
  "pearrua": {
   "name": "PEAR RUA (LIBERO only)",
   "paper": "2611.18562",
@@ -2171,6 +2245,13 @@
   "paper": "2501.09747",
   "names": [
    "pi0fastr"
+  ]
+ },
+ "pi0.5+cag": {
+  "name": "π₀.₅ + CAG",
+  "paper": null,
+  "names": [
+   "pi0.5+cag"
   ]
  },
  "ponderpounce": {
@@ -2239,6 +2320,21 @@
    "lamemvla"
   ]
  },
+ "qwen35fast": {
+  "name": "Qwen3.5-9B Base (Fast)",
+  "paper": null,
+  "names": [
+   "qwen3.59bbasefast",
+   "qwen3.59bbasefastmode"
+  ]
+ },
+ "qwen38xhigh": {
+  "name": "Qwen3.8-27B Base (xhigh)",
+  "paper": null,
+  "names": [
+   "qwen3.827bbasexhigh"
+  ]
+ },
  "radford2021clip": {
   "name": "CLIP",
   "paper": "2103.00020",
@@ -2279,7 +2375,8 @@
   "paper": null,
   "names": [
    "pirlinf",
-   "pirlinfalone"
+   "pirlinfalone",
+   "pirlinfpolicybaseline"
   ]
  },
  "rmt+context": {
@@ -2304,6 +2401,13 @@
   "names": [
    "rmt+modul",
    "rmtmodul"
+  ]
+ },
+ "rss": {
+  "name": "RSS",
+  "paper": null,
+  "names": [
+   "rss"
   ]
  },
  "sam2act+": {
@@ -2412,11 +2516,57 @@
    "udvla+fastdvla"
   ]
  },
+ "spar27bfdpo": {
+  "name": "SPAR-27B (RoboDojo FDPO)",
+  "paper": "2612.22941",
+  "names": [
+   "spar27b+multitaskfdpo",
+   "spar27brobodojofdpo"
+  ]
+ },
+ "spar9bfast": {
+  "name": "SPAR-9B (Fast)",
+  "paper": "2612.22941",
+  "names": [
+   "spar9b,fastmode",
+   "spar9bfast"
+  ]
+ },
+ "spar9bfdpo": {
+  "name": "SPAR-9B (RoboDojo FDPO)",
+  "paper": "2612.22941",
+  "names": [
+   "spar9b+multitaskfdpo",
+   "spar9brobodojofdpo"
+  ]
+ },
+ "spar9bthink": {
+  "name": "SPAR-9B (Think)",
+  "paper": "2612.22941",
+  "names": [
+   "spar9b,thinkmode",
+   "spar9bthink"
+  ]
+ },
  "starvlacommunity2026starvlaoft": {
   "name": "StarVLA-OFT",
   "paper": "2604.05014",
   "names": [
    "starvlaoft"
+  ]
+ },
+ "starvlafast": {
+  "name": "StarVLA-FAST",
+  "paper": null,
+  "names": [
+   "starvlafast"
+  ]
+ },
+ "starvlagr00t": {
+  "name": "StarVLA-GR00T",
+  "paper": null,
+  "names": [
+   "starvlagr00t"
   ]
  },
  "sun2025geovla": {
