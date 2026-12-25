@@ -1,6 +1,7 @@
 # Contributing to the leaderboard
 
-Edit the source of the data you want to change.
+Edit the source of the data you want to change. For corrections, set `by` to the reviewer’s
+model ID (e.g. `gpt-6.3-astra` or `claude-opus-5-5`) or a human reviewer’s `@handle`.
 
 | Problem | Fix |
 |---|---|
@@ -28,8 +29,8 @@ Use one line per model in `data/corrections.jsonl` with `paper`, `benchmark`, `s
   sub-scores in board units alongside `label`. Use a label registered in `models.json`.
 
 Both operations fill gaps per paper, model and metric after aggregation. Computed means take precedence.
-Using an overall without all parts requires `allow_reviewed_overall: true` in the benchmark definition
-and a check of the averaging protocol.
+Use a reported overall only when it follows the benchmark's scoring rules. If the weighting differs,
+retain the compatible sub-scores so the board can recompute the mean.
 Run `papers.py` to refresh eligibility for new sources, then `build.py` to check the row details.
 
 Run `uv run --group leaderboard pytest leaderboard/tests` before opening a PR.

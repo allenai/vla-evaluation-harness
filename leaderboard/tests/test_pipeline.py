@@ -375,12 +375,16 @@ def test_corrections_require_one_action_and_review_evidence(tmp_path):
 
 
 def test_reviewed_score_validation():
-    meta = extract.benchmarks()["libero_pro"]
+    benchmarks = extract.benchmarks()
+    meta = benchmarks["libero_pro"]
     for scores in ({"typo": 80}, {"overall": 101}, {"mean_obj": -1}, {"mean_task": True}):
         with pytest.raises(ValueError):
             aggregate.reviewed_scores(scores, meta)
+    assert aggregate.reviewed_scores({"overall": 80}, meta) == {"overall": 80}
     with pytest.raises(ValueError):
-        aggregate.reviewed_scores({"overall": 80}, LIBERO)
+        aggregate.reviewed_scores({"overall": 80}, benchmarks["robocasa"])
+    with pytest.raises(ValueError):
+        aggregate.reviewed_scores({"overall": 80}, {"external_only": True})
 
 
 def test_reviewed_libero_pro_results():

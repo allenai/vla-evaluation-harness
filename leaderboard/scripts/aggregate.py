@@ -147,7 +147,7 @@ def summarise(reports: dict[str, float], own_paper: str | None, digits: int) -> 
 def reviewed_scores(scores: dict, meta: dict) -> dict:
     """Manual inputs use board units. Compute all available means before accepting a verified overall."""
     allowed = score_keys(meta)
-    if meta.get("allow_reviewed_overall"):
+    if meta.get("aggregation") != "forbidden":
         allowed.add("overall")
     if meta.get("external_only") or not scores or scores.keys() - allowed:
         raise ValueError(f"Invalid reviewed scores: {scores}")
