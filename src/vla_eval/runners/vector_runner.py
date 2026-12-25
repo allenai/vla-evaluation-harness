@@ -11,7 +11,7 @@ from typing import Any, Protocol
 import numpy as np
 
 from vla_eval import columns, watchdog
-from vla_eval.benchmarks.base import VectorStepBenchmark
+from vla_eval.benchmarks.base import ScoredFailure, VectorBenchmarkAbort, VectorStepBenchmark
 from vla_eval.types import Batch, EpisodeResult, Task
 from vla_eval.recording import EpisodeRecorder, RecordingError
 from vla_eval.runners.base import (
@@ -28,11 +28,11 @@ logger = logging.getLogger(__name__)
 
 
 def _try(error: type[EnvStartError] | type[EnvStepError], fn: Callable[..., Any], *args: Any) -> Any:
-    """``fn(*args)``, or the exception it raised (tagged with ``error``'s phase); RecordingError propagates."""
+    """``fn(*args)``, or the exception it raised (tagged with ``error``'s phase); run-level exceptions propagate."""
     try:
         with phase(error):
             return fn(*args)
-    except RecordingError:
+    except (RecordingError, VectorBenchmarkAbort):
         raise
     except Exception as exc:
         return exc
@@ -72,7 +72,8 @@ class VectorEpisodeRunner:
 
     Free slots take ``next_episode(slot)`` (``None``: none now; asked again when an episode ends).  A slot's error
     ends its episode; a ``reset``/``step`` exception ends all on the simulator; a failed round trip ends the
-    running ones and reconnects, raising ``ConnectionError`` if that fails.  The benchmark runs on the loop thread.
+    running ones and reconnects, raising ``ConnectionError`` if that fails.  ``VectorBenchmarkAbort`` propagates
+    without converting the batch into episode errors. The benchmark runs on the loop thread.
     """
 
     async def run(
@@ -143,6 +144,16 @@ class VectorEpisodeRunner:
         self._running.clear()
         self._slots, self._obs = [], {}
 
+    def _result(self, value: EpisodeResult | ScoredFailure, steps: int, elapsed: float) -> EpisodeResult:
+        result: EpisodeResult = {"steps": steps, "elapsed_sec": round(elapsed, 3)}
+        if isinstance(value, ScoredFailure):
+            result["metrics"] = {**self._benchmark.get_error_metrics(), **value.metrics, "success": False}
+            result["failure_reason"] = EnvStepError.phase if steps else EnvStartError.phase
+            result["failure_detail"] = value.detail
+        else:
+            result["metrics"] = value
+        return result
+
     async def _start(self, new: list[tuple[int, VectorEpisode]]) -> list[list[Any]]:
         """Reset the new slots; return their ``EPISODE_START``s."""
         benchmark = self._benchmark
@@ -150,22 +161,33 @@ class VectorEpisodeRunner:
         episodes = [episode for _, episode in new]
         t0 = time.monotonic()
 
-        def reset() -> Batch:
+        def reset() -> Batch | None:
             with phase(EnvStartError):
                 obs = benchmark.reset(slots, [e.task for e in episodes], [e.recorder for e in episodes])
-                if columns.num_rows(obs) not in (None, len(slots)):
+                if obs is not None and columns.num_rows(obs) not in (None, len(slots)):
                     raise ValueError(f"reset() returned {columns.num_rows(obs)} observations for {len(slots)} slots")
                 return obs
 
         try:
             obs = reset()
-            self._obs = columns.concat([self._obs, obs]) if self._slots else obs  # a new task's columns may differ
-        except RecordingError:
+            if obs is not None:
+                self._obs = columns.concat([self._obs, obs]) if self._slots else obs  # a new task's columns may differ
+        except (RecordingError, VectorBenchmarkAbort):
             raise
         except Exception as exc:
             for episode in episodes:
                 self._on_end(episode, None, exc)
             self._end_running(exc)
+            return []
+        if obs is None:  # Terminal at reset. No model sessions to start or end.
+            # A later slot may abort the whole batch. Collect all results before committing any.
+            values = [_try(EnvStartError, benchmark.result, slot) for slot in slots]
+            elapsed = time.monotonic() - t0
+            for episode, value in zip(episodes, values):
+                if isinstance(value, Exception):
+                    self._on_end(episode, None, value)
+                else:
+                    self._on_end(episode, self._result(value, 0, elapsed), None)
             return []
         self._steps[slots] = 0
         self._slots += slots
@@ -223,7 +245,7 @@ class VectorEpisodeRunner:
 
         try:
             obs, keep, results = step()
-        except RecordingError:
+        except (RecordingError, VectorBenchmarkAbort):
             raise
         except Exception as exc:
             self._end_running(exc)
@@ -238,11 +260,7 @@ class VectorEpisodeRunner:
                 self._on_end(r.episode, None, value)
                 self._ends.append([slot, episode_end_payload(error=value)])
                 continue
-            result: EpisodeResult = {
-                "metrics": value,
-                "steps": int(self._steps[slot]),
-                "elapsed_sec": round(now - r.t0, 3),
-            }
+            result = self._result(value, int(self._steps[slot]), now - r.t0)
             self._on_end(r.episode, result, None)
             self._ends.append([slot, episode_end_payload(result)])
 

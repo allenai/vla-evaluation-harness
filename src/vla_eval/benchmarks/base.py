@@ -313,13 +313,26 @@ class StepBenchmark(Benchmark, ABC):
 # ---------------------------------------------------------------------------
 
 
+class VectorBenchmarkAbort(RuntimeError):
+    """A vector benchmark cannot continue. Abort the run without scoring or restarting the shard."""
+
+
+@dataclass
+class ScoredFailure:
+    """A protocol-counted failure with error diagnostics. Its slot is complete for shard resume."""
+
+    detail: str
+    metrics: EpisodeResult
+
+
 class VectorStepBenchmark(BenchmarkCommon):
     """``num_envs`` environments stepped together (MuJoCo Warp, ManiSkill3, Isaac Lab); sync only.
 
     Contract (slots are env indices; observations and actions are :data:`Batch` columns, row ``i`` for ``slots[i]``):
-        - ``reset(slots, tasks, recorders)`` → first observations; other slots' episodes are unaffected.
+        - ``reset(slots, tasks, recorders)`` → first observations or ``None`` if all new slots ended.
+          Other slots' episodes are unaffected.
         - ``step(slots, actions)`` → ``(observations, done)``; slots not listed stay inert.
-        - ``result(slot)`` → the ended episode's EpisodeResult, called before the slot is reset again.
+        - ``result(slot)`` → metrics or a ScoredFailure, called before the slot is reset again.
 
     ``partial_reset``: ``reset`` may start slots while others run; else episodes run in waves of ``num_envs``.
     The harness counts steps and ``max_steps``, and calls everything on the orchestrator's thread.
@@ -334,13 +347,13 @@ class VectorStepBenchmark(BenchmarkCommon):
         self.num_envs = num_envs
 
     @abstractmethod
-    def reset(self, slots: list[int], tasks: list[Task], recorders: list[EpisodeRecorder]) -> Batch:
-        """Start ``tasks[i]`` in environment ``slots[i]``; return the first observation of each."""
+    def reset(self, slots: list[int], tasks: list[Task], recorders: list[EpisodeRecorder]) -> Batch | None:
+        """Return first observations, or None to collect each new slot's result before starting model sessions."""
 
     @abstractmethod
     def step(self, slots: list[int], actions: Batch) -> tuple[Batch, np.ndarray]:
         """Advance every environment one step; return ``slots``' observations and ``done`` flags."""
 
     @abstractmethod
-    def result(self, slot: int) -> EpisodeResult:
+    def result(self, slot: int) -> EpisodeResult | ScoredFailure:
         """The result of the episode that just ended in ``slot``."""
