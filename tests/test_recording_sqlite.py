@@ -426,6 +426,39 @@ def test_export_db_emits_per_episode_jsonl_and_aggregate(tmp_path: Path) -> None
     assert on_disk["benchmark"] == "demo_bench"
 
 
+def test_export_prefers_recorded_results_over_task_fields(tmp_path: Path) -> None:
+    db = db_path_for_eval(tmp_path, "ev")
+    store = RecordingStore(db)
+    store.upsert_eval_metadata("ev", "demo", {"metric_keys": {"success": "mean"}})
+    recorder = EpisodeRecorder(
+        store=store,
+        sid="shard",
+        eid="attempt",
+        eval_id="ev",
+        output_dir=tmp_path,
+        filename_stem="demo",
+        context={
+            "scene": "kitchen",
+            "episode_id": 99,
+            "metrics": "success",
+            "steps": 500,
+            "failure_reason": "dropped object",
+        },
+    )
+    recorder.close(status="success", task_name="pick", episode_id=2, metrics={"success": True}, steps=7)
+    store.close()
+
+    (aggregate,) = export_db(db, tmp_path)
+    (task,) = aggregate["tasks"]
+    (episode,) = task["episodes"]
+    assert episode["scene"] == "kitchen"
+    assert episode["episode_id"] == 2
+    assert episode["metrics"] == {"success": True}
+    assert task["avg_steps"] == 7
+    assert aggregate["mean_success"] == 1.0
+    assert aggregate["num_errors"] == 0
+
+
 @pytest.mark.parametrize("identified", [False, True])
 def test_export_selects_last_committed_attempt(tmp_path, identified):
     db, eval_id = _write_sample_db(tmp_path)

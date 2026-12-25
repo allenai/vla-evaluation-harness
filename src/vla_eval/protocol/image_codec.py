@@ -57,7 +57,8 @@ def encode_image(img: np.ndarray, fmt: ImageFormat = "raw") -> dict[str, Any]:
             )
         pil_img.save(buf, format="JPEG", quality=95)
     elif fmt == "png":
-        pil_img.save(buf, format="PNG")
+        # Level 3 encodes ~2x faster than Pillow's default 6 for ~5% more bytes; decoding is unchanged.
+        pil_img.save(buf, format="PNG", compress_level=3)
     else:
         raise ValueError(f"Unknown image format: {fmt!r}")
 

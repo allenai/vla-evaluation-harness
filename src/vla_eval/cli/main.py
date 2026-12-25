@@ -229,7 +229,7 @@ def cmd_run(args: argparse.Namespace) -> None:
 def _report(results: list[dict[str, Any]], config: dict[str, Any], eval_id: str, *, export: bool) -> None:
     for r in results:
         errs = r.get("num_errors", 0)
-        tail = f"  (⚠ {errs} episodes errored)" if errs else ""
+        tail = f"  (⚠ {errs}/{r['num_episodes_total']} harness errors, {r['error_rate']:.1%})" if errs else ""
         print(f"\n{r['benchmark']}: {r.get('mean_success', 0.0):.1%}{tail}")
 
     # Single-shard runs export immediately; the sharded launcher exports after wait.
@@ -541,8 +541,6 @@ def cmd_test(args: argparse.Namespace) -> None:
                 f.cancel()
             pool.shutdown(wait=False, cancel_futures=True)
             raise
-        else:
-            pool.shutdown(wait=True)
 
     stopped = False
     try:

@@ -346,6 +346,9 @@ class DuoBenchBenchmark(StepBenchmark):
     def get_metric_keys(self) -> dict[str, str]:
         return {"success": "mean", "progress": "mean"}
 
+    def get_error_metrics(self) -> dict[str, float]:
+        return {"progress": 0.0}
+
     def get_metadata(self) -> dict[str, Any]:
         ceiling = self._max_steps if self._max_steps is not None else max(TASK_HORIZONS.values())
         return {"max_steps": ceiling, "action_dim": 2 * self._arm_action_dim + 2}

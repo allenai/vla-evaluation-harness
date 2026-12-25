@@ -1,4 +1,4 @@
-.PHONY: lint format check test smoke smoke-list
+.PHONY: all lint format check test smoke smoke-list
 
 lint:
 	uv run ruff check --fix

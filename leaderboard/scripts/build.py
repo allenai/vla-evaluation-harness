@@ -49,7 +49,7 @@ def build(output: Path) -> dict:
         benchmarks[key] = {
             "name": meta["display_name"],
             "paper": meta.get("paper_url"),
-            "official": meta.get("official_leaderboard"),  # results kept by the benchmark's authors
+            "official": meta.get("official_leaderboard"),  # kept by the benchmark's authors: a URL, or {name: URL}
             "paperswithcode": meta.get("paperswithcode"),  # per-paper results, kept by Hugging Face
             "external": bool(meta.get("external_only")),  # we link out instead of collecting rows
             "range": meta["metric"]["range"],

@@ -41,7 +41,7 @@ def resize_with_pad(images: np.ndarray, height: int, width: int) -> np.ndarray:
     return resized.reshape(*original_shape[:-3], *resized.shape[-3:])
 
 
-def preprocess_libero_image(img: np.ndarray, resolution: int = 256) -> np.ndarray:
+def preprocess_libero_image(img: np.ndarray) -> np.ndarray:
     """Flip a LIBERO camera image (both axes) and ensure uint8.
 
     LIBERO's MuJoCo cameras produce images that are flipped on both axes

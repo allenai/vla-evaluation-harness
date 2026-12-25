@@ -117,6 +117,11 @@ def test_scalar_summary_drops_bools_and_strings() -> None:
     assert got == {"mean_success": 0.75, "num_episodes": 4}
 
 
+def test_scalar_summary_includes_harness_error_breakdown() -> None:
+    got = _scalar_summary({"error_rate": 0.25, "error_counts": {"timeout": 2, "model_act": 1}})
+    assert got == {"error_rate": 0.25, "error_counts/timeout": 2, "error_counts/model_act": 1}
+
+
 # ---------- INTEGRATION_TO_TRACKER table ----------
 
 

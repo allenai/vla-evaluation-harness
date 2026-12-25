@@ -647,7 +647,7 @@ def test_reap_stale_mounts_removes_dead_and_empty_points(tmp_path: Path, monkeyp
     os.utime(old, (time.time() - 3600, time.time() - 3600))
     real_listdir = os.listdir
 
-    def listdir(path):  # noqa: ANN001
+    def listdir(path):
         if Path(path) == dead:
             raise OSError(errno.ENOTCONN, "Transport endpoint is not connected")
         return real_listdir(path)

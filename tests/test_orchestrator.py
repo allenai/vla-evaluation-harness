@@ -871,6 +871,46 @@ def _config(echo_server, tmp_path, name, episodes=3):
 
 
 @pytest.mark.anyio
+async def test_error_scores_reach_live_and_exported_aggregates(echo_server, tmp_path, capsys):
+    from vla_eval.benchmarks.calvin.benchmark import CALVINBenchmark
+    from vla_eval.results.export import export_db, print_export_summary
+
+    calvin = CALVINBenchmark()
+
+    class Chain(StubBenchmark):
+        def get_metric_keys(self):
+            return calvin.get_metric_keys()
+
+        def get_error_metrics(self):
+            return calvin.get_error_metrics()
+
+        def reset(self, task):
+            if task["episode_idx"] == 3:
+                raise TimeoutError()
+            return super().reset(task)
+
+        def get_step_result(self, step_result):
+            completed = [5, 3, 2][self._task["episode_idx"]]
+            return {"success": completed == 5, "completed_subtasks": completed}
+
+    config = _config(echo_server, tmp_path, "chain", episodes=4)
+    config["benchmarks"][0]["params"] = {"num_tasks": 1}
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=Chain):
+        (live,) = await Orchestrator(config, eval_id="chain", no_save=False).run()
+    (exported,) = export_db(tmp_path / "recording-chain.sqlite", tmp_path)
+    print_export_summary([exported])
+    assert capsys.readouterr().out.count("Harness errors in 1/4 episodes (25.0%)") == 2
+    for result in (live, exported):
+        assert result["error_counts"] == {"timeout": 1}
+        assert result["error_rate"] == 0.25
+        (task,) = result["tasks"]
+        assert task["episodes"][3]["metrics"] == {"success": False, "completed_subtasks": 0}
+        for summary in (result, task):
+            assert summary["mean_success"] == 0.25
+            assert summary["mean_completed_subtasks"] == 2.5
+
+
+@pytest.mark.anyio
 async def test_unhealthy_shard_exits_and_its_errors_stand_by_default(echo_server, tmp_path):
     from vla_eval.orchestrator import UnhealthyShardError
     from vla_eval.results.export import export_db
@@ -884,6 +924,7 @@ async def test_unhealthy_shard_exits_and_its_errors_stand_by_default(echo_server
     assert sum(len(t["episodes"]) for t in healthy["tasks"]) == 3
     (aggregate,) = export_db(tmp_path / "recording-ev-u.sqlite", tmp_path)
     assert "partial" not in aggregate and aggregate["num_episodes_total"] == 6 and aggregate["num_errors"] == 3
+    assert aggregate["error_counts"] == {"env_start": 3} and aggregate["error_rate"] == 0.5
     episodes = [ep for t in aggregate["tasks"] for ep in t["episodes"]]
     assert {ep.get("failure_reason") for ep in episodes} == {None, "env_start"}
 
@@ -1005,6 +1046,7 @@ async def test_a_skipped_episode_runs_again_and_counts_once(echo_server, tmp_pat
         (result,) = await Orchestrator(config, eval_id="ev-k", no_save=False, **shard).run()
     assert SkipFirstResetStub.resets == [0, 0, 1, 0, 1]  # two tasks of two episodes, task_0 ep0 twice
     assert [len(t["episodes"]) for t in result["tasks"]] == [2, 2] and result["num_errors"] == 0
+    assert result["num_episodes_total"] == 4 and result["error_counts"] == {}
 
 
 @pytest.mark.anyio

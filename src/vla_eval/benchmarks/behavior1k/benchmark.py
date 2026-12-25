@@ -362,6 +362,9 @@ class Behavior1KBenchmark(StepBenchmark):
     def get_metric_keys(self) -> dict[str, str]:
         return {"success": "mean", "q_score": "mean"}
 
+    def get_error_metrics(self) -> dict[str, float]:
+        return {"q_score": 0.0}
+
     def get_metadata(self) -> dict[str, Any]:
         # max_steps None leaves the runner unbounded; upstream's per-task timeout ends the episode.
         return {

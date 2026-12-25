@@ -133,6 +133,14 @@ class BenchmarkCommon(ABC):
         """
         return {"success": "mean"}
 
+    def get_error_metrics(self) -> dict[str, float]:
+        """Additional scores to record on a harness error. The harness always sets success=False.
+
+        Omit metrics without a meaningful error value. Skipped episodes and normal task failures
+        do not use these scores.
+        """
+        return {}
+
     def get_metadata(self) -> dict[str, Any]:
         """Return benchmark defaults and metadata. Optional override."""
         return {}

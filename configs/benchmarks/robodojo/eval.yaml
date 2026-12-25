@@ -18,8 +18,7 @@
 # `vla-eval run`, scripts/run_sharded.sh shards whole tasks (see README).
 server:
   url: "ws://localhost:8000"
-  # Three 640x480 cameras per env, num_envs at once: PNG encoding saturates the benchmark CPU while
-  # the model server waits. Raw is a memcpy; use png/jpeg when the server is across a slow network.
+  # Vector benchmarks send stacked [num_envs, H, W, C] camera columns, which travel raw whatever image_format is.
   image_format: raw
 
 docker:

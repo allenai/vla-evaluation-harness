@@ -84,7 +84,7 @@ def ensure_mujoco_arena_memory() -> None:
 
     try:
         from rcs.sim.composer import ModelComposer
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.warning("[duobench] MuJoCo arena bump skipped (no rcs composer: %s)", e)
         return
 
@@ -96,7 +96,7 @@ def ensure_mujoco_arena_memory() -> None:
             current = int(self.spec.memory)
             if current == auto or current < floor:
                 self.spec.memory = floor
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning("[duobench] could not raise MjSpec.memory (%s)", e)
         return orig_get_model(self)
 

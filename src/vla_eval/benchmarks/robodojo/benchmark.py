@@ -604,6 +604,9 @@ class RoboDojoBenchmark(VectorStepBenchmark):
     def get_metric_keys(self) -> dict[str, str]:
         return {"success": "mean", "score": "mean"}
 
+    def get_error_metrics(self) -> dict[str, float]:
+        return {"score": 0.0}
+
     def get_metadata(self) -> dict[str, Any]:
         return {
             "max_steps": DEFAULT_MAX_STEPS,

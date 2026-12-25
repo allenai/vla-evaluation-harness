@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
+from collections.abc import Mapping
 from datetime import datetime, UTC
 from typing import Any, NotRequired, TypedDict
 
@@ -33,7 +35,14 @@ class TaskResult(TypedDict):
     avg_steps: float
 
 
-class BenchmarkResult(TypedDict):
+class _ErrorSummary(TypedDict):
+    num_episodes_total: int
+    num_errors: int
+    error_rate: float
+    error_counts: dict[str, int]
+
+
+class BenchmarkResult(_ErrorSummary):
     """Top-level result.  ``{agg}_{key}`` fields added by :func:`_aggregate_metrics`."""
 
     benchmark: str
@@ -42,7 +51,6 @@ class BenchmarkResult(TypedDict):
     created_at: str
     tasks: list[TaskResult]
     config: dict[str, Any]
-    num_errors: NotRequired[int]
     seed: NotRequired[int | None]
     metric_keys: NotRequired[dict[str, str]]
 
@@ -63,9 +71,7 @@ def _extract_seed(config: dict[str, Any]) -> int | None:
 def _build_task_result(task_name: str, episodes: list, metric_keys: dict[str, str]) -> TaskResult:
     """Build a TaskResult with aggregated metrics from all episodes.
 
-    All episodes count toward metrics equally — no exclusions.
-    Episodes with ``failure_reason`` are included as failures (success=False)
-    and their count is reported separately via ``num_errors`` for visibility.
+    Each metric uses the episodes that recorded it, including explicit error scores.
     """
     num_errors = sum(1 for e in episodes if e.get("failure_reason"))
     total_steps = sum(e.get("steps", 0) for e in episodes)
@@ -95,22 +101,62 @@ def _aggregate_metrics(result: Any, episodes: Any, metric_keys: dict[str, str]) 
             result[f"{agg_type}_{key}"] = round(fn(values), 4)
 
 
-def print_task_table(console: Any, tasks: list, rate: float, rate_color: str) -> None:
-    """Print per-task summary table with error annotations. Shared by collector and export."""
-    total_errors = 0
-    for task in tasks:
+def _error_summary(episodes: list) -> _ErrorSummary:
+    """Summarize the same counted episodes used for metrics, after skips and retries."""
+    counts = Counter(ep["failure_reason"] for ep in episodes if ep.get("failure_reason"))
+    total = len(episodes)
+    errors = sum(counts.values())
+    return {
+        "num_episodes_total": total,
+        "num_errors": errors,
+        "error_rate": errors / total if total else 0.0,
+        "error_counts": dict(counts),
+    }
+
+
+def print_benchmark_summary(result: Mapping[str, Any]) -> None:
+    """Show the same scores and error diagnostics for live runs and exports."""
+    from rich.console import Console
+
+    console = Console(highlight=False)
+    rate = result.get("mean_success", 0.0)
+    rate_color = "green" if rate >= 0.5 else "red"
+    console.print(f"\n{'=' * 60}")
+    console.print(f"[bold]Benchmark: {result['benchmark']}[/bold] (mode: {result.get('mode')})")
+    console.print(f"{'=' * 60}")
+    for task in result["tasks"]:
         n = task["num_episodes"]
         errs = task.get("num_errors", 0)
-        total_errors += errs
         successes = round(task.get("mean_success", 0.0) * n)
         tr = task.get("mean_success", 0.0)
         tc = "green" if tr >= 0.5 else "red"
-        err_tag = f" [yellow]⚠ {errs} errors[/yellow]" if errs else ""
+        err_tag = f" [yellow]⚠ {errs} error{'s' if errs != 1 else ''}[/yellow]" if errs else ""
         console.print(f"  {task['task']:40s} [{tc}]{tr:6.1%}[/{tc}] ({successes}/{n}){err_tag}")
     console.print(f"{'─' * 60}")
-    console.print(f"  {'Overall':40s} [{rate_color}]{rate:6.1%}[/{rate_color}]")
-    if total_errors:
-        console.print(f"  [yellow]⚠ {total_errors} episodes had errors — success rate may be understated[/yellow]")
+    console.print(f"  {'Overall success':40s} [{rate_color}]{rate:6.1%}[/{rate_color}]")
+    metric_keys = result.get("metric_keys", {})
+    for key, agg in metric_keys.items():
+        field = f"{agg}_{key}"
+        if field != "mean_success" and field in result:
+            console.print(f"  {field:40s} {result[field]:.4f}", markup=False)
+    if result["num_errors"]:
+        console.print(
+            f"  [bold yellow]⚠ Harness errors in {result['num_errors']}/{result['num_episodes_total']} "
+            f"episodes ({result['error_rate']:.1%})[/bold yellow]"
+        )
+        for reason, count in sorted(result["error_counts"].items()):
+            console.print(f"    {reason:38s} {count}", markup=False)
+        console.print("  Errors count against success. Review them before comparing scores.")
+        missing = {
+            key
+            for task in result["tasks"]
+            for ep in task["episodes"]
+            if ep.get("failure_reason")
+            for key in metric_keys.keys() - ep["metrics"].keys()
+        }
+        if missing:
+            console.print(f"  Some errored episodes lack values for {', '.join(sorted(missing))}.", markup=False)
+    console.print(f"{'=' * 60}\n")
 
 
 class ResultCollector:
@@ -167,9 +213,8 @@ class ResultCollector:
             created_at=datetime.now(UTC).isoformat(),
             tasks=tasks,
             config=config,
+            **_error_summary(all_episodes),
         )
-
-        result["num_errors"] = self.error_count
 
         # Promote seed to top level for reproducibility
         seed = _extract_seed(config)
@@ -185,18 +230,7 @@ class ResultCollector:
 
     def print_summary(self) -> None:
         """Print a human-readable summary table."""
-        from rich.console import Console
-
-        console = Console(highlight=False)
-        result = self.get_benchmark_result()
-        rate = result.get("mean_success", 0.0)
-        rate_color = "green" if rate >= 0.5 else "red"
-
-        console.print(f"\n{'=' * 60}")
-        console.print(f"[bold]Benchmark: {result['benchmark']}[/bold] (mode: {result['mode']})")
-        console.print(f"{'=' * 60}")
-        print_task_table(console, result["tasks"], rate, rate_color)
-        console.print(f"{'=' * 60}\n")
+        print_benchmark_summary(self.get_benchmark_result())
 
     def to_json(self, config: dict[str, Any] | None = None) -> str:
         """Serialize benchmark result to JSON."""

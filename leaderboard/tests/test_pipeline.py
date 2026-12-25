@@ -8,12 +8,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-import aggregate  # noqa: E402
-import extract  # noqa: E402
-import papers  # noqa: E402
-import tables  # noqa: E402
+import aggregate
+import extract
+import papers
+import tables
 
 HTML = """
 <article>
@@ -138,6 +140,20 @@ def test_aggregate_resolves_ours_and_fraction_rates():
     assert metrics["1_task"]["reports"] == {"2401.00001": 0.5}  # "0.5%" stays 0.5
 
 
+def test_aggregate_preserves_fractional_observations_across_calls():
+    rates = {"1_task": 0.005, "2_tasks": 0.004, "3_tasks": 0.003}
+    row = _observation("GR-1", None, own_method=True, scores=rates)
+    results = [{"paper": "2401.00001", "observations": [row]}]
+    names = {"gr1": "wu2023gr1"}
+    models = {"wu2023gr1": {"name": "GR-1", "paper": "2401.00001"}}
+
+    for _ in range(2):
+        distributions, _ = aggregate.aggregate(results, names, models)
+        metrics = distributions["calvin"]["wu2023gr1"]["metrics"]
+        assert metrics["1_task"]["reports"] == {"2401.00001": 0.5}
+    assert row["scores"]["1_task"] == 0.005
+
+
 def test_aggregate_pools_only_identifiable_models():
     results = [
         {
@@ -237,6 +253,25 @@ def test_libero_pro_means_pool_per_suite_tables():
     assert metrics["mean_pos_task"]["reports"] == {"2402.00002": 10.5}
 
 
+def test_libero_pro_replacing_a_printed_mean_keeps_equal_scores_from_other_settings():
+    def row(label, table, scores):
+        return _observation(label, None, benchmark="libero_pro", table=table, scores=scores)
+
+    split = [
+        row("pi0", f"T{i}", {f"{suite}_pos": 10.0 * i})
+        for i, suite in enumerate(("goal", "spatial", "long", "object"), 1)
+    ]
+    split.append(row("pi0", "T5", {"mean_pos": 60.0}))
+    other = row("pi0 (fine-tuned)", "T6", {"mean_pos": 60.0})
+    results = [
+        {"paper": "2401.00001", "observations": split},
+        {"paper": "2402.00002", "observations": [*split, other]},
+    ]
+    models = {"pi0": {"name": "pi0"}}
+    metrics = aggregate.aggregate(results, {"pi0": "pi0"}, models)[0]["libero_pro"]["pi0"]["metrics"]
+    assert metrics["mean_pos"]["reports"] == {"2401.00001": 25.0, "2402.00002": 60.0}
+
+
 def test_libero_pro_never_pools_two_settings():
     suites = ("goal", "spatial", "long", "object")
     rows = [
@@ -256,3 +291,142 @@ def test_libero_pro_means_build_on_earlier_means():
         f"{suite}_{p}": v for suite in ("goal", "spatial", "long", "object") for p, v in (("pos", 20.0), ("task", 2.0))
     }
     assert aggregate.derive(scores, meta)["mean_pos_task"] == 11.0
+
+
+def _review(**action):
+    return {
+        "paper": "2401.00001",
+        "benchmark": "libero_pro",
+        "source": "https://arxiv.org/html/2401.00001#S2.T1",
+        "why": "Four perturbations",
+        "by": "reviewer",
+        **action,
+    }
+
+
+def test_reviewed_refresh_and_trust_gate(tmp_path, monkeypatch):
+    monkeypatch.setattr(papers, "ROOT", tmp_path)
+    monkeypatch.setattr(papers, "PAPERS", tmp_path / "papers.json")
+    fixes = [
+        _review(add={"label": "Net", "overall": 85.0}),
+        _review(paper="2401.00002", table="T1", label="Net", set={"use_reported_overall": True}),
+        {"paper": "2401.00003", "table": "T1", "label": "*", "set": {"variant": True}},
+    ]
+    (tmp_path / "corrections.jsonl").write_text("\n".join(map(json.dumps, fixes)), encoding="utf-8")
+    monkeypatch.setattr(papers, "lookup", lambda ids: {i: {"citations": 0} for i in ids})
+    listed = papers.refresh()
+    assert set(listed) == {"2401.00001", "2401.00002"}
+    assert listed["2401.00001"]["cites"] == ["libero_pro"]
+    observations = tmp_path / "observations.jsonl"
+    observations.write_text("", encoding="utf-8")
+    papers.PAPERS.write_text(json.dumps(listed), encoding="utf-8")
+    assert not aggregate.trusted_results(observations, papers.PAPERS)
+    listed["2401.00001"]["venue"] = "CoRL"
+    papers.PAPERS.write_text(json.dumps(listed), encoding="utf-8")
+    results = aggregate.trusted_results(observations, papers.PAPERS)
+    assert [r["additions"] for r in results] == [[fixes[0]]]
+
+
+@pytest.mark.parametrize("reported", [True, False])
+def test_reviewed_overall_fills_gaps_and_yields_to_extracted_parts(tmp_path, reported):
+    models = {"net": {"name": "Net", "paper": None}}
+    obs = _observation("Net", 85.0, benchmark="libero_pro")
+    result = {"paper": "2401.00001", "observations": [obs]}
+    assert not aggregate.aggregate([result], {}, models)[0]
+    fix = (
+        _review(table="T1", label="Net", set={"use_reported_overall": True})
+        if reported
+        else _review(add={"label": "Net", "overall": 99.0})
+    )
+    path = tmp_path / "corrections.jsonl"
+    path.write_text(json.dumps(fix), encoding="utf-8")
+    assert not aggregate.apply_corrections([result], path)
+    metrics = aggregate.aggregate([result], {}, models)[0]["libero_pro"]["net"]["metrics"]
+    assert metrics["overall"]["reports"] == {"2401.00001": 85.0 if reported else 99.0}
+    assert metrics["overall"]["sources"]["2401.00001"]["url"] == fix["source"]
+    obs["scores"] = dict.fromkeys(["mean_pos", "mean_task", "mean_obj", "mean_sem"], 70.0)
+    metrics = aggregate.aggregate([result], {}, models)[0]["libero_pro"]["net"]["metrics"]
+    assert metrics["overall"]["reports"] == {"2401.00001": 70.0}
+    assert "sources" not in metrics["overall"]
+
+
+def test_reviewed_addition_reuses_a_model_from_another_paper():
+    fix = _review(add={"label": "starvlagr00t", "mean_pos": 0.0})
+    manual = {"paper": fix["paper"], "observations": [], "additions": [fix]}
+    obs = _observation("StarVLA-GR00T", 3.1, own_method=True)
+    extracted = {"paper": "2402.00002", "observations": [obs]}
+    board = aggregate.aggregate([manual, extracted], {}, {})[0]
+    model = board["libero_pro"]["starvlagr00t"]
+    assert model["name"] == "StarVLA-GR00T"
+    assert model["paper"] == extracted["paper"]
+    assert model["metrics"]["mean_pos"]["reports"] == {fix["paper"]: 0.0}
+
+    obs["variant"] = True
+    with pytest.raises(ValueError, match="Unregistered model"):
+        aggregate.aggregate([manual, extracted], {}, {})
+
+
+def test_reviewed_overall_disambiguates_settings_and_follows_reextraction(tmp_path):
+    rows = [_observation("Net", 90.0, benchmark="libero_pro", cells={"overall": [row, 1]}) for row in (1, 2)]
+    result = {"paper": "2401.00001", "observations": rows}
+    path = tmp_path / "corrections.jsonl"
+    fix = _review(table="T1", label="Net", set={"use_reported_overall": True})
+    path.write_text(json.dumps(fix), encoding="utf-8")
+    with pytest.raises(ValueError, match="Ambiguous"):
+        aggregate.apply_corrections([result], path)
+    path.write_text(json.dumps(fix | {"overall_cell": [2, 1]}), encoding="utf-8")
+    assert not aggregate.apply_corrections([result], path)
+    rows[1]["overall"] = 0.0
+    board = aggregate.aggregate([result], {}, {"net": {"name": "Net"}})[0]["libero_pro"]
+    assert board["net"]["metrics"]["overall"]["median"] == 0.0
+
+
+def test_corrections_require_one_action_and_review_evidence(tmp_path):
+    path = tmp_path / "corrections.jsonl"
+    fix = _review(add={"label": "Net", "overall": 80})
+    for invalid in (fix | {"source": ""}, fix | {"set": {"drop": True}}, _review(set={"overall": 80})):
+        path.write_text(json.dumps(invalid), encoding="utf-8")
+        with pytest.raises(ValueError):
+            aggregate.apply_corrections([], path)
+
+
+def test_reviewed_score_validation():
+    benchmarks = extract.benchmarks()
+    meta = benchmarks["libero_pro"]
+    for scores in ({"typo": 80}, {"overall": 101}, {"mean_obj": -1}, {"mean_task": True}):
+        with pytest.raises(ValueError):
+            aggregate.reviewed_scores(scores, meta)
+    assert aggregate.reviewed_scores({"overall": 80}, meta) == {"overall": 80}
+    with pytest.raises(ValueError):
+        aggregate.reviewed_scores({"overall": 80}, benchmarks["robocasa"])
+    with pytest.raises(ValueError):
+        aggregate.reviewed_scores({"overall": 80}, {"external_only": True})
+
+
+def test_reviewed_libero_pro_results():
+    results = [
+        json.loads(line) for line in (aggregate.DATA / "observations.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert not aggregate.apply_corrections(results, aggregate.DATA / "corrections.jsonl")
+    results = [r for r in results if r["paper"] in {"2612.22941", "2612.17172"}]
+    board = aggregate.aggregate(results, *aggregate.load_models(aggregate.ROOT / "models.json"))[0]["libero_pro"]
+    astra = board["astrapearmax"]["metrics"]["overall"]
+    assert astra["reports"]["2612.17172"] == 73.1
+    assert astra["first_party"] is None
+    assert board["starvlafast"]["metrics"]["overall"]["reports"]["2612.22941"] == 44.34
+    assert board["starvlagr00t"]["metrics"]["mean_pos"]["reports"]["2612.22941"] == 0.0
+    fast = board["spar9bfast"]["metrics"]
+    assert fast["overall"]["reports"]["2612.22941"] == 80.25
+    assert fast["mean_pos_task"]["reports"]["2612.22941"] == 71.55
+    assert board["spar9bthink"]["metrics"]["overall"]["reports"]["2612.22941"] == 78.11
+
+
+def test_reviewed_suite_scores_take_precedence_over_reported_overall():
+    scores = {
+        f"{suite}_{axis}": value
+        for suite in ("goal", "spatial", "long", "object")
+        for axis, value in (("task", 70), ("pos", 80), ("sem", 95), ("obj", 85))
+    }
+    reviewed = aggregate.reviewed_scores({**scores, "overall": 99}, extract.benchmarks()["libero_pro"])
+    assert reviewed["mean_pos_task"] == 75
+    assert reviewed["overall"] == 82.5

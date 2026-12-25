@@ -240,7 +240,11 @@ Failures are isolated at the **episode level**. One episode crashing does not ab
 | Environment exception (`step()`/`reset()`) | Episode failed, environment re-initialized |
 | Protocol error (bad message) | Episode failed, error logged |
 
-All failures are recorded in structured results with `failure_reason`.
+The orchestrator records harness errors with `failure_reason`, `failure_detail` and `success=False`.
+Benchmarks can implement `get_error_metrics()` alongside `get_metric_keys()` to supply additional scores
+for these episodes. Only declare a value when the metric has a meaningful error score. The orchestrator
+records these values before live aggregation and SQLite export, so both paths use the same episode metrics.
+Normal task failures keep their measured scores. Skipped episodes are excluded.
 
 ## Planned Features
 
