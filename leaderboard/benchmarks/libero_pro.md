@@ -1,6 +1,7 @@
 ---
 benchmark: libero_pro
 display_name: LIBERO-Pro
+allow_reviewed_overall: true
 paper_url: https://arxiv.org/abs/2510.03827
 paperswithcode: https://paperswithcode.co/benchmark/libero-pro
 metric:
@@ -89,5 +90,5 @@ aggregation:
 ## Scoring
 - `{suite}_{perturbation}`: one suite under one perturbation, as printed.
 - `mean_{perturbation}`: that perturbation averaged over all four suites. The board computes it from the four suite cells when they are reported; a paper's own four-suite average is used otherwise. An average over fewer suites is not a `mean_` key.
-- `overall`: mean of `mean_task`, `mean_pos`, `mean_sem` and `mean_obj` (as in PEAR, 2611.18562); `ori` and `env` are left out.
+- `overall`: mean of `mean_task`, `mean_pos`, `mean_sem` and `mean_obj` (as in PEAR, 2611.18562). A reviewer may supply a reported overall after verifying the same four perturbations and equal weighting. Exclude `ori` and `env`.
 - `mean_pos_task`: mean of `mean_pos` and `mean_task`, for the many papers that report only those two.

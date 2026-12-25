@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import aggregate
@@ -289,3 +291,63 @@ def test_libero_pro_means_build_on_earlier_means():
         f"{suite}_{p}": v for suite in ("goal", "spatial", "long", "object") for p, v in (("pos", 20.0), ("task", 2.0))
     }
     assert aggregate.derive(scores, meta)["mean_pos_task"] == 11.0
+
+
+def test_manual_refresh_and_trust_gate(tmp_path, monkeypatch):
+    monkeypatch.setattr(papers, "ROOT", tmp_path)
+    monkeypatch.setattr(papers, "PAPERS", tmp_path / "papers.json")
+    monkeypatch.setattr(aggregate, "DATA", tmp_path)
+    rows = [{"paper": i, "benchmark": "libero_pro"} for i in ("2401.00001", "2401.00002")]
+    (tmp_path / "manual.jsonl").write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+    monkeypatch.setattr(papers, "lookup", lambda ids: {ids[0]: {"venue": "CoRL"}, ids[1]: {"citations": 0}})
+    listed = papers.refresh()
+    assert listed["2401.00001"]["cites"] == ["libero_pro"]
+    papers.PAPERS.write_text(json.dumps(listed), encoding="utf-8")
+    observations = tmp_path / "observations.jsonl"
+    observations.write_text("", encoding="utf-8")
+    results = aggregate.trusted_results(observations, papers.PAPERS)
+    assert [r["manual"] for r in results] == [[rows[0]]]
+
+
+def test_manual_overall_requires_review_and_yields_to_extracted_parts():
+    model = {"net": {"name": "Net", "paper": None}}
+    obs = _observation("Net", 99.0, benchmark="libero_pro")
+    result = {"paper": "2401.00001", "observations": [obs]}
+    assert not aggregate.aggregate([result], {}, model)[0]
+    entry = {
+        "benchmark": "libero_pro",
+        "source": "https://arxiv.org/html/2401.00001#S2.T1",
+        "note": "Four perturbations",
+        "by": "reviewer",
+        "results": {"net": {"overall": 85.0}},
+    }
+    result["manual"] = [entry]
+    metrics = aggregate.aggregate([result], {}, model)[0]["libero_pro"]["net"]["metrics"]
+    assert metrics["overall"]["reports"] == {"2401.00001": 85.0}
+    assert metrics["overall"]["sources"]["2401.00001"]["url"] == entry["source"]
+    obs["scores"] = dict.fromkeys(["mean_pos", "mean_task", "mean_obj", "mean_sem"], 70.0)
+    metrics = aggregate.aggregate([result], {}, model)[0]["libero_pro"]["net"]["metrics"]
+    assert metrics["overall"]["reports"] == {"2401.00001": 70.0}
+    assert "sources" not in metrics["overall"]
+
+
+def test_reviewed_score_validation():
+    meta = extract.benchmarks()["libero_pro"]
+    for scores in ({"typo": 80}, {"overall": 101}, {"mean_obj": -1}, {"mean_task": True}):
+        with pytest.raises(ValueError):
+            aggregate.reviewed_scores(scores, meta)
+    with pytest.raises(ValueError):
+        aggregate.reviewed_scores({"overall": 80}, LIBERO)
+
+
+def test_reviewed_libero_pro_results():
+    entries = papers.manual_entries(aggregate.DATA / "manual.jsonl")
+    results = [{"paper": e["paper"], "manual": [e], "observations": []} for e in entries]
+    board = aggregate.aggregate(results, *aggregate.load_models(aggregate.ROOT / "models.json"))[0]["libero_pro"]
+    pyrua = board["pyruacoder"]["metrics"]
+    assert pyrua["overall"]["first_party"] == round(645 / 800 * 100, 2)
+    assert pyrua["mean_pos_task"]["first_party"] == 80.25
+    assert board["spar9bfast"]["metrics"]["overall"]["first_party"] == 80.25
+    assert board["astra62pyruahigh"]["metrics"]["overall"]["median"] == 81.8
+    assert board["astrapyruamax"]["metrics"]["overall"]["median"] == 79.1
+    assert board["astrapearmax"]["metrics"]["overall"]["median"] == 73.1

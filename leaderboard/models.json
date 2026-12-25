@@ -6,6 +6,13 @@
    "go1"
   ]
  },
+ "apt": {
+  "name": "APT",
+  "paper": "2606.12366",
+  "names": [
+   "apt"
+  ]
+ },
  "arps": {
   "name": "ARPS",
   "paper": null,
@@ -13,6 +20,41 @@
    "arps",
    "defaultarps",
    "defaultarpsvjepa2"
+  ]
+ },
+ "astra62pyruahigh": {
+  "name": "GPT-6.2 Astra (PyRUA, high)",
+  "paper": null,
+  "names": [
+   "gpt6.2astrapyrua,high"
+  ]
+ },
+ "astralento": {
+  "name": "GPT-6 Astra (Lento, low)",
+  "paper": null,
+  "names": [
+   "gpt6astralento,low"
+  ]
+ },
+ "astrapearmax": {
+  "name": "GPT-6 Astra (PEAR, max)",
+  "paper": null,
+  "names": [
+   "gpt6astrapear,max"
+  ]
+ },
+ "astrapyruahigh": {
+  "name": "GPT-6 Astra (PyRUA, high)",
+  "paper": null,
+  "names": [
+   "gpt6astrapyrua,high"
+  ]
+ },
+ "astrapyruamax": {
+  "name": "GPT-6 Astra (PyRUA, max)",
+  "paper": null,
+  "names": [
+   "gpt6astrapyrua,max"
   ]
  },
  "bachmann2022multimae": {
@@ -796,13 +838,6 @@
   "paper": "2510.13054",
   "names": [
    "vla04b,fromclap"
-  ]
- },
- "gpt6astra": {
-  "name": "GPT-6 Astra",
-  "paper": null,
-  "names": [
-   "gpt6astra"
   ]
  },
  "gpt6astra+vla": {
@@ -2195,6 +2230,13 @@
    "behaviorpromptingpolicy"
   ]
  },
+ "pear27bxhigh": {
+  "name": "Qwen3.8-27B-PEAR (xhigh)",
+  "paper": "2611.18562",
+  "names": [
+   "qwen3.827bpearxhigh"
+  ]
+ },
  "pearrua": {
   "name": "PEAR RUA (LIBERO only)",
   "paper": "2611.18562",
@@ -2241,6 +2283,13 @@
    "ponderpounce9b",
    "ponderpounceqwen3.59b",
    "pp9b"
+  ]
+ },
+ "pyruacoder": {
+  "name": "PyRUA-Coder 1.0",
+  "paper": "2612.17172",
+  "names": [
+   "pyruacoder1.0"
   ]
  },
  "qi2025sofar": {
@@ -2297,6 +2346,28 @@
   "paper": "2607.07608",
   "names": [
    "lamemvla"
+  ]
+ },
+ "qwen35fast": {
+  "name": "Qwen3.5-9B Base (Fast)",
+  "paper": null,
+  "names": [
+   "qwen3.59bbasefast",
+   "qwen3.59bbasefastmode"
+  ]
+ },
+ "qwen38pyruaxhigh": {
+  "name": "Qwen3.8-27B (PyRUA, xhigh)",
+  "paper": null,
+  "names": [
+   "qwen3.827bpyrua,xhigh"
+  ]
+ },
+ "qwen38xhigh": {
+  "name": "Qwen3.8-27B Base (xhigh)",
+  "paper": null,
+  "names": [
+   "qwen3.827bbasexhigh"
   ]
  },
  "radford2021clip": {
@@ -2365,6 +2436,13 @@
   "names": [
    "rmt+modul",
    "rmtmodul"
+  ]
+ },
+ "rss": {
+  "name": "RSS",
+  "paper": null,
+  "names": [
+   "rss"
   ]
  },
  "sam2act+": {
@@ -2438,6 +2516,13 @@
    "simplememvla"
   ]
  },
+ "sol61pyruahigh": {
+  "name": "GPT-6.1 Sol (PyRUA, high)",
+  "paper": null,
+  "names": [
+   "gpt6.1solpyrua,high"
+  ]
+ },
  "song2025hume": {
   "name": "Hume",
   "paper": "2505.21432",
@@ -2473,11 +2558,57 @@
    "udvla+fastdvla"
   ]
  },
+ "spar27bfdpo": {
+  "name": "SPAR-27B (RoboDojo FDPO)",
+  "paper": "2612.22941",
+  "names": [
+   "spar27b+multitaskfdpo",
+   "spar27brobodojofdpo"
+  ]
+ },
+ "spar9bfast": {
+  "name": "SPAR-9B (Fast)",
+  "paper": "2612.22941",
+  "names": [
+   "spar9b,fastmode",
+   "spar9bfast"
+  ]
+ },
+ "spar9bfdpo": {
+  "name": "SPAR-9B (RoboDojo FDPO)",
+  "paper": "2612.22941",
+  "names": [
+   "spar9b+multitaskfdpo",
+   "spar9brobodojofdpo"
+  ]
+ },
+ "spar9bthink": {
+  "name": "SPAR-9B (Think)",
+  "paper": "2612.22941",
+  "names": [
+   "spar9b,thinkmode",
+   "spar9bthink"
+  ]
+ },
  "starvlacommunity2026starvlaoft": {
   "name": "StarVLA-OFT",
   "paper": "2604.05014",
   "names": [
    "starvlaoft"
+  ]
+ },
+ "starvlafast": {
+  "name": "StarVLA-FAST",
+  "paper": null,
+  "names": [
+   "starvlafast"
+  ]
+ },
+ "starvlagr00t": {
+  "name": "StarVLA-GR00T",
+  "paper": null,
+  "names": [
+   "starvlagr00t"
   ]
  },
  "sun2025geovla": {

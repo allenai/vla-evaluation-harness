@@ -297,3 +297,5 @@
 {"paper": "2611.32206", "table": "A4.T17", "label": "+ CAG", "benchmark": "libero_pro", "set": {"label": "π_0.5 + CAG"}, "why": "Tables S17 and S18 abbreviate the π₀.₅ + CAG baseline from Table 1.", "by": "codex"}
 {"paper": "2611.32206", "table": "A4.T18.0", "label": "+ CAG", "benchmark": "libero_pro", "set": {"label": "π_0.5 + CAG"}, "why": "Tables S17 and S18 abbreviate the π₀.₅ + CAG baseline from Table 1.", "by": "codex"}
 {"paper": "2611.32206", "table": "A4.T18.1", "label": "+ CAG", "benchmark": "libero_pro", "set": {"label": "π_0.5 + CAG"}, "why": "Tables S17 and S18 abbreviate the π₀.₅ + CAG baseline from Table 1.", "by": "codex"}
+{"paper": "2612.18627", "table": "S3.T1", "label": "GPT-6 Astra", "benchmark": "libero_pro", "set": {"label": "GPT-6 Astra (Lento, low)"}, "why": "Table 1 specifies low effort in the Lento harness. Table 4 repeats that baseline.", "by": "codex"}
+{"paper": "2612.18627", "table": "S4.T4", "label": "GPT-6 Astra", "benchmark": "libero_pro", "set": {"label": "GPT-6 Astra (Lento, low)"}, "why": "Table 1 specifies low effort in the Lento harness. Table 4 repeats that baseline.", "by": "codex"}

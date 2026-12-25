@@ -30,6 +30,12 @@ FIELDS = "externalIds,title,venue,citationCount,publicationDate"
 MIN_CITATIONS_PER_MONTH = 2
 
 
+def manual_entries(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
 def trusted(arxiv_id: str, paper: dict, today: datetime.date) -> bool:
     """Peer-reviewed venue, or cited at least twice a month since it appeared on arXiv."""
     venue = paper.get("venue") or ""
@@ -93,7 +99,7 @@ def lookup(arxiv_ids: list[str]) -> dict[str, dict]:
 
 def refresh() -> dict[str, dict]:
     papers: dict[str, dict] = {}
-    own: dict[str, list[str]] = {}
+    direct: dict[str, list[str]] = {}
     for path in sorted((ROOT / "benchmarks").glob("*.md")):
         if path.stem == "_global":
             continue
@@ -101,14 +107,17 @@ def refresh() -> dict[str, dict]:
         match = re.search(r"arxiv\.org/abs/(\d{4}\.\d{4,5})", meta.get("paper_url") or "")
         if meta.get("external_only") or not match:
             continue
-        own.setdefault(match.group(1), []).append(path.stem)
+        direct.setdefault(match.group(1), []).append(path.stem)
         found = citing(match.group(1))
         print(f"{path.stem:14s} cited by {len(found)} arXiv papers", flush=True)
         for citing_id, paper in found.items():
             papers.setdefault(citing_id, {**paper, "cites": []})["cites"].append(path.stem)
-    for arxiv_id, paper in lookup(sorted(own)).items():  # each benchmark's paper reports its own baselines
+    # A verified citation can disappear from the reverse index. Still refresh the paper's eligibility.
+    for entry in manual_entries(PAPERS.with_name("manual.jsonl")):
+        direct.setdefault(entry["paper"], []).append(entry["benchmark"])
+    for arxiv_id, paper in lookup(sorted(direct)).items():
         entry = papers.setdefault(arxiv_id, {**paper, "cites": []})
-        entry["cites"] = sorted({*entry["cites"], *own[arxiv_id]})
+        entry["cites"] = sorted({*entry["cites"], *direct[arxiv_id]})
     return dict(sorted(papers.items()))
 
 

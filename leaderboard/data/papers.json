@@ -4833,7 +4833,7 @@
 "2612.22658": {"title": "ScaleMore: Scaling Object Motion Representations for Robotic Manipulation", "venue": "", "citations": 0, "date": "2026-12-14", "cites": ["libero"]},
 "2612.22791": {"title": "Bayesian-RUA: Posterior-Guided Epistemic Control Across Robot-Use Agents", "venue": "arXiv.org", "citations": 1, "date": "2026-12-14", "cites": ["libero_pro"]},
 "2612.22905": {"title": "Spotlight-WAM: Interaction Grounding for Few-Shot Robot Manipulation", "venue": "", "citations": 0, "date": "2026-12-14", "cites": ["libero"]},
-"2612.22941": {"title": "Scaling Native Robot Control in Foundation Models from Pre-Training to Real-Time Deployment", "venue": "arXiv.org", "citations": 0, "date": "2026-12-14", "cites": ["calvin", "libero", "libero_pro"]},
+"2612.22941": {"title": "Scaling Native Robot Use in Foundation Models from Pre-Training to Real-Time Deployment", "venue": "", "citations": 4, "date": "2026-12-14", "cites": ["calvin", "libero", "libero_pro"]},
 "2612.22942": {"title": "Track Action Model: Repurposing a 3D Point Tracker as a Generalizable Manipulation Policy", "venue": "arXiv.org", "citations": 0, "date": "2026-12-14", "cites": ["libero", "libero_pro", "robocasa", "simpler_env"]},
 "2612.22954": {"title": "Don't Retrain, Re-Frame: Kinematic Re-Anchoring as a Geometric Interface for Spatial Generalization of Frozen VLAs", "venue": "", "citations": 0, "date": "2026-12-14", "cites": ["libero", "libero_pro"]},
 "2612.22959": {"title": "AtomHarness: Atomic-Level Harnessing for Efficient Agentic Robots", "venue": "arXiv.org", "citations": 1, "date": "2026-12-14", "cites": ["libero", "libero_pro"]},
