@@ -293,42 +293,85 @@ def test_libero_pro_means_build_on_earlier_means():
     assert aggregate.derive(scores, meta)["mean_pos_task"] == 11.0
 
 
-def test_manual_refresh_and_trust_gate(tmp_path, monkeypatch):
-    monkeypatch.setattr(papers, "ROOT", tmp_path)
-    monkeypatch.setattr(papers, "PAPERS", tmp_path / "papers.json")
-    monkeypatch.setattr(aggregate, "DATA", tmp_path)
-    rows = [{"paper": i, "benchmark": "libero_pro"} for i in ("2401.00001", "2401.00002")]
-    (tmp_path / "manual.jsonl").write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
-    monkeypatch.setattr(papers, "lookup", lambda ids: {ids[0]: {"venue": "CoRL"}, ids[1]: {"citations": 0}})
-    listed = papers.refresh()
-    assert listed["2401.00001"]["cites"] == ["libero_pro"]
-    papers.PAPERS.write_text(json.dumps(listed), encoding="utf-8")
-    observations = tmp_path / "observations.jsonl"
-    observations.write_text("", encoding="utf-8")
-    results = aggregate.trusted_results(observations, papers.PAPERS)
-    assert [r["manual"] for r in results] == [[rows[0]]]
-
-
-def test_manual_overall_requires_review_and_yields_to_extracted_parts():
-    model = {"net": {"name": "Net", "paper": None}}
-    obs = _observation("Net", 99.0, benchmark="libero_pro")
-    result = {"paper": "2401.00001", "observations": [obs]}
-    assert not aggregate.aggregate([result], {}, model)[0]
-    entry = {
+def _review(**action):
+    return {
+        "paper": "2401.00001",
         "benchmark": "libero_pro",
         "source": "https://arxiv.org/html/2401.00001#S2.T1",
-        "note": "Four perturbations",
+        "why": "Four perturbations",
         "by": "reviewer",
-        "results": {"net": {"overall": 85.0}},
+        **action,
     }
-    result["manual"] = [entry]
-    metrics = aggregate.aggregate([result], {}, model)[0]["libero_pro"]["net"]["metrics"]
-    assert metrics["overall"]["reports"] == {"2401.00001": 85.0}
-    assert metrics["overall"]["sources"]["2401.00001"]["url"] == entry["source"]
+
+
+def test_reviewed_refresh_and_trust_gate(tmp_path, monkeypatch):
+    monkeypatch.setattr(papers, "ROOT", tmp_path)
+    monkeypatch.setattr(papers, "PAPERS", tmp_path / "papers.json")
+    fixes = [
+        _review(add={"label": "Net", "overall": 85.0}),
+        _review(paper="2401.00002", table="T1", label="Net", set={"use_reported_overall": True}),
+        {"paper": "2401.00003", "table": "T1", "label": "*", "set": {"variant": True}},
+    ]
+    (tmp_path / "corrections.jsonl").write_text("\n".join(map(json.dumps, fixes)), encoding="utf-8")
+    monkeypatch.setattr(papers, "lookup", lambda ids: {i: {"citations": 0} for i in ids})
+    listed = papers.refresh()
+    assert set(listed) == {"2401.00001", "2401.00002"}
+    assert listed["2401.00001"]["cites"] == ["libero_pro"]
+    observations = tmp_path / "observations.jsonl"
+    observations.write_text("", encoding="utf-8")
+    papers.PAPERS.write_text(json.dumps(listed), encoding="utf-8")
+    assert not aggregate.trusted_results(observations, papers.PAPERS)
+    listed["2401.00001"]["venue"] = "CoRL"
+    papers.PAPERS.write_text(json.dumps(listed), encoding="utf-8")
+    results = aggregate.trusted_results(observations, papers.PAPERS)
+    assert [r["additions"] for r in results] == [[fixes[0]]]
+
+
+@pytest.mark.parametrize("reported", [True, False])
+def test_reviewed_overall_fills_gaps_and_yields_to_extracted_parts(tmp_path, reported):
+    models = {"net": {"name": "Net", "paper": None}}
+    obs = _observation("Net", 85.0, benchmark="libero_pro")
+    result = {"paper": "2401.00001", "observations": [obs]}
+    assert not aggregate.aggregate([result], {}, models)[0]
+    fix = (
+        _review(table="T1", label="Net", set={"use_reported_overall": True})
+        if reported
+        else _review(add={"label": "Net", "overall": 99.0})
+    )
+    path = tmp_path / "corrections.jsonl"
+    path.write_text(json.dumps(fix), encoding="utf-8")
+    assert not aggregate.apply_corrections([result], path)
+    metrics = aggregate.aggregate([result], {}, models)[0]["libero_pro"]["net"]["metrics"]
+    assert metrics["overall"]["reports"] == {"2401.00001": 85.0 if reported else 99.0}
+    assert metrics["overall"]["sources"]["2401.00001"]["url"] == fix["source"]
     obs["scores"] = dict.fromkeys(["mean_pos", "mean_task", "mean_obj", "mean_sem"], 70.0)
-    metrics = aggregate.aggregate([result], {}, model)[0]["libero_pro"]["net"]["metrics"]
+    metrics = aggregate.aggregate([result], {}, models)[0]["libero_pro"]["net"]["metrics"]
     assert metrics["overall"]["reports"] == {"2401.00001": 70.0}
     assert "sources" not in metrics["overall"]
+
+
+def test_reviewed_overall_disambiguates_settings_and_follows_reextraction(tmp_path):
+    rows = [_observation("Net", 90.0, benchmark="libero_pro", cells={"overall": [row, 1]}) for row in (1, 2)]
+    result = {"paper": "2401.00001", "observations": rows}
+    path = tmp_path / "corrections.jsonl"
+    fix = _review(table="T1", label="Net", set={"use_reported_overall": True})
+    path.write_text(json.dumps(fix), encoding="utf-8")
+    with pytest.raises(ValueError, match="Ambiguous"):
+        aggregate.apply_corrections([result], path)
+    path.write_text(json.dumps(fix | {"overall_cell": [2, 1]}), encoding="utf-8")
+    assert not aggregate.apply_corrections([result], path)
+    rows[1]["overall"] = 0.0
+    board = aggregate.aggregate([result], {}, {"net": {"name": "Net"}})[0]["libero_pro"]
+    assert board["net"]["metrics"]["overall"]["median"] == 0.0
+
+
+def test_corrections_require_one_action_and_review_evidence(tmp_path):
+    path = tmp_path / "corrections.jsonl"
+    fix = _review(add={"label": "Net", "overall": 80})
+    for invalid in (fix | {"source": ""}, fix | {"set": {"drop": True}}, _review(set={"overall": 80})):
+        path.write_text(json.dumps(invalid), encoding="utf-8")
+        with pytest.raises(ValueError):
+            aggregate.apply_corrections([], path)
 
 
 def test_reviewed_score_validation():
@@ -341,8 +384,11 @@ def test_reviewed_score_validation():
 
 
 def test_reviewed_libero_pro_results():
-    entries = papers.manual_entries(aggregate.DATA / "manual.jsonl")
-    results = [{"paper": e["paper"], "manual": [e], "observations": []} for e in entries]
+    results = [
+        json.loads(line) for line in (aggregate.DATA / "observations.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert not aggregate.apply_corrections(results, aggregate.DATA / "corrections.jsonl")
+    results = [r for r in results if r["paper"] in {"2612.22941", "2612.17172"}]
     board = aggregate.aggregate(results, *aggregate.load_models(aggregate.ROOT / "models.json"))[0]["libero_pro"]
     astra = board["astrapearmax"]["metrics"]["overall"]
     assert astra["reports"]["2612.17172"] == 73.1

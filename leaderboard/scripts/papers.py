@@ -30,7 +30,7 @@ FIELDS = "externalIds,title,venue,citationCount,publicationDate"
 MIN_CITATIONS_PER_MONTH = 2
 
 
-def manual_entries(path: Path) -> list[dict]:
+def read_corrections(path: Path) -> list[dict]:
     if not path.exists():
         return []
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -113,8 +113,9 @@ def refresh() -> dict[str, dict]:
         for citing_id, paper in found.items():
             papers.setdefault(citing_id, {**paper, "cites": []})["cites"].append(path.stem)
     # A verified citation can disappear from the reverse index. Still refresh the paper's eligibility.
-    for entry in manual_entries(PAPERS.with_name("manual.jsonl")):
-        direct.setdefault(entry["paper"], []).append(entry["benchmark"])
+    for fix in read_corrections(PAPERS.with_name("corrections.jsonl")):
+        if "add" in fix or fix.get("set", {}).get("use_reported_overall"):
+            direct.setdefault(fix["paper"], []).append(fix["benchmark"])
     for arxiv_id, paper in lookup(sorted(direct)).items():
         entry = papers.setdefault(arxiv_id, {**paper, "cites": []})
         entry["cites"] = sorted({*entry["cites"], *direct[arxiv_id]})

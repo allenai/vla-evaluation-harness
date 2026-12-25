@@ -23,7 +23,7 @@ from pathlib import Path
 
 import yaml
 
-from papers import manual_entries, trusted
+from papers import read_corrections, trusted
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -171,12 +171,17 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
     }
     cells: dict[tuple[str, str, str], dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     settings: dict[tuple[str, str, str, str], dict[str, set[float]]] = defaultdict(lambda: defaultdict(set))
+    reviewed: list[tuple[str, dict, dict]] = []
     labels: dict[str, Counter] = defaultdict(Counter)
     claimed: dict[str, set[str]] = defaultdict(set)  # model -> papers presenting it as their own method
     stats: Counter = Counter()
     by_paper_model = Counter(paper for paper in own_papers.values() if paper)
     sole_model = {paper: key for key, paper in own_papers.items() if paper and by_paper_model[paper] == 1}
     for result in results:
+        for fix in result.get("additions", []):
+            scores = fix["add"].copy()
+            name = normalize(scores.pop("label"))
+            reviewed.append((names.get(name, name), scores, fix))
         # Scaling replaces scores and overall. Keep the extracted values for review and repeat builds.
         observations = [o.copy() for o in result["observations"]]
         percent_scale(observations, metas)
@@ -206,6 +211,8 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             metrics = {key: score for key, score in derive(o["scores"], meta).items() if key in score_keys(meta)}
             if (score := overall(o, meta)) is not None:
                 metrics["overall"] = score
+            elif "overall_source" in o:
+                reviewed.append((model, {"overall": o["overall"]}, o["overall_source"]))
             for metric, score in metrics.items():
                 settings[model, o["benchmark"], result["paper"], o["label"]][metric].add(score)
             stats["used"] += 1
@@ -216,22 +223,17 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
             cells[model, benchmark, metric][paper].extend(values)
     # Fill gaps only. Re-extraction may already supply a score for this model and paper.
     sources: dict[tuple[str, str, str], dict] = defaultdict(dict)
-    for result in results:
-        paper = result["paper"]
-        for entry in result.get("manual", []):
-            benchmark = entry["benchmark"]
-            if not entry["source"].startswith("https://") or not entry["note"] or not entry["by"]:
-                raise ValueError(f"Missing provenance for {paper}")
-            for model, scores in entry["results"].items():
-                if model not in models:
-                    raise ValueError(f"Unregistered model: {model}")
-                for metric, value in reviewed_scores(scores, metas[benchmark]).items():
-                    key = model, benchmark, metric
-                    if paper in sources[key]:
-                        raise ValueError(f"Duplicate manual score for {paper}: {key}")
-                    if paper not in cells[key]:
-                        cells[key][paper].append(value)
-                        sources[key][paper] = {"url": entry["source"], "note": entry["note"]}
+    for model, scores, fix in reviewed:
+        paper, benchmark = fix["paper"], fix["benchmark"]
+        if model not in models:
+            raise ValueError(f"Unregistered model: {model}")
+        for metric, value in reviewed_scores(scores, metas[benchmark]).items():
+            key = model, benchmark, metric
+            if paper in sources[key]:
+                raise ValueError(f"Duplicate reviewed score for {paper}: {key}")
+            if paper not in cells[key]:
+                cells[key][paper].append(value)
+                sources[key][paper] = {"url": fix["source"], "note": fix["why"]}
     out: dict = defaultdict(dict)
     for (model, benchmark, metric), by_paper in sorted(cells.items()):
         # the model's own paper is the one models.json names, else the only paper that presents it as its own
@@ -266,31 +268,49 @@ def _pool_tables(scores: dict[str, set[float]], meta: dict) -> None:
 
 
 def apply_corrections(results: list[dict], path: Path) -> list[str]:
-    """Overlay reviewed judgments on the machine extraction, in place; returns corrections that matched nothing.
-
-    A correction names rows by paper, table and label ("*" for every row of the table), optionally narrowed to one
-    `benchmark`, and sets any of `variant`, `deviation`, `label`, `benchmark` or `drop`. It survives re-extraction
-    because it lives apart.
-    """
-    if not path.exists():
-        return []
+    """Apply row edits and collect sourced additions. Report selectors that no longer match."""
     by_paper = {result["paper"]: result for result in results}
     stale = []
-    for line in filter(None, path.read_text(encoding="utf-8").splitlines()):
-        fix = json.loads(line)
+    for fix in read_corrections(path):
+        paper = fix["paper"]
+        if ("add" in fix) == ("set" in fix):
+            raise ValueError(f"Expected exactly one of add or set for {paper}")
+        changes = fix.get("set", {})
+        reported = changes.get("use_reported_overall", False)
+        if ("add" in fix or reported) and not (
+            fix.get("benchmark") and fix.get("source", "").startswith("https://") and fix.get("why") and fix.get("by")
+        ):
+            raise ValueError(f"Missing provenance for {paper}")
+        if "add" in fix:
+            if paper not in by_paper:
+                result = {"paper": paper, "status": "manual", "observations": []}
+                results.append(result)
+                by_paper[paper] = result
+            by_paper[paper].setdefault("additions", []).append(fix)
+            continue
+        if changes.keys() - {"variant", "deviation", "label", "benchmark", "drop", "use_reported_overall"}:
+            raise ValueError(f"Unsupported correction for {paper}: {changes}")
         rows = [
             o
-            for o in by_paper.get(fix["paper"], {}).get("observations", [])
+            for o in by_paper.get(paper, {}).get("observations", [])
             if o["table"] == fix["table"]
             and fix["label"] in ("*", o["label"])
             and fix.get("benchmark", o["benchmark"]) == o["benchmark"]
+            and ("overall_cell" not in fix or o.get("cells", {}).get("overall") == fix["overall_cell"])
         ]
         if not rows:
-            stale.append(f"{fix['paper']} {fix['table']} {fix['label']!r}")
+            stale.append(f"{paper} {fix['table']} {fix['label']!r}")
+            continue
+        if reported and len(rows) != 1:
+            raise ValueError(f"Ambiguous reported overall for {paper} {fix['table']} {fix['label']!r}")
+        if reported and "benchmark" in changes:
+            raise ValueError(f"Correct the benchmark before reviewing its overall for {paper}")
         for o in rows:
-            o.update({k: v for k, v in fix["set"].items() if k != "drop"})
-        if fix["set"].get("drop"):
-            result = by_paper[fix["paper"]] if rows else {"observations": []}
+            o.update({k: v for k, v in changes.items() if k not in ("drop", "use_reported_overall")})
+            if reported:
+                o["overall_source"] = fix
+        if changes.get("drop"):
+            result = by_paper[paper]
             result["observations"] = [o for o in result["observations"] if all(o is not row for row in rows)]
     return stale
 
@@ -299,14 +319,9 @@ def trusted_results(observations: Path, papers: Path) -> list[dict]:
     """Combine extracted and reviewed results before applying the same paper eligibility test."""
     listed, today = json.loads(papers.read_text(encoding="utf-8")), datetime.date.today()
     results = [json.loads(line) for line in observations.read_text(encoding="utf-8").splitlines()]
-    for stale in apply_corrections(results, DATA / "corrections.jsonl"):
+    for stale in apply_corrections(results, papers.with_name("corrections.jsonl")):
         print(f"correction matches no row (paper re-extracted?): {stale}")
-    by_paper = {r["paper"]: r for r in results}
-    for entry in manual_entries(papers.with_name("manual.jsonl")):
-        paper = entry["paper"]
-        result = by_paper.setdefault(paper, {"paper": paper, "status": "manual", "observations": []})
-        result.setdefault("manual", []).append(entry)
-    return [r for i, r in by_paper.items() if i in listed and trusted(i, listed[i], today)]
+    return [r for r in results if r["paper"] in listed and trusted(r["paper"], listed[r["paper"]], today)]
 
 
 def main() -> None:

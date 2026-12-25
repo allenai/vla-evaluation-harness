@@ -19,8 +19,7 @@ details. Both can contain errors. The harness's own runs are in [docs/benchmarks
 | Which cells hold which method's scores | `scripts/extract.py` → `data/observations.jsonl` | **one call per paper** |
 | Read the numbers from those cells and check them | `extract.verify` | no |
 | Same model across papers; median, most reported value, other values | `scripts/aggregate.py`, `models.json` | no |
-| Reviewed judgments laid over the extraction | `data/corrections.jsonl` | by a stronger model or a person |
-| Verified results missing from the aggregation | `data/manual.jsonl` | reviewed against the cited source |
+| Reviewed row edits and sourced additions | `data/corrections.jsonl` | by a stronger model or a person |
 | What to review next, largest effect first | `scripts/review.py` | no |
 | Static site | `scripts/build.py`, `site/` | no |
 
