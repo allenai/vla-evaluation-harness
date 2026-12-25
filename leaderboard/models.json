@@ -22,39 +22,11 @@
    "defaultarpsvjepa2"
   ]
  },
- "astra62pyruahigh": {
-  "name": "GPT-6.2 Astra (PyRUA, high)",
-  "paper": null,
-  "names": [
-   "gpt6.2astrapyrua,high"
-  ]
- },
  "astralento": {
   "name": "GPT-6 Astra (Lento, low)",
   "paper": null,
   "names": [
    "gpt6astralento,low"
-  ]
- },
- "astrapearmax": {
-  "name": "GPT-6 Astra (PEAR, max)",
-  "paper": null,
-  "names": [
-   "gpt6astrapear,max"
-  ]
- },
- "astrapyruahigh": {
-  "name": "GPT-6 Astra (PyRUA, high)",
-  "paper": null,
-  "names": [
-   "gpt6astrapyrua,high"
-  ]
- },
- "astrapyruamax": {
-  "name": "GPT-6 Astra (PyRUA, max)",
-  "paper": null,
-  "names": [
-   "gpt6astrapyrua,max"
   ]
  },
  "bachmann2022multimae": {
@@ -2285,13 +2257,6 @@
    "pp9b"
   ]
  },
- "pyruacoder": {
-  "name": "PyRUA-Coder 1.0",
-  "paper": "2612.17172",
-  "names": [
-   "pyruacoder1.0"
-  ]
- },
  "qi2025sofar": {
   "name": "SoFar",
   "paper": "2502.13143",
@@ -2354,13 +2319,6 @@
   "names": [
    "qwen3.59bbasefast",
    "qwen3.59bbasefastmode"
-  ]
- },
- "qwen38pyruaxhigh": {
-  "name": "Qwen3.8-27B (PyRUA, xhigh)",
-  "paper": null,
-  "names": [
-   "qwen3.827bpyrua,xhigh"
   ]
  },
  "qwen38xhigh": {
@@ -2514,13 +2472,6 @@
   "paper": "2609.05533",
   "names": [
    "simplememvla"
-  ]
- },
- "sol61pyruahigh": {
-  "name": "GPT-6.1 Sol (PyRUA, high)",
-  "paper": null,
-  "names": [
-   "gpt6.1solpyrua,high"
   ]
  },
  "song2025hume": {

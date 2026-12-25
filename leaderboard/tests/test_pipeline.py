@@ -344,10 +344,18 @@ def test_reviewed_libero_pro_results():
     entries = papers.manual_entries(aggregate.DATA / "manual.jsonl")
     results = [{"paper": e["paper"], "manual": [e], "observations": []} for e in entries]
     board = aggregate.aggregate(results, *aggregate.load_models(aggregate.ROOT / "models.json"))[0]["libero_pro"]
-    pyrua = board["pyruacoder"]["metrics"]
-    assert pyrua["overall"]["first_party"] == round(645 / 800 * 100, 2)
-    assert pyrua["mean_pos_task"]["first_party"] == 80.25
-    assert board["spar9bfast"]["metrics"]["overall"]["first_party"] == 80.25
-    assert board["astra62pyruahigh"]["metrics"]["overall"]["median"] == 81.8
-    assert board["astrapyruamax"]["metrics"]["overall"]["median"] == 79.1
-    assert board["astrapearmax"]["metrics"]["overall"]["median"] == 73.1
+    fast = board["spar9bfast"]["metrics"]
+    assert fast["overall"]["reports"]["2612.22941"] == 80.25
+    assert fast["mean_pos_task"]["reports"]["2612.22941"] == 71.55
+    assert board["spar9bthink"]["metrics"]["overall"]["reports"]["2612.22941"] == 78.11
+
+
+def test_reviewed_suite_scores_take_precedence_over_reported_overall():
+    scores = {
+        f"{suite}_{axis}": value
+        for suite in ("goal", "spatial", "long", "object")
+        for axis, value in (("task", 70), ("pos", 80), ("sem", 95), ("obj", 85))
+    }
+    reviewed = aggregate.reviewed_scores({**scores, "overall": 99}, extract.benchmarks()["libero_pro"])
+    assert reviewed["mean_pos_task"] == 75
+    assert reviewed["overall"] == 82.5
