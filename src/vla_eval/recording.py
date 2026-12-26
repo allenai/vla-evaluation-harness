@@ -218,12 +218,41 @@ class RecordingStore:
             )
 
     def seed_queue(self, eval_id: str, task_idxs: list[int]) -> None:
-        """Add an entry's work items once; every shard computes the same list."""
+        """Create an entry's work queue once; reject a different work list on resume."""
         with self.transaction():
-            self._conn.executemany(
-                "INSERT OR IGNORE INTO work_queue (eval_id, item, task_idx) VALUES (?, ?, ?)",
-                [(eval_id, i, t) for i, t in enumerate(task_idxs)],
+            rows = self._conn.execute(
+                "SELECT item, task_idx FROM work_queue WHERE eval_id = ? ORDER BY item", (eval_id,)
             )
+            stored = 0
+            try:
+                for position, (item, stored_task_idx) in enumerate(rows):
+                    if position >= len(task_idxs):
+                        raise ValueError(
+                            f"Work queue for evaluation {eval_id!r} has more items than the current work list "
+                            f"({len(task_idxs)}); restore the original work selection and ordering, or use a "
+                            "different evaluation ID."
+                        )
+                    if item != position or stored_task_idx != task_idxs[position]:
+                        raise ValueError(
+                            f"Work queue for evaluation {eval_id!r} differs from the current work list at item "
+                            f"{position} (stored item={item}, task_idx={stored_task_idx}; current task_idx="
+                            f"{task_idxs[position]}); restore the original work selection and ordering, or use a "
+                            "different evaluation ID."
+                        )
+                    stored += 1
+            finally:
+                rows.close()
+            if stored != len(task_idxs):
+                if stored:
+                    raise ValueError(
+                        f"Work queue for evaluation {eval_id!r} has {stored} item(s) but the current work list has "
+                        f"{len(task_idxs)}; restore the original work selection and ordering, or use a different "
+                        "evaluation ID."
+                    )
+                self._conn.executemany(
+                    "INSERT OR IGNORE INTO work_queue (eval_id, item, task_idx) VALUES (?, ?, ?)",
+                    [(eval_id, i, t) for i, t in enumerate(task_idxs)],
+                )
 
     def claim(
         self,
