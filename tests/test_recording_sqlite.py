@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -873,3 +874,427 @@ def test_finish_claimed_leaves_unclaimed_items(tmp_path: Path) -> None:
     store.finish_claimed("ev", [0, 1])
     assert store.queue_progress("ev") == (1, 2)
     store.close()
+
+
+# ---------------------------------------------------------------------------
+# Work queue compatibility
+# ---------------------------------------------------------------------------
+
+
+def _queue_rows(store: RecordingStore, eval_id: str) -> list[tuple[int, int, int | None, int]]:
+    return store._conn.execute(
+        "SELECT item, task_idx, shard_id, done FROM work_queue WHERE eval_id = ? ORDER BY item", (eval_id,)
+    ).fetchall()
+
+
+def _snapshot_tables(store: RecordingStore) -> dict[str, list[tuple]]:
+    tables = ("run_metadata", "eval_metadata", "eval_shards", "episode_results", "work_queue", "step_rows")
+    return {table: store._conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall() for table in tables}
+
+
+def _join_threads(threads: list[threading.Thread]) -> None:
+    for thread in threads:
+        thread.join(timeout=15)
+        assert not thread.is_alive(), "worker thread did not finish"
+
+
+def test_work_queue_fresh_and_identical_resume(tmp_path: Path) -> None:
+    store = RecordingStore(tmp_path / "q.sqlite")
+    try:
+        store.seed_queue("fresh", [0, 0, 1, 1])
+        expected = [(0, 0, None, 0), (1, 0, None, 0), (2, 1, None, 0), (3, 1, None, 0)]
+        assert _queue_rows(store, "fresh") == expected
+        store.seed_queue("fresh", [0, 0, 1, 1])  # identical resume is idempotent and preserves repeats
+        assert _queue_rows(store, "fresh") == expected
+
+        store.seed_queue("empty", [])
+        store.seed_queue("empty", [])
+        assert _queue_rows(store, "empty") == []
+        assert store.queue_progress("empty") == (0, 0)
+        assert store.claim("empty", 0, None, 1) is None
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize(
+    ("original", "incoming"),
+    [
+        ([0, 1], [0]),
+        ([0, 1], [0, 1, 2]),
+        ([0, 1], [1, 0]),
+        ([0, 0, 1], [0, 1, 1]),
+        ([0, 0, 1, 1], [0, 0]),
+        ([0, 1], []),
+        ([0, 1], [2, 1]),
+    ],
+)
+def test_work_queue_rejects_changed_work_list_and_preserves_state(
+    tmp_path: Path, original: list[int], incoming: list[int]
+) -> None:
+    store = RecordingStore(tmp_path / "q.sqlite")
+    try:
+        store.set_run_metadata("ev", {"tracking": {"report_to": "none"}})
+        store.upsert_eval_metadata("ev", "demo", {"benchmark": "demo", "config": {"x": 1}})
+        store.set_shard_complete("ev", 0, 2, complete=False)
+        store.seed_queue("ev", original)
+        assert store.claim("ev", shard_id=0, task_idx=None, num_shards=2) == 0
+        store.finish("ev", 0)
+        assert store.claim("ev", shard_id=0, task_idx=None, num_shards=2) == 1
+        store.upsert_episode_result(
+            sid="s",
+            eid="e",
+            eval_id="ev",
+            task_name="task_0",
+            episode_id=0,
+            status="success",
+            metrics={"success": True},
+            steps=1,
+            elapsed_sec=0.1,
+            context={"task_idx": 0, "episode_id": 0},
+            jsonl_path="",
+            failure_reason=None,
+            failure_detail=None,
+        )
+        store.upsert_step_rows("s", "e", {0: {"reward": 1.0}})
+        before = _snapshot_tables(store)
+
+        with pytest.raises(ValueError) as excinfo:
+            store.seed_queue("ev", incoming)
+
+        message = str(excinfo.value)
+        assert "ev" in message
+        assert "restore the original work selection and ordering" in message
+        assert "different evaluation ID" in message
+        assert _snapshot_tables(store) == before
+    finally:
+        store.close()
+
+
+def test_work_queue_validation_checks_item_positions(tmp_path: Path) -> None:
+    """A legacy/malformed queue whose task order matches but item numbers do not is rejected."""
+    store = RecordingStore(tmp_path / "q.sqlite")
+    try:
+        store._conn.executemany(
+            "INSERT INTO work_queue (eval_id, item, task_idx) VALUES (?, ?, ?)",
+            [("ev", 0, 0), ("ev", 2, 1)],
+        )
+        with pytest.raises(ValueError, match="at item 1"):
+            store.seed_queue("ev", [0, 1])
+        assert _queue_rows(store, "ev") == [(0, 0, None, 0), (2, 1, None, 0)]
+    finally:
+        store.close()
+
+
+def test_work_queue_empty_initialization_is_indistinguishable_without_rows(tmp_path: Path) -> None:
+    """Empty seeding creates no persisted marker, so a later non-empty seed initializes the queue."""
+    store = RecordingStore(tmp_path / "q.sqlite")
+    try:
+        store.seed_queue("ev", [])
+        store.seed_queue("ev", [])
+        assert store.queue_progress("ev") == (0, 0)
+        store.seed_queue("ev", [0, 1])
+        assert _queue_rows(store, "ev") == [(0, 0, None, 0), (1, 1, None, 0)]
+        with pytest.raises(ValueError, match="different evaluation ID"):
+            store.seed_queue("ev", [])
+    finally:
+        store.close()
+
+
+def test_work_queue_restart_preserves_compatibility_and_results(tmp_path: Path) -> None:
+    db = tmp_path / "q.sqlite"
+    first = RecordingStore(db)
+    first.upsert_eval_metadata("ev", "demo", {"benchmark": "demo", "config": {"x": 1}})
+    first.seed_queue("ev", [0, 1])
+    assert first.claim("ev", shard_id=0, task_idx=None, num_shards=2) == 0
+    first.finish("ev", 0)
+    assert first.claim("ev", shard_id=1, task_idx=None, num_shards=2) == 1
+    first.upsert_episode_result(
+        sid="s",
+        eid="e",
+        eval_id="ev",
+        task_name="task_0",
+        episode_id=0,
+        status="success",
+        metrics={"success": True},
+        steps=1,
+        elapsed_sec=0.1,
+        context={"task_idx": 0, "episode_id": 0},
+        jsonl_path="",
+        failure_reason=None,
+        failure_detail=None,
+    )
+    before = _snapshot_tables(first)
+    first.close()
+
+    reopened = RecordingStore(db)
+    try:
+        reopened.seed_queue("ev", [0, 1])  # compatible resume on a fresh connection
+        assert _snapshot_tables(reopened) == before
+        with pytest.raises(ValueError, match="restore the original work selection"):
+            reopened.seed_queue("ev", [1, 0])
+        assert _snapshot_tables(reopened) == before
+        assert reopened.claim("ev", shard_id=1, task_idx=None, num_shards=2) == 1
+        reopened.finish("ev", 1)
+        assert reopened.queue_progress("ev") == (2, 2)
+        assert reopened.completed_results("ev") == [
+            {"task_name": "task_0", "task_idx": 0, "episode_id": 0, "status": "success", "metrics": {"success": True}}
+        ]
+    finally:
+        reopened.close()
+
+
+def test_work_queue_eval_ids_are_independent(tmp_path: Path) -> None:
+    store = RecordingStore(tmp_path / "q.sqlite")
+    try:
+        store.seed_queue("a", [0, 1])
+        store.seed_queue("b", [1, 1, 0])
+        with pytest.raises(ValueError, match="'a'"):
+            store.seed_queue("a", [1, 0])
+        assert _queue_rows(store, "a") == [(0, 0, None, 0), (1, 1, None, 0)]
+        assert _queue_rows(store, "b") == [(0, 1, None, 0), (1, 1, None, 0), (2, 0, None, 0)]
+        store.seed_queue("b", [1, 1, 0])
+        assert store.claim("a", 0, None, 1) == 0
+        assert store.claim("b", 0, None, 1) == 0
+    finally:
+        store.close()
+
+
+def test_work_queue_seed_rolls_back_with_caller_transaction(tmp_path: Path) -> None:
+    store = RecordingStore(tmp_path / "q.sqlite")
+    try:
+        with pytest.raises(RuntimeError, match="abort"):
+            with store.transaction():
+                store.seed_queue("ev", [0, 1])
+                raise RuntimeError("abort")
+        assert _queue_rows(store, "ev") == []
+    finally:
+        store.close()
+
+
+def test_work_queue_validation_is_atomic_against_uncommitted_seed(tmp_path: Path) -> None:
+    """Validation must see a concurrent writer's committed rows, not an empty pre-transaction snapshot."""
+    db = tmp_path / "q.sqlite"
+    writer = RecordingStore(db)
+    ready = threading.Event()
+    go = threading.Event()
+    saw_select = threading.Event()
+    outcomes: list[BaseException | None] = []
+
+    def seed() -> None:
+        contender = RecordingStore(db)
+
+        def trace(statement: str) -> None:
+            if "SELECT item, task_idx FROM work_queue" in statement:
+                saw_select.set()
+
+        try:
+            contender._conn.set_trace_callback(trace)
+            ready.set()
+            go.wait(timeout=10)
+            try:
+                contender.seed_queue("ev", [1, 0])
+            except BaseException as exc:
+                outcomes.append(exc)
+            else:
+                outcomes.append(None)
+        finally:
+            contender._conn.set_trace_callback(None)
+            contender.close()
+
+    try:
+        thread = threading.Thread(target=seed)
+        thread.start()
+        assert ready.wait(timeout=10)
+        writer._conn.execute("BEGIN IMMEDIATE")
+        writer._conn.executemany(
+            "INSERT INTO work_queue (eval_id, item, task_idx) VALUES (?, ?, ?)",
+            [("ev", 0, 0), ("ev", 1, 1)],
+        )
+        go.set()
+        # Correct code blocks on BEGIN IMMEDIATE before its SELECT; a check outside the transaction
+        # executes the SELECT against the uncommitted snapshot.
+        saw_select.wait(0.3)
+        writer._conn.commit()
+        _join_threads([thread])
+
+        assert len(outcomes) == 1 and isinstance(outcomes[0], ValueError)
+        assert "restore the original work selection" in str(outcomes[0])
+        assert _queue_rows(writer, "ev") == [(0, 0, None, 0), (1, 1, None, 0)]
+    finally:
+        writer.close()
+
+
+def test_work_queue_concurrent_identical_initialization_and_claims(tmp_path: Path) -> None:
+    db = tmp_path / "q.sqlite"
+    seq = [0, 0, 1, 1, 2, 2, 3, 3]
+    barrier = threading.Barrier(4)
+    claims: list[int] = []
+    errors: list[str] = []
+
+    def worker(shard: int) -> None:
+        store = RecordingStore(db)
+        try:
+            barrier.wait(timeout=10)
+            store.seed_queue("ev", seq)
+            while (item := store.claim("ev", shard, None, 4)) is not None:
+                claims.append(item)
+                store.finish("ev", item)
+        except BaseException as exc:
+            errors.append(repr(exc))
+        finally:
+            store.close()
+
+    threads = [threading.Thread(target=worker, args=(shard,)) for shard in range(4)]
+    for thread in threads:
+        thread.start()
+    _join_threads(threads)
+
+    assert errors == []
+    assert sorted(claims) == list(range(len(seq)))
+    assert len(claims) == len(set(claims))
+    verify = RecordingStore(db)
+    try:
+        assert verify.queue_progress("ev") == (len(seq), len(seq))
+        assert all(done == 1 and shard is not None for _, _, shard, done in _queue_rows(verify, "ev"))
+    finally:
+        verify.close()
+
+
+@pytest.mark.parametrize(("left", "right"), [([0, 1], [1, 0]), ([0, 1], [0])])
+def test_work_queue_concurrent_incompatible_seed_allows_one_winner(
+    tmp_path: Path, left: list[int], right: list[int]
+) -> None:
+    for attempt in range(20):
+        db = tmp_path / f"q-{attempt}.sqlite"
+        barrier = threading.Barrier(2)
+        outcomes: list[tuple[str, list[int], str]] = []
+
+        def worker(seq: list[int]) -> None:
+            store = RecordingStore(db)
+            try:
+                barrier.wait(timeout=10)
+                store.seed_queue("ev", seq)
+            except ValueError as exc:
+                outcomes.append(("rejected", seq, str(exc)))
+            except BaseException as exc:
+                outcomes.append(("error", seq, repr(exc)))
+            else:
+                outcomes.append(("accepted", seq, ""))
+            finally:
+                store.close()
+
+        threads = [threading.Thread(target=worker, args=(seq,)) for seq in (left, right)]
+        for thread in threads:
+            thread.start()
+        _join_threads(threads)
+
+        errors = [outcome for outcome in outcomes if outcome[0] == "error"]
+        accepted = [outcome for outcome in outcomes if outcome[0] == "accepted"]
+        rejected = [outcome for outcome in outcomes if outcome[0] == "rejected"]
+        assert errors == []
+        assert len(accepted) == 1 and len(rejected) == 1
+        assert "restore the original work selection" in rejected[0][2]
+        winner = accepted[0][1]
+        conn = sqlite3.connect(db)
+        try:
+            rows = conn.execute("SELECT item, task_idx FROM work_queue ORDER BY item").fetchall()
+        finally:
+            conn.close()
+        assert rows == [(i, task) for i, task in enumerate(winner)]
+
+
+def test_work_queue_concurrent_claims_and_resumes(tmp_path: Path) -> None:
+    db = tmp_path / "q.sqlite"
+    seq = [0, 0, 1, 1, 2, 2, 3, 3]
+    init = RecordingStore(db)
+    init.seed_queue("ev", seq)
+    init.close()
+
+    barrier = threading.Barrier(4)
+    claims: list[int] = []
+    errors: list[str] = []
+    rejections: list[str] = []
+
+    def claimer(shard: int) -> None:
+        store = RecordingStore(db)
+        try:
+            barrier.wait(timeout=10)
+            while (item := store.claim("ev", shard, None, 3)) is not None:
+                claims.append(item)
+                store.finish("ev", item)
+        except BaseException as exc:
+            errors.append(repr(exc))
+        finally:
+            store.close()
+
+    def resumer() -> None:
+        store = RecordingStore(db)
+        try:
+            barrier.wait(timeout=10)
+            for _ in range(5):
+                store.seed_queue("ev", seq)
+                try:
+                    store.seed_queue("ev", [0, 1])
+                except ValueError as exc:
+                    rejections.append(str(exc))
+                else:
+                    errors.append("incompatible resume was accepted")
+        except BaseException as exc:
+            errors.append(repr(exc))
+        finally:
+            store.close()
+
+    threads = [threading.Thread(target=claimer, args=(shard,)) for shard in range(3)]
+    threads.append(threading.Thread(target=resumer))
+    for thread in threads:
+        thread.start()
+    _join_threads(threads)
+
+    assert errors == []
+    assert len(rejections) == 5
+    assert sorted(claims) == list(range(len(seq)))
+    assert len(claims) == len(set(claims))
+    verify = RecordingStore(db)
+    try:
+        assert verify.queue_progress("ev") == (len(seq), len(seq))
+    finally:
+        verify.close()
+
+
+def test_work_queue_concurrent_eval_ids_in_one_database(tmp_path: Path) -> None:
+    db = tmp_path / "q.sqlite"
+    barrier = threading.Barrier(2)
+    jobs = [("a", [0, 0, 1]), ("b", [2, 1, 0])]
+    outcomes: dict[str, list[int]] = {}
+    errors: list[str] = []
+
+    def worker(eval_id: str, seq: list[int]) -> None:
+        store = RecordingStore(db)
+        try:
+            barrier.wait(timeout=10)
+            store.seed_queue(eval_id, seq)
+            claimed: list[int] = []
+            while (item := store.claim(eval_id, 0, None, 1)) is not None:
+                claimed.append(item)
+                store.finish(eval_id, item)
+            outcomes[eval_id] = claimed
+        except BaseException as exc:
+            errors.append(repr(exc))
+        finally:
+            store.close()
+
+    threads = [threading.Thread(target=worker, args=job) for job in jobs]
+    for thread in threads:
+        thread.start()
+    _join_threads(threads)
+
+    assert errors == []
+    assert outcomes == {"a": [0, 1, 2], "b": [0, 1, 2]}
+    verify = RecordingStore(db)
+    try:
+        assert verify.queue_progress("a") == (3, 3)
+        assert verify.queue_progress("b") == (3, 3)
+        assert _queue_rows(verify, "a") == [(0, 0, 0, 1), (1, 0, 0, 1), (2, 1, 0, 1)]
+        assert _queue_rows(verify, "b") == [(0, 2, 0, 1), (1, 1, 0, 1), (2, 0, 0, 1)]
+    finally:
+        verify.close()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import asyncio
 
 import json
@@ -1083,3 +1084,315 @@ async def test_orchestrator_rejects_entries_sharing_a_name(tmp_path):
     config["benchmarks"] = [{**entry, "name": "suite/a"}, {**entry, "name": "suite_a"}]  # same storage key
     with pytest.raises(ValueError, match="suite_a"):
         await Orchestrator(config, no_save=True).run()
+
+
+@pytest.mark.anyio
+async def test_serial_resume_rejects_changed_work_list_before_claiming_and_keeps_results(echo_server, tmp_path):
+    """A reduced work list fails at resume with an actionable error before lookup; an unchanged resume completes it."""
+    from vla_eval.recording import RecordingStore
+    from vla_eval.results.export import export_db
+
+    config = _config(echo_server, tmp_path, "compat", episodes=1)  # two tasks -> work items [0, 1]
+    finish = RecordingStore.finish
+    crashed = False
+
+    def crash_once(self, eval_id, item):
+        nonlocal crashed
+        if not crashed:
+            crashed = True
+            raise KeyboardInterrupt
+        return finish(self, eval_id, item)
+
+    TaskRecordingStub.seen = []
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=TaskRecordingStub):
+        with patch.object(RecordingStore, "finish", crash_once), pytest.raises(KeyboardInterrupt):
+            await Orchestrator(config, shard_id=0, num_shards=1, eval_id="ev-compat", no_save=False).run()
+    assert [task["name"] for task in TaskRecordingStub.seen] == ["task_0"]
+
+    db_path = tmp_path / "recording-ev-compat.sqlite"
+
+    def snapshot() -> tuple[list[tuple], list[tuple]]:
+        store = RecordingStore(db_path)
+        try:
+            queue = store._conn.execute(
+                "SELECT item, task_idx, shard_id, done FROM work_queue WHERE eval_id = 'ev-compat-compat' ORDER BY item"
+            ).fetchall()
+            results = store._conn.execute(
+                "SELECT sid, eid, task_name, episode_id, status FROM episode_results ORDER BY rowid"
+            ).fetchall()
+            return queue, results
+        finally:
+            store.close()
+
+    queue_before, results_before = snapshot()
+    assert queue_before == [(0, 0, 0, 0), (1, 1, None, 0)]
+    assert [(row[2], row[3], row[4]) for row in results_before] == [("task_0", 0, "success")]
+
+    changed = {
+        "server": config["server"],
+        "output_dir": config["output_dir"],
+        "benchmarks": [{**config["benchmarks"][0], "params": {"num_tasks": 1}}],  # work items [0]
+    }
+    TaskRecordingStub.seen = []
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=TaskRecordingStub):
+        with pytest.raises(ValueError) as excinfo:
+            await Orchestrator(changed, shard_id=0, num_shards=1, eval_id="ev-compat", no_save=False).run()
+    assert "restore the original work selection and ordering" in str(excinfo.value)
+    assert "different evaluation ID" in str(excinfo.value)
+    assert TaskRecordingStub.seen == []  # rejected before any claim/episode lookup
+    assert snapshot() == (queue_before, results_before)
+    (partial,) = export_db(db_path, tmp_path)
+    assert partial.get("partial") is True and partial["num_episodes_total"] == 1
+
+    # Compatible resume finishes the remaining item exactly once and preserves the recorded result.
+    TaskRecordingStub.seen = []
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=TaskRecordingStub):
+        await Orchestrator(config, shard_id=0, num_shards=1, eval_id="ev-compat", no_save=False).run()
+    assert [task["name"] for task in TaskRecordingStub.seen] == ["task_1"]
+    queue_after, results_after = snapshot()
+    assert queue_after == [(0, 0, 0, 1), (1, 1, 0, 1)]
+    assert [(row[2], row[3], row[4]) for row in results_after] == [
+        ("task_0", 0, "success"),
+        ("task_1", 0, "success"),
+    ]
+    (complete,) = export_db(db_path, tmp_path)
+    assert "partial" not in complete
+    assert complete["num_episodes_total"] == 2 and complete["mean_success"] == 1.0
+    assert sorted((t["task"], ep["episode_id"]) for t in complete["tasks"] for ep in t["episodes"]) == [
+        ("task_0", 0),
+        ("task_1", 0),
+    ]
+
+
+@pytest.mark.anyio
+async def test_serial_resume_rejects_reordered_persisted_queue_before_claiming(echo_server, tmp_path):
+    from vla_eval.recording import RecordingStore
+
+    db_path = tmp_path / "recording-ev-order.sqlite"
+    store = RecordingStore(db_path)
+    try:
+        store.seed_queue("ev-order-order", [1, 0])
+    finally:
+        store.close()
+    config = _config(echo_server, tmp_path, "order", episodes=1)  # current work items are [0, 1]
+    TaskRecordingStub.seen = []
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=TaskRecordingStub):
+        with pytest.raises(ValueError, match="restore the original work selection"):
+            await Orchestrator(config, shard_id=0, num_shards=1, eval_id="ev-order", no_save=False).run()
+    assert TaskRecordingStub.seen == []
+    store = RecordingStore(db_path)
+    try:
+        assert store._conn.execute(
+            "SELECT item, task_idx, shard_id, done FROM work_queue WHERE eval_id = 'ev-order-order' ORDER BY item"
+        ).fetchall() == [(0, 1, None, 0), (1, 0, None, 0)]
+    finally:
+        store.close()
+
+
+@pytest.mark.anyio
+async def test_changed_work_list_rejected_after_skipped_retry_and_resume_preserves_export(echo_server, tmp_path):
+    from vla_eval.recording import RecordingStore
+    from vla_eval.results.export import export_db
+
+    SkipFirstResetStub.resets = []
+    config = _config(echo_server, tmp_path, "sk", episodes=2)
+    db_path = tmp_path / "recording-ev-sk.sqlite"
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=SkipFirstResetStub):
+        await Orchestrator(config, shard_id=0, num_shards=1, eval_id="ev-sk", no_save=False).run()
+    assert len(SkipFirstResetStub.resets) == 5
+
+    store = RecordingStore(db_path)
+    try:
+        queue_before = store._conn.execute(
+            "SELECT item, task_idx, shard_id, done FROM work_queue WHERE eval_id = 'ev-sk-sk' ORDER BY item"
+        ).fetchall()
+        results_before = store._conn.execute(
+            "SELECT sid, eid, task_name, episode_id, status FROM episode_results ORDER BY rowid"
+        ).fetchall()
+    finally:
+        store.close()
+    assert [row[4] for row in results_before].count("skipped") == 1
+
+    changed = {
+        "server": config["server"],
+        "output_dir": config["output_dir"],
+        "benchmarks": [{**config["benchmarks"][0], "episodes_per_task": 1}],
+    }
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=SkipFirstResetStub):
+        with pytest.raises(ValueError, match="restore the original work selection"):
+            await Orchestrator(changed, shard_id=0, num_shards=1, eval_id="ev-sk", no_save=False).run()
+    assert len(SkipFirstResetStub.resets) == 5
+    store = RecordingStore(db_path)
+    try:
+        assert (
+            store._conn.execute(
+                "SELECT item, task_idx, shard_id, done FROM work_queue WHERE eval_id = 'ev-sk-sk' ORDER BY item"
+            ).fetchall()
+            == queue_before
+        )
+        assert (
+            store._conn.execute(
+                "SELECT sid, eid, task_name, episode_id, status FROM episode_results ORDER BY rowid"
+            ).fetchall()
+            == results_before
+        )
+    finally:
+        store.close()
+
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=SkipFirstResetStub):
+        await Orchestrator(config, shard_id=0, num_shards=1, eval_id="ev-sk", no_save=False).run()
+    assert len(SkipFirstResetStub.resets) == 5
+    (aggregate,) = export_db(db_path, tmp_path)
+    assert "partial" not in aggregate
+    assert aggregate["num_episodes_total"] == 4 and aggregate["mean_success"] == 1.0
+    assert aggregate["error_counts"] == {}
+
+
+# ---------------------------------------------------------------------------
+# Phase 3: rejected resumes preserve prior state and clean up resources
+# ---------------------------------------------------------------------------
+
+
+def _phase3_db_snapshot(db_path: Path) -> dict[str, list[tuple]]:
+    conn = sqlite3.connect(db_path)
+    try:
+        tables = ("run_metadata", "eval_metadata", "eval_shards", "episode_results", "work_queue", "step_rows")
+        return {table: conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2, 3").fetchall() for table in tables}
+    finally:
+        conn.close()
+
+
+@pytest.mark.anyio
+async def test_rejected_resume_preserves_completed_shard_metadata_and_progress(echo_server, tmp_path):
+    """An incompatible resume must not flip a completed shard row or create a progress file."""
+    from vla_eval.results.export import export_db
+
+    config = _config(echo_server, tmp_path, "meta", episodes=1)
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=TaskRecordingStub):
+        await Orchestrator(config, shard_id=0, num_shards=1, eval_id="ev-meta", no_save=False).run()
+    db_path = tmp_path / "recording-ev-meta.sqlite"
+    before = _phase3_db_snapshot(db_path)
+    conn = sqlite3.connect(db_path)
+    assert conn.execute("SELECT eval_id, shard_id, num_shards, complete FROM eval_shards").fetchall() == [
+        ("ev-meta-meta", 0, 1, 1)
+    ]
+    conn.close()
+    assert list(tmp_path.glob("*.progress")) == []
+    (before_aggregate,) = export_db(db_path, tmp_path / "export_before")
+    before_aggregate.pop("created_at", None)
+
+    changed = {
+        "server": config["server"],
+        "output_dir": config["output_dir"],
+        "benchmarks": [{**config["benchmarks"][0], "params": {"num_tasks": 1}}],
+    }
+    TaskRecordingStub.seen = []
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=TaskRecordingStub):
+        with pytest.raises(ValueError, match="restore the original work selection"):
+            await Orchestrator(changed, shard_id=0, num_shards=1, eval_id="ev-meta", no_save=False).run()
+    assert TaskRecordingStub.seen == []
+    assert _phase3_db_snapshot(db_path) == before
+    assert list(tmp_path.glob("*.progress")) == []
+    (after_aggregate,) = export_db(db_path, tmp_path / "export_after")
+    after_aggregate.pop("created_at", None)
+    assert after_aggregate == before_aggregate
+
+
+@pytest.mark.anyio
+async def test_rejected_resume_preserves_partial_progress_and_shard_state(echo_server, tmp_path):
+    """Rejection must leave partial progress and incomplete shard state at their previously recorded values."""
+    from vla_eval.recording import RecordingStore
+
+    config = _config(echo_server, tmp_path, "part", episodes=2)
+    finish = RecordingStore.finish
+    crashed = False
+
+    def crash_once(self, eval_id, item):
+        nonlocal crashed
+        if not crashed:
+            crashed = True
+            raise KeyboardInterrupt
+        return finish(self, eval_id, item)
+
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=StubBenchmark):
+        with patch.object(RecordingStore, "finish", crash_once), pytest.raises(KeyboardInterrupt):
+            await Orchestrator(config, shard_id=0, num_shards=1, eval_id="ev-partial", no_save=False).run()
+    progress = tmp_path / "part_shard0of1.progress"
+    assert progress.exists()
+    assert json.loads(progress.read_text()) == {"completed": 1, "total": 4, "errors": 0}
+    db_path = tmp_path / "recording-ev-partial.sqlite"
+    before = _phase3_db_snapshot(db_path)
+    conn = sqlite3.connect(db_path)
+    assert conn.execute("SELECT eval_id, shard_id, num_shards, complete FROM eval_shards").fetchall() == [
+        ("ev-partial-part", 0, 1, 0)
+    ]
+    conn.close()
+
+    changed = {
+        "server": config["server"],
+        "output_dir": config["output_dir"],
+        "benchmarks": [{**config["benchmarks"][0], "params": {"num_tasks": 1}}],
+    }
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=StubBenchmark):
+        with pytest.raises(ValueError, match="restore the original work selection"):
+            await Orchestrator(changed, shard_id=0, num_shards=1, eval_id="ev-partial", no_save=False).run()
+    assert _phase3_db_snapshot(db_path) == before
+    assert json.loads(progress.read_text()) == {"completed": 1, "total": 4, "errors": 0}
+
+
+@pytest.mark.anyio
+async def test_fresh_sharded_run_still_marks_shard_incomplete_before_late_setup_error(echo_server, tmp_path):
+    """Deferring the incomplete marker behind queue validation must not defer it past successful seeding."""
+    config = {
+        "server": {"url": echo_server},
+        "output_dir": str(tmp_path),
+        "benchmarks": [
+            {
+                "benchmark": "tests.conftest:StubBenchmark",
+                "name": "badshard",
+                "episodes_per_task": 1,
+                "max_steps": 50,
+                "params": {"done_at_step": 1, "num_tasks": 1},
+                "recording": {
+                    "output_dir": str(tmp_path / "episodes"),
+                    "filename_stem": "{does_not_exist}_{status}",
+                    "record_video": False,
+                },
+            }
+        ],
+    }
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=StubBenchmark):
+        with pytest.raises(ValueError, match="filename_stem"):
+            await Orchestrator(config, shard_id=0, num_shards=1, eval_id="ev-mark", no_save=False).run()
+    conn = sqlite3.connect(tmp_path / "recording-ev-mark.sqlite")
+    try:
+        assert conn.execute("SELECT eval_id, shard_id, num_shards, complete FROM eval_shards").fetchall() == [
+            ("ev-mark-badshard", 0, 1, 0)
+        ]
+        assert conn.execute("SELECT item, task_idx, shard_id, done FROM work_queue").fetchall() == [(0, 0, None, 0)]
+    finally:
+        conn.close()
+
+
+@pytest.mark.anyio
+async def test_sharded_initialization_rolls_back_seed_if_incomplete_marker_fails(echo_server, tmp_path):
+    """Queue seeding and the incomplete-shard marker are committed atomically."""
+    from vla_eval.recording import RecordingStore
+
+    config = _config(echo_server, tmp_path, "rollback", episodes=1)
+
+    def fail_marker(self, *args, **kwargs):
+        raise RuntimeError("marker boom")
+
+    with (
+        patch("vla_eval.orchestrator.resolve_import_string", return_value=StubBenchmark),
+        patch.object(RecordingStore, "set_shard_complete", fail_marker),
+    ):
+        with pytest.raises(RuntimeError, match="marker boom"):
+            await Orchestrator(config, shard_id=0, num_shards=1, eval_id="ev-rollback", no_save=False).run()
+    conn = sqlite3.connect(tmp_path / "recording-ev-rollback.sqlite")
+    try:
+        assert conn.execute("SELECT COUNT(*) FROM work_queue").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM eval_shards").fetchone()[0] == 0
+    finally:
+        conn.close()

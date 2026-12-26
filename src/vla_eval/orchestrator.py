@@ -296,7 +296,10 @@ class Orchestrator:
         cfg = EvalConfig.from_dict(bench_cfg)
         name = cfg.resolved_name()
         safe_name = _SAFE_NAME_RE.sub("_", name)
-        if self._store is not None:
+        # Dynamic queue runs defer the incomplete marker until queue validation succeeds (below),
+        # so a rejected incompatible resume leaves previously completed shard state untouched.
+        dynamic = self._store is not None and self.num_shards is not None and self.shard_id is not None
+        if self._store is not None and not dynamic:
             self._store.set_shard_complete(
                 f"{self._eval_id}-{safe_name}", self.shard_id or 0, self.num_shards or 1, complete=False
             )
@@ -397,6 +400,26 @@ class Orchestrator:
         ]
         # Shards with a recording DB take items from a shared queue as they free up; without one, a fixed split.
         dynamic = self._store is not None and self.num_shards is not None and self.shard_id is not None
+        bench_eval_id = f"{self._eval_id}-{safe_name}"
+        if dynamic:
+            assert self._store is not None and self.shard_id is not None and self.num_shards is not None
+            # Validate/seed and mark this shard incomplete before writing progress/metadata, so a rejected
+            # incompatible resume preserves all prior persisted state. Both writes commit atomically.
+            try:
+                with self._store.transaction():
+                    self._store.seed_queue(bench_eval_id, [t for t, _, _ in work_items])
+                    self._store.set_shard_complete(bench_eval_id, self.shard_id, self.num_shards, complete=False)
+            except BaseException:
+                # Release resources allocated before validation while preserving the original exception.
+                try:
+                    benchmark.cleanup()
+                except Exception:
+                    logger.exception("%s: benchmark cleanup failed after queue rejection", name)
+                try:
+                    await conn.close()
+                except Exception:
+                    logger.exception("%s: connection close failed after queue rejection", name)
+                raise
         if self.num_shards is not None and self.shard_id is not None and not dynamic:
             work_items = _shard_work_items(work_items, self.num_shards, self.shard_id, benchmark.task_exclusive)
             logger.info("Shard %d/%d: %d episodes assigned", self.shard_id, self.num_shards, len(work_items))
@@ -405,7 +428,6 @@ class Orchestrator:
         total_items = len(work_items)
         self._update_progress(0, total_items, 0)
 
-        bench_eval_id = f"{self._eval_id}-{safe_name}"
         bench_metadata = {
             "benchmark": name,
             "mode": cfg.mode,
@@ -578,8 +600,6 @@ class Orchestrator:
         static_items = iter(e.work_items)
         redo: list[tuple[int | None, tuple[int, Any, int]]] = []  # skipped with ``retry``: first in the next wave
         ended = 0
-        if e.dynamic:
-            self._resume(benchmark, e)
 
         def end(
             episode: VectorEpisode,
@@ -659,17 +679,22 @@ class Orchestrator:
 
         runner = VectorEpisodeRunner()
         try:
-            logger.info("%s: %d environments, one server session each", e.name, benchmark.num_envs)
-            await runner.run(benchmark, conn, next_episode, end, max_steps=e.max_steps)
-            if unusable:
-                self._stop_if_unusable(e, unusable[0], claimed)  # every episode has ended and is recorded
-        except ConnectionError:
-            if unusable:
-                self._stop_if_unusable(e, unusable[0], claimed)
-            logger.error("%s: server unreachable, aborting benchmark", e.name)
-            return self._finalize_benchmark(
-                e.collector, e.cfg, e.safe_name, partial=True, server_info=conn.server_info
-            )
+            # Resume inside cleanup scope, but outside the ConnectionError handler below: unrelated runner
+            # connection failures become partial results, while resume exceptions propagate unchanged.
+            if e.dynamic:
+                self._resume(benchmark, e)
+            try:
+                logger.info("%s: %d environments, one server session each", e.name, benchmark.num_envs)
+                await runner.run(benchmark, conn, next_episode, end, max_steps=e.max_steps)
+                if unusable:
+                    self._stop_if_unusable(e, unusable[0], claimed)  # every episode has ended and is recorded
+            except ConnectionError:
+                if unusable:
+                    self._stop_if_unusable(e, unusable[0], claimed)
+                logger.error("%s: server unreachable, aborting benchmark", e.name)
+                return self._finalize_benchmark(
+                    e.collector, e.cfg, e.safe_name, partial=True, server_info=conn.server_info
+                )
         finally:
             watchdog.pet(f"{e.safe_name} cleanup")
             benchmark.cleanup()
@@ -682,10 +707,9 @@ class Orchestrator:
         return self._store
 
     def _resume(self, benchmark: Any, e: _Entry) -> None:
-        """Seed the shared queue, finish claimed items whose episode was counted before a crash, and hand the
-        recorded results to the benchmark."""
+        """Finish claimed items whose episode was counted before a crash and hand the recorded results to the
+        benchmark.  The shared queue was already seeded/validated during benchmark setup."""
         store = self._queue()
-        store.seed_queue(e.eval_id, [t for t, _, _ in e.work_items])
         results = store.completed_results(e.eval_id)
         counted = {(r["task_idx"], r["episode_id"]) for r in results if r["status"] != "skipped"}
         store.finish_claimed(e.eval_id, [i for i, (t, _, ep) in enumerate(e.work_items) if (t, ep) in counted])

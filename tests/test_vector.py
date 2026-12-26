@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import sqlite3
 import threading
 from collections import Counter
@@ -16,6 +17,7 @@ import websockets.exceptions
 from vla_eval.benchmarks.base import BenchmarkCommon, ScoredFailure, VectorBenchmarkAbort, VectorStepBenchmark
 from vla_eval.orchestrator import Orchestrator, UnhealthyShardError
 from vla_eval.recording import RecordingStore
+from vla_eval.connection import Connection
 from vla_eval.runners.base import EnvUnusableError, EpisodeSkipped
 
 from tests.conftest import BatchLogServer, LogServer, start_server, stop_server
@@ -756,3 +758,191 @@ async def test_vector_abort_commits_only_previous_waves(echo_server, tmp_path, s
     assert len(StubVectorBenchmark.last.resets) == 1
     (complete,) = export_db(db, tmp_path)
     assert not complete.get("partial") and complete["num_episodes_total"] == 4
+
+
+@pytest.mark.anyio
+async def test_sharded_vector_resume_rejects_changed_work_list_before_claiming(echo_server, tmp_path):
+    """The vectorized path rejects a changed list before take() can index stale items; unchanged resumes work."""
+    from vla_eval.results.export import export_db
+
+    config = _config(echo_server, tmp_path, name="compat", episodes=2, num_envs=2, num_tasks=2)
+    db_path = tmp_path / "recording-ev-v.sqlite"
+    store = RecordingStore(db_path)
+    try:
+        store.seed_queue("ev-v-compat", [0, 0, 1, 1])  # persisted work list: 2 tasks x 2 episodes
+    finally:
+        store.close()
+
+    changed = _config(echo_server, tmp_path, name="compat", episodes=2, num_envs=2, num_tasks=1)
+    with pytest.raises(ValueError) as excinfo:
+        await _run(StubVectorBenchmark, changed, eval_id="ev-v", shard_id=0, num_shards=1)
+    assert "restore the original work selection and ordering" in str(excinfo.value)
+    assert "different evaluation ID" in str(excinfo.value)
+    assert StubVectorBenchmark.last.resets == []
+    store = RecordingStore(db_path)
+    try:
+        rows = store._conn.execute(
+            "SELECT item, task_idx, shard_id, done FROM work_queue WHERE eval_id = 'ev-v-compat' ORDER BY item"
+        ).fetchall()
+    finally:
+        store.close()
+    assert rows == [(0, 0, None, 0), (1, 0, None, 0), (2, 1, None, 0), (3, 1, None, 0)]
+
+    result = await _run(StubVectorBenchmark, config, eval_id="ev-v", shard_id=0, num_shards=1)
+    expected = sorted([("task_0", 0), ("task_0", 1), ("task_1", 0), ("task_1", 1)])
+    assert sorted((name, ep["episode_id"]) for name, ep in _episodes(result)) == expected
+    (aggregate,) = export_db(db_path, tmp_path)
+    assert "partial" not in aggregate and aggregate["num_episodes_total"] == 4
+    assert (
+        sorted((task["task"], episode["episode_id"]) for task in aggregate["tasks"] for episode in task["episodes"])
+        == expected
+    )
+
+    # A second resume with the unchanged list succeeds without rerunning finished episodes.
+    await _run(StubVectorBenchmark, config, eval_id="ev-v", shard_id=0, num_shards=1)
+    assert StubVectorBenchmark.last.resets == []
+    (again,) = export_db(db_path, tmp_path)
+    assert "partial" not in again and again["num_episodes_total"] == 4
+    assert (
+        sorted((task["task"], episode["episode_id"]) for task in again["tasks"] for episode in task["episodes"])
+        == expected
+    )
+
+
+# ---------------------------------------------------------------------------
+# Phase 3: rejected vector resumes preserve prior state and clean up resources
+# ---------------------------------------------------------------------------
+
+
+def _phase3_db_snapshot(db_path: Path) -> dict[str, list[tuple]]:
+    conn = sqlite3.connect(db_path)
+    try:
+        tables = ("run_metadata", "eval_metadata", "eval_shards", "episode_results", "work_queue", "step_rows")
+        return {table: conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2, 3").fetchall() for table in tables}
+    finally:
+        conn.close()
+
+
+class TrackingConnection(Connection):
+    connect_calls: ClassVar[int] = 0
+    close_calls: ClassVar[int] = 0
+
+    @classmethod
+    def reset_counts(cls) -> None:
+        cls.connect_calls = 0
+        cls.close_calls = 0
+
+    async def connect(self, *, benchmark: str | None = None) -> None:
+        TrackingConnection.connect_calls += 1
+        await super().connect(benchmark=benchmark)
+
+    async def close(self) -> None:
+        TrackingConnection.close_calls += 1
+        await super().close()
+
+
+class CleanupTrackingVectorStub(StubVectorBenchmark):
+    cleanup_calls: ClassVar[int] = 0
+
+    def cleanup(self) -> None:
+        CleanupTrackingVectorStub.cleanup_calls += 1
+        super().cleanup()
+
+
+class ExplodingCleanupVectorStub(StubVectorBenchmark):
+    cleanup_calls: ClassVar[int] = 0
+
+    def cleanup(self) -> None:
+        ExplodingCleanupVectorStub.cleanup_calls += 1
+        raise RuntimeError("cleanup failed")
+
+
+@pytest.mark.anyio
+async def test_rejected_vector_resume_preserves_metadata_and_cleans_up_once(echo_server, tmp_path):
+    from vla_eval.results.export import export_db
+
+    config = _config(echo_server, tmp_path, name="vmeta", episodes=2, num_envs=2, num_tasks=2)
+    CleanupTrackingVectorStub.cleanup_calls = 0
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=CleanupTrackingVectorStub):
+        await _run(CleanupTrackingVectorStub, config, eval_id="ev-vmeta", shard_id=0, num_shards=1)
+    db_path = tmp_path / "recording-ev-vmeta.sqlite"
+    before = _phase3_db_snapshot(db_path)
+    conn = sqlite3.connect(db_path)
+    assert conn.execute("SELECT eval_id, shard_id, num_shards, complete FROM eval_shards").fetchall() == [
+        ("ev-vmeta-vmeta", 0, 1, 1)
+    ]
+    conn.close()
+    assert list(tmp_path.glob("*.progress")) == []
+    (before_aggregate,) = export_db(db_path, tmp_path / "export_before")
+    before_aggregate.pop("created_at", None)
+
+    CleanupTrackingVectorStub.cleanup_calls = 0
+    TrackingConnection.reset_counts()
+    changed = _config(echo_server, tmp_path, name="vmeta", episodes=2, num_envs=2, num_tasks=1)
+    with (
+        patch("vla_eval.orchestrator.Connection", TrackingConnection),
+        patch("vla_eval.orchestrator.resolve_import_string", return_value=CleanupTrackingVectorStub),
+    ):
+        with pytest.raises(ValueError, match="restore the original work selection"):
+            await Orchestrator(changed, shard_id=0, num_shards=1, eval_id="ev-vmeta", no_save=False).run()
+    assert CleanupTrackingVectorStub.cleanup_calls == 1
+    assert TrackingConnection.connect_calls == 1 and TrackingConnection.close_calls == 1
+    assert _phase3_db_snapshot(db_path) == before
+    assert list(tmp_path.glob("*.progress")) == []
+    (after_aggregate,) = export_db(db_path, tmp_path / "export_after")
+    after_aggregate.pop("created_at", None)
+    assert after_aggregate == before_aggregate
+
+
+@pytest.mark.anyio
+async def test_vector_resume_error_after_seeding_cleans_up_once_and_propagates(echo_server, tmp_path):
+    from vla_eval.recording import RecordingStore
+
+    config = _config(echo_server, tmp_path, name="verr", episodes=2, num_envs=2, num_tasks=2)
+    CleanupTrackingVectorStub.cleanup_calls = 0
+    TrackingConnection.reset_counts()
+
+    def explode_results(self, eval_id):
+        raise RuntimeError("resume boom")
+
+    with (
+        patch("vla_eval.orchestrator.Connection", TrackingConnection),
+        patch("vla_eval.orchestrator.resolve_import_string", return_value=CleanupTrackingVectorStub),
+        patch.object(RecordingStore, "completed_results", explode_results),
+    ):
+        with pytest.raises(RuntimeError, match="resume boom"):
+            await Orchestrator(config, shard_id=0, num_shards=1, eval_id="ev-verr", no_save=False).run()
+    assert CleanupTrackingVectorStub.cleanup_calls == 1
+    assert TrackingConnection.connect_calls == 1 and TrackingConnection.close_calls == 1
+    conn = sqlite3.connect(tmp_path / "recording-ev-verr.sqlite")
+    try:
+        assert conn.execute("SELECT item, task_idx, done FROM work_queue ORDER BY item").fetchall() == [
+            (0, 0, 0),
+            (1, 0, 0),
+            (2, 1, 0),
+            (3, 1, 0),
+        ]
+    finally:
+        conn.close()
+
+
+@pytest.mark.anyio
+async def test_vector_rejection_preserves_original_error_when_cleanup_fails(echo_server, tmp_path):
+    config = _config(echo_server, tmp_path, name="vboom", episodes=2, num_envs=2, num_tasks=2)
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=StubVectorBenchmark):
+        await _run(StubVectorBenchmark, config, eval_id="ev-vboom", shard_id=0, num_shards=1)
+    db_path = tmp_path / "recording-ev-vboom.sqlite"
+    before = _phase3_db_snapshot(db_path)
+
+    ExplodingCleanupVectorStub.cleanup_calls = 0
+    TrackingConnection.reset_counts()
+    changed = _config(echo_server, tmp_path, name="vboom", episodes=2, num_envs=2, num_tasks=1)
+    with (
+        patch("vla_eval.orchestrator.Connection", TrackingConnection),
+        patch("vla_eval.orchestrator.resolve_import_string", return_value=ExplodingCleanupVectorStub),
+    ):
+        with pytest.raises(ValueError, match="restore the original work selection"):
+            await Orchestrator(changed, shard_id=0, num_shards=1, eval_id="ev-vboom", no_save=False).run()
+    assert ExplodingCleanupVectorStub.cleanup_calls == 1
+    assert TrackingConnection.connect_calls == 1 and TrackingConnection.close_calls == 1
+    assert _phase3_db_snapshot(db_path) == before
