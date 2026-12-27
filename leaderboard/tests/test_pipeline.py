@@ -234,6 +234,24 @@ def test_build_reads_and_writes_utf8(tmp_path):
     assert isinstance(data["models"], dict)
 
 
+def test_libero_overall_pools_unambiguous_suite_scores_without_intermediate_means():
+    scores = {"libero_spatial": 20, "libero_object": 40, "libero_goal": 60, "libero_10": 80, "libero_90": 100}
+    split = [
+        _observation("pi0", None, benchmark="libero", table=f"T{i}", scores={key: value})
+        for i, (key, value) in enumerate(scores.items(), 1)
+    ]
+    conflict = _observation("pi0", None, benchmark="libero", table="T6", scores={"libero_goal": 70})
+    results = [
+        {"paper": "2401.00001", "observations": [_observation("pi0", None, benchmark="libero", scores=scores)]},
+        {"paper": "2402.00002", "observations": split},
+        {"paper": "2403.00003", "observations": [*split, conflict]},
+        {"paper": "2404.00004", "observations": [*split[:3], split[3] | {"label": "pi0 (fine-tuned)"}]},
+    ]
+    models = {"pi0": {"name": "pi0"}}
+    metrics = aggregate.aggregate(results, {"pi0": "pi0"}, models)[0]["libero"]["pi0"]["metrics"]
+    assert metrics["overall"]["reports"] == {"2401.00001": 50.0, "2402.00002": 50.0}
+
+
 def test_libero_pro_means_pool_per_suite_tables():
     suites = ("goal", "spatial", "long", "object")
     split = [

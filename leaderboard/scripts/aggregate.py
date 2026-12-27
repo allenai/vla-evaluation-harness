@@ -258,10 +258,11 @@ def aggregate(results: list[dict], names: dict[str, str], models: dict[str, dict
 def _pool_tables(scores: dict[str, set[float]], meta: dict) -> None:
     """Compute means across tables for one paper and label, using only unambiguous parts."""
     aggregation = meta.get("aggregation")
-    if not isinstance(aggregation, dict) or not aggregation.get("means"):
+    if not isinstance(aggregation, dict):
         return
+    means = aggregation.get("means") or {}
     pooled = {metric: next(iter(values)) for metric, values in scores.items() if len(values) == 1}
-    for key, parts in [*aggregation["means"].items(), ("overall", aggregation.get("keys") or [])]:
+    for key, parts in [*means.items(), ("overall", aggregation.get("keys") or [])]:
         if parts and all(part in pooled for part in parts):
             pooled[key] = sum(pooled[part] for part in parts) / len(parts)
             scores[key] = {pooled[key]}  # computed beats printed
