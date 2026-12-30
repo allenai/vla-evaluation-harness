@@ -92,6 +92,10 @@ class PredictionEngine:
 
     async def on_observation(self, obs: Batch, rows: Rows) -> None:
         idx = rows.ids
+        if "episode_restart" in obs:
+            for rid, restart in zip(idx.tolist(), obs["episode_restart"]):
+                if restart:
+                    self._buffers.pop(rid, None)
         if self._chunked[idx].all() and all(self._buffers.get(i) for i in idx.tolist()):  # no inference to wait for
             await self.server.send_action(
                 rows, columns.stack([{"actions": self._buffers[i].popleft()} for i in idx.tolist()])

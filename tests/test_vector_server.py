@@ -97,6 +97,32 @@ async def test_each_row_has_its_own_chunk_buffer_and_counts_every_observation(fr
 
 
 @pytest.mark.anyio
+async def test_episode_restart_drops_buffered_chunk_and_reinfer_only_restarted_rows(free_port):
+    """Issue #270: episode_restart flushes cached chunk actions so predict sees the flag."""
+    server = BatchLogServer(chunk_size=4, max_batch_size=None)
+    task, conn = await _connect(server, free_port)
+    try:
+        # Both rows start at step 0 and populate 4-step chunks.
+        obs0 = {"value": np.array([1.0, 2.0])}
+        await conn.exchange({"ends": [], "starts": [_start(0), _start(1)], "slots": [0, 1], "observations": obs0})
+        # Step 1: slot 0 restarts (new subtask value 10.0), slot 1 continues from its cached chunk.
+        obs1 = {"value": np.array([10.0, 20.0]), "episode_restart": [True, False]}
+        reply = await conn.exchange({"ends": [], "starts": [], "slots": [0, 1], "observations": obs1})
+        assert _actions(reply, [0, 1]) == {0: 10.0, 1: 2.0}
+        # Only slot 0 should have been re-inferred on step 1; slot 1 kept its chunk.
+        assert server.batches == [[0, 1], [0]]
+        assert server.steps == [[0, 0], [1]]
+        # Missing/None restart values (from ragged column concat) do not drop chunks.
+        obs2 = {"value": np.array([30.0, 40.0]), "episode_restart": [None, False]}
+        reply = await conn.exchange({"ends": [], "starts": [], "slots": [0, 1], "observations": obs2})
+        assert _actions(reply, [0, 1]) == {0: 10.0, 1: 2.0}
+        assert server.batches == [[0, 1], [0]]
+    finally:
+        await conn.close()
+        await stop_server(task)
+
+
+@pytest.mark.anyio
 async def test_reset_episodes_sets_an_episodes_chunk_size(free_port):
     server = BatchLogServer(chunk_size=4, max_batch_size=None)
     task, conn = await _connect(server, free_port)
