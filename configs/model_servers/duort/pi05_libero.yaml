@@ -1,0 +1,10 @@
+# π₀.₅ (via DuoRT) model server: LIBERO fine-tuned checkpoint.
+# Protocol n_action_steps=10 matches LeRobot and OpenPI LIBERO evaluation.
+
+extends: _base.yaml
+args:
+  checkpoint: lerobot/pi05_libero_finetuned
+  chunk_size: 10
+  image_keys:
+    agentview: observation.images.image
+    wrist: observation.images.image2

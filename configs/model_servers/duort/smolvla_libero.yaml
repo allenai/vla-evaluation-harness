@@ -1,0 +1,11 @@
+# SmolVLA (via DuoRT) model server: LIBERO checkpoint.
+# chunk_size: 1 (replan every step) and quat_no_antipodal: true match LeRobot's LIBERO convention.
+
+extends: _base.yaml
+args:
+  checkpoint: lerobot/smolvla_libero
+  chunk_size: 1
+  quat_no_antipodal: true
+  image_keys:
+    agentview: observation.images.camera1
+    wrist: observation.images.camera2

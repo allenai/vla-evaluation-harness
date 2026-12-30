@@ -1,0 +1,13 @@
+# GR00T N1.7 (via DuoRT) model server: LIBERO Object checkpoint.
+# Loads nvidia/GR00T-N1.7-LIBERO subfolder directly (no gated backbone repo required).
+# Per-suite variants: nvidia/GR00T-N1.7-LIBERO:libero_{spatial,object,goal,10}.
+
+extends: _base.yaml
+args:
+  checkpoint: nvidia/GR00T-N1.7-LIBERO:libero_object
+  embodiment_tag: libero_sim
+  invert_gripper: true
+  quat_no_antipodal: true
+  image_keys:
+    agentview: image
+    wrist: wrist_image
