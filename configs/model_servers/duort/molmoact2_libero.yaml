@@ -1,0 +1,10 @@
+# MolmoAct2 (via DuoRT) model server: LIBERO checkpoint.
+# Loads allenai/MolmoAct2-LIBERO directly with norm_tag "libero".
+
+extends: _base.yaml
+args:
+  checkpoint: allenai/MolmoAct2-LIBERO
+  embodiment_tag: libero
+  image_keys:
+    agentview: observation.images.image
+    wrist: observation.images.wrist_image

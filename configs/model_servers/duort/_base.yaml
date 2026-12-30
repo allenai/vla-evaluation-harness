@@ -1,0 +1,10 @@
+# DuoRT model server: shared defaults.
+# Serves dual-system VLA checkpoints with C++ CUDA-Graph scheduling and batched multi-stream inference.
+
+script: "src/vla_eval/model_servers/duort.py"
+args:
+  port: 8000
+  precision: auto
+  mode: sync
+  num_streams: 8
+  max_batch_size: 8
