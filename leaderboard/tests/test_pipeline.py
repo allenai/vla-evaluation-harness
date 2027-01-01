@@ -98,6 +98,25 @@ def test_number_accepts_score_cells_only():
         assert tables.number(cell) is None
 
 
+def test_tex_spacing_commands_do_not_hide_a_score():
+    """`85.7$\\,\\pm 0.9$` is how Table I of arXiv 2606.22480 prints every LIBERO score."""
+    cells = [
+        "Octo",
+        '85.7<math alttext="\\,\\pm 0.9">x</math>',
+        '<math alttext="78.9\\;\\pm\\;1.0">x</math>',
+        '<math alttext="84.6~\\pm~0.9">x</math>',
+        '<math alttext="51.1\\!\\pm\\!1.3">x</math>',
+        '<math alttext="75.1\\,\\%">x</math>',
+    ]
+    rows = [["Method"] * len(cells), cells]
+    body = "".join(
+        '<tr class="ltx_tr">' + "".join(f'<td class="ltx_td">{c}</td>' for c in row) + "</tr>" for row in rows
+    )
+    (table,), _ = tables.parse(f'<figure class="ltx_table" id="T1"><table class="ltx_tabular">{body}</table></figure>')
+    assert table.grid[1][1] == "85.7 ± 0.9"
+    assert [tables.number(cell) for cell in table.grid[1][1:]] == [85.7, 78.9, 84.6, 51.1, 75.1]
+
+
 def test_normalize_strips_citations_and_tags():
     for label in ["π_0 (fine-tuned) [ 3 ]", "π₀ ( Black et al., 2024 )", "pi0 Black et al.", "Pi0†"]:
         assert aggregate.normalize(label) == "pi0"

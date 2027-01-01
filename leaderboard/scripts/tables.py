@@ -35,6 +35,7 @@ _TEX = [
     (r"\\downarrow", "↓"),
     (r"\\pi(?![a-z])", "π"),
     (r"\\times", "×"),
+    (r"\\[,:;!> ]|~", " "),  # spacing: "85.7\,\pm 0.9" is a score with its deviation
     (r"\\[a-zA-Z]+", ""),
     (r"[{}$]", ""),
 ]
