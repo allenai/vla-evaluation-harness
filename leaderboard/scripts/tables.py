@@ -194,7 +194,8 @@ def paper_text(html: str) -> str:
     return "\n\n".join(block for block in blocks if block.strip())
 
 
-_NUMBER = re.compile(r"([−-]?\d+(?:\.\d+)?)\s*%?\s*(?:[±(\[†‡*↑↓+].*)?")
+# "∗" (U+2217) is the footnote asterisk as LaTeXML writes it
+_NUMBER = re.compile(r"([−-]?\d+(?:\.\d+)?)\s*%?\s*(?:[±(\[†‡*∗↑↓+].*)?")
 
 
 def number(cell: str) -> float | None:

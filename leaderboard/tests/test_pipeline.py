@@ -112,6 +112,7 @@ def test_verify_rejects_bad_pointers():
 def test_number_accepts_score_cells_only():
     for cell, value in [("95.2", 95.2), ("97.1%", 97.1), ("95.2 ± 0.4", 95.2), ("88.0 (1.2)", 88.0), ("−3", -3.0)]:
         assert tables.number(cell) == value
+    assert tables.number("56.6% ∗∗") == 56.6  # U+2217, the footnote asterisk as LaTeXML writes it
     for cell in ["RT-1", "GR1", "[7]", "23/25", "", "–"]:
         assert tables.number(cell) is None
 
