@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache" / "html"
 
 _TEX = [
+    (r"\\[hv]?phantom\s*\{[^{}]*\}", ""),  # invisible padding that aligns a column: "\phantom{0}6.0"
     (r"\\pm", "±"),
     (r"\\%", "%"),
     (r"\\(?:right)?arrow|\\to(?![a-z])", "→"),
@@ -94,7 +95,8 @@ def _text(node: Tag) -> str:
         for pattern, replacement in _TEX:
             tex = re.sub(pattern, replacement, tex)
         math.replace_with(tex)
-    for junk in node.find_all(["script", "style", "annotation"]):
+    # ltx_phantom: the same padding outside math, e.g. a hidden "0" before "6.0%"
+    for junk in node.find_all(["script", "style", "annotation"]) + node.find_all(class_="ltx_phantom"):
         junk.decompose()
     return re.sub(r"\s+", " ", node.get_text(" ")).strip()
 
@@ -192,7 +194,8 @@ def paper_text(html: str) -> str:
     return "\n\n".join(block for block in blocks if block.strip())
 
 
-_NUMBER = re.compile(r"([−-]?\d+(?:\.\d+)?)\s*%?\s*(?:[±(\[†‡*↑↓+].*)?")
+# "∗" (U+2217) is the footnote asterisk as LaTeXML writes it
+_NUMBER = re.compile(r"([−-]?\d+(?:\.\d+)?)\s*%?\s*(?:[±(\[†‡*∗↑↓+].*)?")
 
 
 def number(cell: str) -> float | None:

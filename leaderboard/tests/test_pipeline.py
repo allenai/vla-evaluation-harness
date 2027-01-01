@@ -68,6 +68,24 @@ def test_parse_reads_table_and_span_markup():
     assert "[TABLE S4.T2]" in tables.paper_text(HTML)
 
 
+def test_phantom_padding_is_not_cell_text():
+    """`\\phantom{0}93.2\\%` aligns a column; Table 2 of arXiv 2603.19233 pads its LIBERO scores this way."""
+    hidden = '<span class="ltx_text ltx_phantom"><span style="visibility:hidden">{}</span></span>'
+    cells = [
+        "OFT",
+        hidden.format("0") + '<span class="ltx_text">93.2%</span>',
+        hidden.format("00") + "6.0%",
+        '<math alttext="\\phantom{-}5.2">x</math>',
+    ]
+    rows = [["Model"] * len(cells), cells]
+    body = "".join(
+        '<tr class="ltx_tr">' + "".join(f'<td class="ltx_td">{c}</td>' for c in row) + "</tr>" for row in rows
+    )
+    (table,), _ = tables.parse(f'<figure class="ltx_table" id="T2"><table class="ltx_tabular">{body}</table></figure>')
+    assert table.grid[1] == ["OFT", "93.2%", "6.0%", "5.2"]
+    assert [tables.number(cell) for cell in table.grid[1][1:]] == [93.2, 6.0, 5.2]
+
+
 def test_verify_reads_numbers_from_cells():
     table = tables.parse(HTML)[0][0]
     observation, reason = extract.verify(_record(), table, LIBERO)
@@ -94,6 +112,7 @@ def test_verify_rejects_bad_pointers():
 def test_number_accepts_score_cells_only():
     for cell, value in [("95.2", 95.2), ("97.1%", 97.1), ("95.2 ± 0.4", 95.2), ("88.0 (1.2)", 88.0), ("−3", -3.0)]:
         assert tables.number(cell) == value
+    assert tables.number("56.6% ∗∗") == 56.6  # U+2217, the footnote asterisk as LaTeXML writes it
     for cell in ["RT-1", "GR1", "[7]", "23/25", "", "–"]:
         assert tables.number(cell) is None
 
