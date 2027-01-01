@@ -68,6 +68,24 @@ def test_parse_reads_table_and_span_markup():
     assert "[TABLE S4.T2]" in tables.paper_text(HTML)
 
 
+def test_phantom_padding_is_not_cell_text():
+    """`\\phantom{0}93.2\\%` aligns a column; Table 2 of arXiv 2603.19233 pads its LIBERO scores this way."""
+    hidden = '<span class="ltx_text ltx_phantom"><span style="visibility:hidden">{}</span></span>'
+    cells = [
+        "OFT",
+        hidden.format("0") + '<span class="ltx_text">93.2%</span>',
+        hidden.format("00") + "6.0%",
+        '<math alttext="\\phantom{-}5.2">x</math>',
+    ]
+    rows = [["Model"] * len(cells), cells]
+    body = "".join(
+        '<tr class="ltx_tr">' + "".join(f'<td class="ltx_td">{c}</td>' for c in row) + "</tr>" for row in rows
+    )
+    (table,), _ = tables.parse(f'<figure class="ltx_table" id="T2"><table class="ltx_tabular">{body}</table></figure>')
+    assert table.grid[1] == ["OFT", "93.2%", "6.0%", "5.2"]
+    assert [tables.number(cell) for cell in table.grid[1][1:]] == [93.2, 6.0, 5.2]
+
+
 def test_verify_reads_numbers_from_cells():
     table = tables.parse(HTML)[0][0]
     observation, reason = extract.verify(_record(), table, LIBERO)
