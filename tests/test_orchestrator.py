@@ -911,6 +911,26 @@ async def test_error_scores_reach_live_and_exported_aggregates(echo_server, tmp_
 
 
 @pytest.mark.anyio
+async def test_array_metric_is_kept_as_a_list(echo_server, tmp_path):
+    """An array of several elements has no ``.item()``: the run used to abort when its first episode ended."""
+    from vla_eval.results.export import export_db
+
+    class Subgoals(StubBenchmark):
+        def get_step_result(self, step_result):
+            return {"success": np.bool_(step_result.done), "subgoals": np.array([1, 0, 1])}
+
+    config = _config(echo_server, tmp_path, "subgoals", episodes=2)
+    config["benchmarks"][0]["params"] = {"num_tasks": 1}
+    with patch("vla_eval.orchestrator.resolve_import_string", return_value=Subgoals):
+        (live,) = await Orchestrator(config, eval_id="subgoals", no_save=False).run()
+    (exported,) = export_db(tmp_path / "recording-subgoals.sqlite", tmp_path)
+    for result in (live, exported):
+        assert result["mean_success"] == 1.0
+        (task,) = result["tasks"]
+        assert [ep["metrics"] for ep in task["episodes"]] == [{"success": True, "subgoals": [1, 0, 1]}] * 2
+
+
+@pytest.mark.anyio
 async def test_unhealthy_shard_exits_and_its_errors_stand_by_default(echo_server, tmp_path):
     from vla_eval.orchestrator import UnhealthyShardError
     from vla_eval.results.export import export_db

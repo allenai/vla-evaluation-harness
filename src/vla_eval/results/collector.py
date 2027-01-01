@@ -188,7 +188,10 @@ class ResultCollector:
         if isinstance(metrics, dict):
             for k, v in metrics.items():
                 if hasattr(v, "item"):
-                    metrics[k] = v.item()
+                    try:
+                        metrics[k] = v.item()
+                    except (ValueError, RuntimeError):  # numpy / torch array of several elements: kept as a list
+                        metrics[k] = v.tolist()
         if task_name not in self._episodes:
             self._episodes[task_name] = []
         self._episodes[task_name].append(episode_result)
